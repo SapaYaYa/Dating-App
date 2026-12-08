@@ -7,6 +7,20 @@ agreed.
 
 ## 1. Decisions that block launch
 
+- [ ] **NEW NAME AND REBRAND (December 2026): "Gentoo" is out** (the
+      trademark search ruled it out) and **the penguin theme is dropped**.
+      Everything below that says Gentoo, Gus, pebbles or penguins will
+      change once the new name is chosen; the app hasn't been changed yet.
+  - **Mascot (decided): "Guru"**, a play on "love guru". What it looks like
+    is still open. Avoid "The Love Guru" itself (a 2008 film title).
+  - **Guru will be the AI-powered matchmaker** (back burner: not designed
+    or built yet).
+  - **Name possibles:** Yours, Ito, Giddy, Mojo. Ruled out: love-letter
+    names (too on the nose) and matchmaker names (boring).
+  - Then: check the shortlist (trademarks, app stores), pick the name,
+    replace the pebble theme (the like, level names, story, logo, colors),
+    and update the admin checklist.
+
 - [x] **Name (decided):** the brand is **Gentoo Dating**, "Gentoo" for
       short, run by **For Happiness LLC** under a DBA. No lawyer. Our own
       search found no dating app named Gentoo; the Gentoo Foundation's US
