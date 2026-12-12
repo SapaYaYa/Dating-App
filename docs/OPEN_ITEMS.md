@@ -16,7 +16,7 @@ agreed.
   - **Guru will be the AI-powered matchmaker** (back burner: not designed
     or built yet).
   - **Name possibles, in rank order:** Yours, Ara, Ito, Doki, Cygnus,
-    Aquila, Chameleon (Chamaeleon constellation). Ruled out: Giddy, Mojo, love-letter
+    Aquila, Chameleon (Chamaeleon constellation), Ren, Cara. Ruled out: Giddy, Mojo, love-letter
     names (too on the nose) and matchmaker names (boring).
   - Then: check the shortlist (trademarks, app stores), pick the name,
     replace the pebble theme (the like, level names, story, logo, colors),
