@@ -15,7 +15,7 @@ agreed.
     is still open. Avoid "The Love Guru" itself (a 2008 film title).
   - **Guru will be the AI-powered matchmaker** (back burner: not designed
     or built yet).
-  - **Name possibles:** Yours, Ito, Doki, Cygnus, Aquila, Chameleon
+  - **Name possibles:** Yours, Ito, Doki, Cygnus, Aquila, Chameleon, Ara
     (Chamaeleon constellation). Ruled out: Giddy, Mojo, love-letter
     names (too on the nose) and matchmaker names (boring).
   - Then: check the shortlist (trademarks, app stores), pick the name,
