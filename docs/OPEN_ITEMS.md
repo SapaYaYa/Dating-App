@@ -16,7 +16,13 @@ agreed.
   - **Guru will be the AI-powered matchmaker** (back burner: not designed
     or built yet).
   - **Name possibles, in rank order:** Yours, Ara, Ito, Doki, Cygnus,
-    Aquila, Chameleon (Chamaeleon constellation), Ren, Cara. Ruled out: Giddy, Mojo, love-letter
+    Aquila, Chameleon (Chamaeleon constellation), Ren, Cara, Lyra.
+    Checks so far (December 2026): Ara and Ito are each already used by an
+    AI dating service (Ara Inc., withara.com; ito, meetito.com); Lyra has
+    no US dating trademark but an older dating app and Lyra Health's marks
+    to weigh; Altair (not on the list yet) came back clear for dating, with
+    Siemens' ALTAIR software marks to check with a lawyer; Vega was too
+    crowded. Ruled out: Giddy, Mojo, love-letter
     names (too on the nose) and matchmaker names (boring).
   - Then: check the shortlist (trademarks, app stores), pick the name,
     replace the pebble theme (the like, level names, story, logo, colors),
