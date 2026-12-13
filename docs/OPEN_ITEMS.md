@@ -14,6 +14,9 @@ agreed.
       sound-alike), then domains and social handles, then the trade name
       filing for For Happiness LLC. Launch US-only. The app and docs still
       say Gentoo until the rebrand is built.
+  - [x] The like (decided): a plain **"like"** ("Send a like", "5 likes a
+        day"), replacing "pebble" everywhere. Level names, challenge names,
+        the welcome cards and the story still to be reworded.
 - [ ] **REBRAND (December 2026): "Gentoo" is out** (the
       trademark search ruled it out) and **the penguin theme is dropped**.
       Everything below that says Gentoo, Gus, pebbles or penguins will
