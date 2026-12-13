@@ -1,5 +1,5 @@
-// Gentoo's "Antarctic" palette: ice, sea, and the gentoo's orange beak against
-// black and white feathers. See docs/BRANDING.md. Text colors meet 4.5:1 on
+// The app's palette (kept from the Gentoo design until Finiti's colors are
+// chosen): ice, sea and an orange accent. See docs/BRANDING.md. Text colors meet 4.5:1 on
 // the backgrounds they're used on.
 const colors = {
   light: {
@@ -15,7 +15,7 @@ const colors = {
     secondaryForeground: "#17181A",
     muted: "#EEF4F8",
     mutedForeground: "#4A5560", // slate
-    accent: "#C9431C", // hearts, pebbles, highlights
+    accent: "#C9431C", // hearts, likes, highlights
     accentForeground: "#FFFFFF",
     destructive: "#D92D20",
     destructiveForeground: "#FFFFFF",
@@ -25,8 +25,6 @@ const colors = {
     brand: "#1E5A7A", // deep sea
     brandForeground: "#F5F9FC",
     ice: "#CFE8F5", // badges and note bubbles (charcoal text)
-    // A soft glow so the black penguin stands out (needed in dark mode).
-    penguinGlow: "transparent",
     superLike: "#2196F3",
     gold: "#B7791F",
     green: "#2F855A",
@@ -60,7 +58,6 @@ const colors = {
     brand: "#8FCBEA", // ice blue on night
     brandForeground: "#0E1A22",
     ice: "#1F4A61",
-    penguinGlow: "rgba(143,203,234,0.22)",
     superLike: "#42A5F5",
     gold: "#F6C453",
     green: "#4ADE80",

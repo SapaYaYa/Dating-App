@@ -14,8 +14,8 @@ import { BOARDS_ENABLED } from "@/constants/features";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
-// Levels follow a gentoo penguin's life.
-const LEVELS = ["Pebble", "Waddle", "Huddle", "Colony", "Legend"];
+// Levels describe what kind of partner you are (docs/CHALLENGES_PLAN.md).
+const LEVELS = ["Listener", "Confidant", "Companion", "Partner", "Soulmate"];
 const XP_PER_LEVEL = 500;
 
 export default function ChallengesScreen() {
@@ -81,7 +81,7 @@ export default function ChallengesScreen() {
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <Text style={[styles.statValue, { color: colors.foreground }]}>{dailyLikes}</Text>
-              <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Pebbles left</Text>
+              <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Likes left</Text>
             </View>
             <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
             <View style={styles.statItem}>
@@ -100,7 +100,7 @@ export default function ChallengesScreen() {
           <View style={styles.earnRow}>
             <Feather name="heart" size={16} color={colors.accent} />
             <Text style={[styles.earnText, { color: colors.accent }]}>
-              Earn extra pebbles by completing challenges
+              Earn extra likes by completing challenges
             </Text>
           </View>
         </View>

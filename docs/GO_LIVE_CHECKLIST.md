@@ -1,6 +1,6 @@
 # Go-live checklist
 
-Everything that has to happen before Gentoo goes live with real users.
+Everything that has to happen before Finiti goes live with real users.
 Check items off as they're done.
 
 ## Database and deploy
@@ -42,10 +42,10 @@ Check items off as they're done.
 - [ ] Run the database push: it adds `reviewed_at` and `outcome` to
       reports and the `report_digests` table.
 - [ ] Set up a **Resend** account (resend.com, free tier is enough), verify
-      the gentoodating.com domain, and set on the server:
+      the [domain] domain, and set on the server:
       `RESEND_API_KEY`, `REPORTS_DIGEST_TO` (your email; several allowed,
       comma-separated) and optionally `REPORTS_DIGEST_FROM` (default
-      "Gentoo Reports <reports@gentoodating.com>"). Without
+      "Finiti Reports <reports@[domain]>"). Without
       `REPORTS_DIGEST_TO` the daily email is off; without the key it's only
       written to the server log.
 - [ ] Set `ADMIN_TOKEN` to a long random secret (24+ characters) to turn on
@@ -73,7 +73,7 @@ Check items off as they're done.
 - [ ] Sending (after matches and chat are on the server): set up Expo push
       notifications in a phone build, ask permission at a sensible moment
       (e.g. after the first match), save each phone's push token on the
-      server, and send: new match and new message right away; pebbles
+      server, and send: new match and new message right away; likes
       bundled at most once a day; Slow to reply reminder at most once a day
       before the badge would appear.
 - [ ] Respect each person's switches (`notification_settings`; no row means
@@ -86,10 +86,10 @@ Check items off as they're done.
 - [ ] Replace the placeholder `SUPPORT_EMAIL` in
       `artifacts/mobile/constants/help.ts` if the final address differs,
       and make sure someone reads that inbox.
-- [ ] Publish `docs/legal/HELP_PAGE.md` at gentoodating.com/help (keep it in
+- [ ] Publish `docs/legal/HELP_PAGE.md` at [domain]/help (keep it in
       step with `constants/help.ts`) and use it as the support URL in both
       store listings.
-- [ ] Re-check the help answers whenever pebbles, levels, ads, badges or
+- [ ] Re-check the help answers whenever likes, levels, ads, badges or
       cities change, and add the subscription once it exists.
 
 ## Pause and delete account
@@ -98,7 +98,7 @@ Check items off as they're done.
       to profiles and the `account_deletions` table.
 - [ ] The production server needs `CLERK_SECRET_KEY` so deleting an account
       can also remove the sign-in account.
-- [ ] Every new server table that holds someone's data (pebbles, matches,
+- [ ] Every new server table that holds someone's data (likes, matches,
       chats, prompts, photos in storage, challenges, boards) must be added
       to `DELETE /profiles/me` in `artifacts/api-server/src/routes/account.ts`.
 - [ ] Discover must also hide paused people once Discover comes from the
@@ -106,8 +106,8 @@ Check items off as they're done.
 - [ ] Bans: when banning exists, keep a minimal ban record (not the profile)
       after the banned person deletes their account, so they can't rejoin.
 - [ ] Publish the web deletion page (`docs/legal/DELETE_ACCOUNT_PAGE.md`) at
-      gentoodating.com/delete-account and set its form to email
-      help@gentoodating.com.
+      [domain]/delete-account and set its form to email
+      help@[domain].
 
 ## Replace sample data with real data
 
@@ -127,7 +127,7 @@ These screens still run on sample data (`MOCK_*` in
       `CHALLENGES_PLAN.md` on the server and remove the "Mark Complete"
       button (see "Challenges and levels" below). The server already stores
       points in `user_progress`; until challenges are real, everyone on the
-      server is level 1. Needs pebbles and messages on the server first.
+      server is level 1. Needs likes and messages on the server first.
 - [x] **Photo minimum:** the server accepts 3-8 photos, matching sign-up and
       the Profile screen (`artifacts/mobile/constants/photos.ts`), and a new
       profile must include them. Still to test against a real database.
@@ -293,7 +293,7 @@ Rules live in `artifacts/mobile/constants/ads.ts`; the app plays ads through
 - [ ] Test those three against the production database with real AdMob
       messages. They were tested on a local database with test signatures.
 - [x] Time zones: decided to ignore it. Changing the phone's time zone gains
-      at most about one extra day of pebbles and ad rewards, once.
+      at most about one extra day of likes and ad rewards, once.
 - [ ] Test the full flow on a real phone with AdMob's test ads before
       switching to real ones.
 - [ ] Later: an ad-free paid subscription that removes sponsored cards and
@@ -302,11 +302,11 @@ Rules live in `artifacts/mobile/constants/ads.ts`; the app plays ads through
 ## Challenges and levels
 
 - [ ] Build the challenges in `CHALLENGES_PLAN.md` on the server, checked
-      automatically from real pebbles, messages and profile data; remove
+      automatically from real likes, messages and profile data; remove
       the "Mark Complete" button and the placeholder challenges.
 - [ ] Change levels from 500 points each to 250 / 750 / 1,300 / 2,000
       (level 5 is the top) in both the server (`lib/rewards.ts`) and the
-      app; free undo stays at level 4 and the 6th pebble and Priority at 5.
+      app; free undo stays at level 4 and the 6th like and Priority at 5.
 - [ ] Weekly challenges reset Monday at local midnight (the screen says
       Wednesday today).
 - [ ] Priority boost in Discover (server): among profiles that fit the
@@ -316,19 +316,23 @@ Rules live in `artifacts/mobile/constants/ads.ts`; the app plays ads through
 - [ ] After launch, compare real time-to-Priority with the plan's estimate
       (about 13 weeks for an active user) and adjust points if needed.
 
-## Gentoo brand
+## Finiti brand
 
-- [ ] Trademark: have a lawyer check "Gentoo" for a dating app (the Gentoo
-      Linux project holds a US software trademark), then file an
-      intent-to-use application. See `docs/BRANDING.md`.
-- [ ] Replace the sketch art with the illustrator's final files (app icon,
-      Gus, the penguin pair, the pebble): `docs/ILLUSTRATOR_BRIEF.md`.
-      Today's art is drawn in code in `artifacts/mobile/components/Gentoo.tsx`.
-- [ ] Set the app's slug, bundle ID / package name and URL scheme to Gentoo
-      before the first store build (`artifacts/mobile/app.json` still says
-      "mobile").
-- [ ] App Store and Google Play listings, screenshots and descriptions in
-      the Gentoo look and wording.
+- [ ] Trademark: have a lawyer run a clearance search for "Finiti" for a
+      dating app (our own USPTO check found only FINITI for supplements;
+      check the Infiniti car brand sound-alike), then file an intent-to-use
+      application.
+- [ ] Choose the domain and set `SITE_DOMAIN` in
+      `artifacts/mobile/constants/legal.ts` (it's the placeholder "[domain]"
+      today, which the Help screen shows and the legal links use).
+- [ ] Replace the placeholder art (∞ heart, hearts, heart badge) with the
+      final logo, app icon and Guru, the mascot, from an illustrator. Today's
+      art is drawn in code in `artifacts/mobile/components/BrandArt.tsx`.
+- [ ] Set the app's slug, bundle ID / package name and URL scheme before the
+      first store build (`artifacts/mobile/app.json` still says "mobile");
+      the permanent ID is pinned in `OPEN_ITEMS.md`.
+- [ ] App Store and Google Play listings (`docs/STORE_LISTING.md`) and
+      screenshots in the Finiti look and wording.
 
 ## Terms acceptance
 

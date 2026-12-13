@@ -1,5 +1,12 @@
 # Branding
 
+> **Superseded (December 2026):** the brand is now **Finiti** (Gentoo was
+> ruled out by a trademark search) and the penguin theme is dropped. Likes
+> are plain "likes"; the mascot will be **Guru**, an AI matchmaker, whose
+> look isn't designed yet. This document is kept as a record of the Gentoo
+> design. Current decisions: `OPEN_ITEMS.md` and `FINITI_WORDING.md`.
+
+
 Decisions and the shortlist for the app's new name and look. The Gentoo look
 is now built into the app with sketch-quality art; the final art comes from
 an illustrator (see `docs/ILLUSTRATOR_BRIEF.md`).

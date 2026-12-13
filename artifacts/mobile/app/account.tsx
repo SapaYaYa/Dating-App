@@ -9,11 +9,11 @@ import { type DeleteReason, useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
 
 const REASONS: { value: DeleteReason; label: string }[] = [
-  { value: "met_on_gentoo", label: "I met someone on Gentoo" },
+  { value: "met_on_finiti", label: "I met someone on Finiti" },
   { value: "met_elsewhere", label: "I met someone elsewhere" },
   { value: "taking_break", label: "I'm taking a break" },
   { value: "not_enough_people", label: "Not enough people near me" },
-  { value: "not_for_me", label: "Gentoo isn't for me" },
+  { value: "not_for_me", label: "Finiti isn't for me" },
   { value: "other", label: "Other" },
 ];
 
@@ -124,7 +124,7 @@ export default function AccountScreen() {
                 <Text style={[styles.h2, { color: colors.foreground }]}>Delete my account</Text>
               </View>
               <Text style={[styles.body, { color: colors.mutedForeground }]}>
-                Permanently delete your profile, photos, matches, chats, pebbles and points. This can't be undone.
+                Permanently delete your profile, photos, matches, chats, likes and points. This can't be undone.
               </Text>
               <TouchableOpacity
                 onPress={() => { setError(null); setStep("delete"); }}
@@ -141,7 +141,7 @@ export default function AccountScreen() {
         {step === "delete" && (
           <>
             <Text style={[styles.h2, { color: colors.foreground }]}>Why are you leaving?</Text>
-            <Text style={[styles.body, { color: colors.mutedForeground }]}>Optional. It helps us make Gentoo better.</Text>
+            <Text style={[styles.body, { color: colors.mutedForeground }]}>Optional. It helps us make Finiti better.</Text>
             <View style={[styles.card, styles.list, { backgroundColor: colors.card, borderColor: colors.border }]}>
               {REASONS.map((r, i) => {
                 const selected = reason === r.value;
@@ -201,7 +201,7 @@ export default function AccountScreen() {
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Text style={[styles.h2, { color: colors.foreground }]}>Delete your account for good?</Text>
               <Text style={[styles.body, { color: colors.mutedForeground }]}>
-                Your profile, photos, matches, chats, pebbles and points will be deleted, and you'll be signed out.
+                Your profile, photos, matches, chats, likes and points will be deleted, and you'll be signed out.
                 You can't undo this.
               </Text>
             </View>

@@ -1,12 +1,12 @@
 # Server work plan
 
-Everything the server still has to do before Gentoo can launch with real
+Everything the server still has to do before Finiti can launch with real
 people, in the order to build it. Written November 2026, after all the
 product decisions in `OPEN_ITEMS.md` were made.
 
 Today the app runs mostly on sample data (`MOCK_*` in
 `artifacts/mobile/constants/mockData.ts`). Only sign-in, the profile itself,
-safety actions, daily pebble counts, ads, browsing another city, pause and
+safety actions, daily like counts, ads, browsing another city, pause and
 delete, notification settings and report review are on the server.
 
 **How each step is built** (same as everything so far): add the endpoints to
@@ -23,7 +23,7 @@ account deletion (`routes/account.ts`).
 | Profile (save, load, Discover list) | `GET/PUT /profiles/me`, `GET /profiles` |
 | Pause and delete account | `PUT /profiles/me/pause`, `DELETE /profiles/me` |
 | Report, block, unmatch | `POST /reports`, `POST /blocks`, `POST /unmatches` |
-| Daily pebble count (5, or 6 at level 5, plus extras) | `GET /likes/allowance`, `POST /likes/spend` |
+| Daily like count (5, or 6 at level 5, plus extras) | `GET /likes/allowance`, `POST /likes/spend` |
 | Rewarded ads and their limits | `/ads/sessions…`, `/ads/admob-callback` |
 | Browsing another city (weekly limit) | `GET/PUT /browse-city` |
 | Notification settings | `GET/PUT /notification-settings` |
@@ -33,13 +33,13 @@ account deletion (`routes/account.ts`).
 
 | Step | What | Why this order |
 |---|---|---|
-| 1 | Profile essentials: photo uploads, prompts, match note, home city, location | Nobody can see anyone's photos today, and pebbles can target answers |
-| 2 | Discover from real profiles | People need to find each other before they can send pebbles |
-| 3 | Pebbles | Liking is how matches start |
+| 1 | Profile essentials: photo uploads, prompts, match note, home city, location | Nobody can see anyone's photos today, and likes can target answers |
+| 2 | Discover from real profiles | People need to find each other before they can send likes |
+| 3 | Likes | Liking is how matches start |
 | 4 | Matches and chat | The core of the app; both badges depend on it |
 | 5 | Badges: Slow to reply and Great Chat | Calculated from real chats |
-| 6 | Challenges, levels and Priority | Most challenges check pebbles, chats and badges |
-| 7 | Push notifications | Sent when matches, messages and pebbles happen |
+| 6 | Challenges, levels and Priority | Most challenges check likes, chats and badges |
+| 7 | Push notifications | Sent when matches, messages and likes happen |
 | 8 | Safety follow-ups | Ban records, actions on reports, under-18 signals |
 | 9 | Production setup and automated tests | Before real users |
 
@@ -107,26 +107,26 @@ exact location or the birthday.
 **Done when:** two test accounts in range see each other with the right
 distance; out of range, filtered out, paused or blocked, they don't.
 
-## Step 3: Pebbles
+## Step 3: Likes
 
-- Save each pebble with who sent it, to whom, what it was for (which photo
+- Save each like with who sent it, to whom, what it was for (which photo
   or which prompt answer) and the optional note (up to 140 characters).
   Spending still goes through the daily count (`POST /likes/spend`).
-- Pebbles tab: load the real people who sent you pebbles, with what they
+- Likes tab: load the real people who sent you likes, with what they
   liked and their note.
-- Giving a pebble back creates a match (step 4) and shows "It's a pair!"
+- Giving a like back creates a match (step 4) and shows "It's a match!"
   with the other person's match note.
-- Pebbles can come from any distance (the distance limits apply to Discover
+- Likes can come from any distance (the distance limits apply to Discover
   only).
-- Hide pebbles and notes from people you've blocked or unmatched, including
+- Hide likes and notes from people you've blocked or unmatched, including
   ones sent before.
 - Reporting a note sends it, with the reason, to report review, and hides it
   for the reporter on every device.
 - Undo a pass (free from level 4, otherwise an ad) is already counted on the
   server; connect it to real profiles.
 
-**Done when:** account A sends a pebble with a note on B's second photo; B
-sees it in the Pebbles tab; B gives one back and both see "It's a pair!".
+**Done when:** account A sends a like with a note on B's second photo; B
+sees it in the Likes tab; B gives one back and both see "It's a match!".
 
 ## Step 4: Matches and chat
 
@@ -168,8 +168,8 @@ chats and returns each profile's badges.
 
 Everything is specified in `CHALLENGES_PLAN.md`.
 
-- Check each challenge automatically from real pebbles, messages, profile
-  data and badges; award points and pebbles on the server; remove the "Mark
+- Check each challenge automatically from real likes, messages, profile
+  data and badges; award points and likes on the server; remove the "Mark
   Complete" button and the placeholder challenges.
 - Daily challenges reset at local midnight, weekly ones Monday at local
   midnight.
@@ -184,7 +184,7 @@ Everything is specified in `CHALLENGES_PLAN.md`.
 - Expo push notifications in a phone build; ask permission at a sensible
   moment (for example after the first match); save each phone's push token;
   remove it on sign-out and account deletion.
-- Send: new match and new message right away; pebbles bundled at most once
+- Send: new match and new message right away; likes bundled at most once
   a day; Slow to reply reminder at most once a day, before the badge.
 - Respect each person's switches (`notification_settings`, already stored)
   and quiet hours, 10pm to 8am in their time zone (hold until 8am).

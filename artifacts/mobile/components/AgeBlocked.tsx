@@ -13,12 +13,12 @@ export function AgeBlocked() {
       <View style={[styles.icon, { backgroundColor: colors.ice }]}>
         <Feather name="lock" size={28} color={colors.foreground} />
       </View>
-      <Text style={[styles.title, { color: colors.foreground }]}>Gentoo is for adults only</Text>
+      <Text style={[styles.title, { color: colors.foreground }]}>Finiti is for adults only</Text>
       <Text style={[styles.body, { color: colors.mutedForeground }]}>
-        You must be 18 or older to use Gentoo, and your {store} account says you're under 18.
+        You must be 18 or older to use Finiti, and your {store} account says you're under 18.
       </Text>
       <Text style={[styles.body, { color: colors.mutedForeground }]}>
-        If that's a mistake, update the age on your {store} account, then open Gentoo again.
+        If that's a mistake, update the age on your {store} account, then open Finiti again.
       </Text>
     </View>
   );

@@ -13,9 +13,9 @@ import {
 } from "@/utils/notificationSettings";
 
 const TYPES: { key: keyof NotificationSettings; icon: string; label: string; sub: string }[] = [
-  { key: "matches", icon: "heart", label: "New matches", sub: "When you and someone become a pair" },
+  { key: "matches", icon: "heart", label: "New matches", sub: "When you match with someone" },
   { key: "messages", icon: "message-circle", label: "Messages", sub: "When a match sends you a message" },
-  { key: "pebbles", icon: "gift", label: "Pebbles", sub: "Who sent you pebbles, at most once a day" },
+  { key: "pebbles", icon: "gift", label: "Likes", sub: "Who liked you, at most once a day" },
   { key: "slowReply", icon: "clock", label: "Slow to reply reminders", sub: "When matches are waiting on you, at most once a day" },
 ];
 
@@ -99,7 +99,7 @@ export default function NotificationsScreen() {
         </View>
 
         <Text style={[styles.footnote, { color: colors.mutedForeground }]}>
-          To turn off all Gentoo notifications, use your phone's settings.
+          To turn off all Finiti notifications, use your phone's settings.
         </Text>
       </ScrollView>
     </View>

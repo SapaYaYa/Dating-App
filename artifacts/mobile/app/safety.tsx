@@ -23,14 +23,14 @@ export default function SafetyScreen() {
         <Text style={[styles.title, { color: colors.foreground }]}>Privacy & Safety</Text>
       </View>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
-        <Text style={[styles.h2, { color: colors.foreground }]}>Dating safely on Gentoo</Text>
+        <Text style={[styles.h2, { color: colors.foreground }]}>Dating safely on Finiti</Text>
         <SafetyTips />
 
         <Text style={[styles.h2, { color: colors.foreground }]}>Reporting and blocking</Text>
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.body, { color: colors.mutedForeground }]}>
             In any chat, tap the menu (•••) to report, block or unmatch someone. You can also report a person from
-            their profile, and report a note someone sent with a pebble. Reporting someone also blocks them, so
+            their profile, and report a note someone sent with a like. Reporting someone also blocks them, so
             you won't see each other again.
           </Text>
         </View>

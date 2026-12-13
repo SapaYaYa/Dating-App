@@ -37,7 +37,7 @@ export interface AuthUser {
 
 /** Optional answer to "Why are you leaving?" (matches the API's enum). */
 export type DeleteReason =
-  | "met_on_gentoo"
+  | "met_on_finiti"
   | "met_elsewhere"
   | "taking_break"
   | "not_enough_people"

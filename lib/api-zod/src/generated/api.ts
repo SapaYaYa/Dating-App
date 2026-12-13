@@ -230,7 +230,7 @@ export const UpsertMyProfileResponse = zod.object({
 export const DeleteMyAccountBody = zod.object({
   reason: zod
     .enum([
-      "met_on_gentoo",
+      "met_on_finiti",
       "met_elsewhere",
       "taking_break",
       "not_enough_people",

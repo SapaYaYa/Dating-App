@@ -375,7 +375,7 @@ export default function RegisterScreen() {
     "Write a short bio (optional)",
     "Pick 3 prompts and answer them. They're what people like and start conversations with.",
     `Add ${PHOTO_RULES.MIN_PHOTOS} photos to show who you are. You can add up to ${PHOTO_RULES.MAX_PHOTOS} later on your profile.`,
-    "A few things to know before you meet people on Gentoo. You can find these anytime in Profile > Privacy & Safety.",
+    "A few things to know before you meet people on Finiti. You can find these anytime in Profile > Privacy & Safety.",
   ];
 
   const filledPhotos = photos.filter(Boolean).length;
@@ -807,7 +807,7 @@ export default function RegisterScreen() {
                   {safetyAcknowledged && <Feather name="check" size={14} color={colors.primaryForeground} />}
                 </View>
                 <Text style={[styles.ackText, { color: colors.foreground }]}>
-                  I understand. I've read these safety tips and that Gentoo does not run criminal background checks.
+                  I understand. I've read these safety tips and that Finiti does not run criminal background checks.
                 </Text>
               </TouchableOpacity>
               <View style={[styles.ackRow, { borderColor: colors.border, backgroundColor: colors.card }]}>

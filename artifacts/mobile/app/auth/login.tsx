@@ -19,7 +19,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Pebble } from "@/components/Gentoo";
+import { BrandMark } from "@/components/BrandArt";
 import { useColors } from "@/hooks/useColors";
 
 function clerkSignInErrorMessage(code: string, rawMsg: string): string {
@@ -300,9 +300,9 @@ export default function LoginScreen() {
         >
           <View style={styles.logoSection}>
             <View style={[styles.logoMark, { backgroundColor: colors.brand }]}>
-              <Pebble size={44} fill={colors.brandForeground} heart={colors.brand} shadow={false} />
+              <BrandMark size={44} fill={colors.brandForeground} ink={colors.brand} />
             </View>
-            <Text style={[styles.appName, { color: colors.brand }]}>gentoo</Text>
+            <Text style={[styles.appName, { color: colors.brand }]}>finiti</Text>
             <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
               Find your person.
             </Text>
@@ -311,7 +311,7 @@ export default function LoginScreen() {
               style={styles.whyLink}
               accessibilityRole="link"
             >
-              <Text style={[styles.whyText, { color: colors.brand }]}>Why Gentoo?</Text>
+              <Text style={[styles.whyText, { color: colors.brand }]}>Why Finiti?</Text>
             </TouchableOpacity>
           </View>
 

@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Pebble } from "@/components/Gentoo";
+import { LikeHeart } from "@/components/BrandArt";
 import { ProfileScroll } from "@/components/ProfileScroll";
 import { MOCK_CITY_PROFILES, MOCK_PROFILES } from "@/constants/mockData";
 import { useApp } from "@/context/AppContext";
@@ -152,9 +152,9 @@ export default function ProfileDetailScreen() {
           onPress={handleLike}
           style={[styles.actionBtn, styles.likeBtn, { backgroundColor: liked ? colors.green : colors.primary }]}
           accessibilityRole="button"
-          accessibilityLabel={liked ? `Pebble sent to ${profile.name}` : `Give ${profile.name} a pebble`}
+          accessibilityLabel={liked ? `Like sent to ${profile.name}` : `Like ${profile.name}`}
         >
-          <Pebble size={34} fill={colors.primaryForeground} heart={liked ? colors.green : colors.primary} shadow={false} />
+          <LikeHeart size={34} fill={colors.primaryForeground} heart={liked ? colors.green : colors.primary} shadow={false} />
         </TouchableOpacity>
       </View>
 

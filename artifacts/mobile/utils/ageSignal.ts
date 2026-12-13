@@ -1,5 +1,5 @@
 // Age signals from the app stores (Apple's Declared Age Range, Google Play
-// Age Signals), read through expo-age-range. Gentoo is for adults only, so
+// Age Signals), read through expo-age-range. Finiti is for adults only, so
 // all we need from the store is: under 18, 18+, or no answer.
 
 export const ADULT_AGE = 18;

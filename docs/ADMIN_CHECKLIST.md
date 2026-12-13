@@ -5,7 +5,9 @@ them**. App and server work lives in `GO_LIVE_CHECKLIST.md` and
 `SERVER_WORK_PLAN.md`; open questions live in `OPEN_ITEMS.md`.
 
 The business: **For Happiness LLC** (Georgia, Fulton County), doing business
-as **Gentoo Dating** ("Gentoo" for short).
+as **Finiti** (renamed from Gentoo Dating in December 2026, after the
+GENTOO trademark search). If anything was already filed or bought under
+"Gentoo" (trade name, domain, handles), cancel or let it lapse.
 
 Prices are approximate; confirm them when you pay.
 
@@ -31,12 +33,13 @@ mailing address and hosting.
 Do these first: they're free or cheap, and they tell you whether to spend
 money on the rest.
 
-- [ ] Search **tmsearch.uspto.gov** for live GENTOO marks (dating and social
-      services class 45; software classes 9 and 42). If someone holds GENTOO
-      for dating or apps, stop and rethink before paying for anything else.
-      The known one is the Gentoo Foundation's software mark (reg. 2966511).
-- [ ] Register the **domain** gentoodating.com (about $10–20 a year), and
-      grab the **social handles** for Gentoo Dating. Everything else (email,
+- [x] Search **tmsearch.uspto.gov** for live FINITI marks (dating and social
+      services class 45; software classes 9 and 42). Done December 2026:
+      only FINITI for dietary supplements; no dating or app conflict. (GENTOO
+      was ruled out by the same kind of search.) A lawyer should still run a
+      clearance search, including the Infiniti car brand sound-alike.
+- [ ] Register the **domain** for Finiti (for example a finiti .com or .app; not chosen yet) (about $10–20 a year), and
+      grab the **social handles** for Finiti. Everything else (email,
       website, legal pages, the Apple account) uses the domain.
 - [ ] **Request a free D-U-N-S number** for For Happiness LLC now: it can take
       up to about 30 days, and both the Apple and Google organization
@@ -49,12 +52,12 @@ money on the rest.
 Georgia requires this within 30 days of first using the name, so do it
 before the website or store listings go public.
 
-- [ ] **Register the trade name "Gentoo Dating"** for For Happiness LLC with
+- [ ] **Register the trade name "Finiti"** for For Happiness LLC with
       the Fulton County Clerk of Superior Court, Recording Division
       (136 Pryor St. SW, Atlanta; (404) 613-5371). Filing fee about $164 to
       $175 (sources disagree; confirm with the clerk). The form is the
       "Application to Register a Business" (trade name).
-- [ ] Register **"Gentoo"** on the same filing or right after, since the
+- [ ] Register **"Finiti"** on the same filing or right after, since the
       store listing and website use it on its own.
 - [ ] **Publish the trade name notice** in Fulton County's legal newspaper,
       the Daily Report, once a week for two weeks (about $40, paid to the
@@ -64,8 +67,8 @@ before the website or store listings go public.
 ## Step 3: Set up the business basics
 
 - [ ] Add the trade names to the LLC's **bank account** (bring the filed
-      trade name registration), so payments to "Gentoo Dating" are accepted.
-- [ ] Set up the **help@gentoodating.com inbox** (needs the domain). The app,
+      trade name registration), so payments to "Finiti" are accepted.
+- [ ] Set up the **help@[domain] inbox** (needs the domain). The app,
       legal pages, report emails and deletion requests all use it.
 - [ ] Get a **mailing address** for the policies and the copyright agent: a
       PO box or the LLC's registered agent address. Don't use a home
@@ -79,7 +82,7 @@ before the website or store listings go public.
       year). Needs the D-U-N-S number, a website on the domain, and the
       authority to sign for the LLC. The seller name will show as For
       Happiness LLC.
-- [ ] **Reserve the app name "Gentoo"** in App Store Connect right away. The
+- [ ] **Reserve the app name "Finiti"** in App Store Connect right away. The
       app's permanent ID must be chosen first: it's pinned in `OPEN_ITEMS.md`
       (Brand) for you and your technical person.
 - [ ] **Google Play developer account** as an organization ($25 once; also
@@ -102,19 +105,19 @@ All drafts are in `docs/legal/` and `docs/STORE_LISTING.md`.
       mailing address, final support email, DMCA agent. (The subscription
       cancellation instructions can wait; there's no subscription at
       launch. The data deletion page is set to
-      gentoodating.com/delete-account.)
+      [domain]/delete-account.)
 - [ ] **Publish the website pages** at the addresses the app links to:
-  - gentoodating.com/terms, /privacy and /guidelines (set in
+  - [domain]/terms, /privacy and /guidelines (set in
     `artifacts/mobile/constants/legal.ts`; change them there if the domain
     differs)
   - /help (`docs/legal/HELP_PAGE.md`): also the support web page both
     stores ask for
   - /delete-account (`docs/legal/DELETE_ACCOUNT_PAGE.md`), with a simple
     form (account email and an optional reason) that emails
-    help@gentoodating.com. Give that address to Google Play. Handle each
+    help@[domain]. Give that address to Google Play. Handle each
     request by hand within 30 days: confirm it came from the account's
     owner, delete the account, and reply when done.
-  - the home page line and About page ("Why a penguin?") from
+  - the home page line and About page ("Why Finiti?") from
     `docs/STORE_LISTING.md`
 
 ## Step 6: Legal checks before launch
@@ -160,7 +163,7 @@ All drafts are in `docs/legal/` and `docs/STORE_LISTING.md`.
 - [ ] **Illustrator contract** with full ownership of the art and source
       files transferred to For Happiness LLC (see `ILLUSTRATOR_BRIEF.md`).
       Ideally before the store screenshots and final icon.
-- [ ] Optional: file a **USPTO trademark** for GENTOO DATING ourselves ($350
+- [ ] Optional: file a **USPTO trademark** for FINITI ourselves ($350
       per class; class 45 dating services, class 9 the app). Worth doing
       after the step 1 search comes back clear, and before marketing spend.
 

@@ -19,7 +19,7 @@ export default function HelpScreen() {
   const appVersion = Constants.expoConfig?.version ?? "unknown";
 
   const contact = () => {
-    const subject = "Gentoo help";
+    const subject = "Finiti help";
     const body = `\n\n---\nApp version ${appVersion} (${Platform.OS})`;
     Linking.openURL(
       `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
@@ -80,7 +80,7 @@ export default function HelpScreen() {
             <Feather name="mail" size={16} color={colors.brandForeground} />
             <Text style={[styles.btnText, { color: colors.brandForeground }]}>Contact us</Text>
           </TouchableOpacity>
-          <Text style={[styles.version, { color: colors.mutedForeground }]}>Gentoo version {appVersion}</Text>
+          <Text style={[styles.version, { color: colors.mutedForeground }]}>Finiti version {appVersion}</Text>
         </View>
       </ScrollView>
     </View>

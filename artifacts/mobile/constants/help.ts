@@ -1,5 +1,6 @@
 import { AD_RULES, REWARD_RULES } from "@/constants/ads";
 import { BOARDS_ENABLED } from "@/constants/features";
+import { SITE_DOMAIN } from "@/constants/legal";
 import { STORY_TEXT } from "@/constants/story";
 import { LOCATION_RULE } from "@/constants/location";
 import { SLOW_REPLY_RULE } from "@/constants/replyBadge";
@@ -7,7 +8,7 @@ import { SLOW_REPLY_RULE } from "@/constants/replyBadge";
 // Help & Support answers. The same text is on the website's help page
 // (docs/legal/HELP_PAGE.md); change both together.
 
-export const SUPPORT_EMAIL = "help@gentoodating.com"; // placeholder until the domain is live
+export const SUPPORT_EMAIL = `help@${SITE_DOMAIN}`; // placeholder until the domain is chosen
 
 export interface HelpTopic {
   question: string;
@@ -21,34 +22,34 @@ export interface HelpSection {
 
 export const HELP_SECTIONS: HelpSection[] = [
   {
-    title: "About Gentoo",
+    title: "About Finiti",
     topics: [
       {
-        question: "Why is it called Gentoo?",
+        question: "Why is it called Finiti?",
         answer: STORY_TEXT,
       },
     ],
   },
   {
-    title: "Pebbles and matches",
+    title: "Likes and matches",
     topics: [
       {
-        question: "What's a pebble?",
+        question: "How do likes work?",
         answer:
-          "A pebble is how you like someone on Gentoo, like a gentoo penguin giving a pebble to the one it likes. Tap the pebble on any photo or answer in someone's profile, and add a note if you want.",
+          "Tap the heart on any photo or answer in someone's profile to like it, and add a note if you want. Liking something specific gives them something to talk about.",
       },
       {
-        question: "How many pebbles do I get?",
-        answer: `You get 5 pebbles a day (6 at level 5). They reset at midnight. Need more? Watch a short ad for ${AD_RULES.EXTRA_LIKES_PER_AD} more (up to ${REWARD_RULES.extraLikes.limit} times a day), or complete a challenge.`,
+        question: "How many likes do I get?",
+        answer: `You get 5 likes a day (6 at the Soulmate level). They reset at midnight. Need more? Watch a short ad for ${AD_RULES.EXTRA_LIKES_PER_AD} more (up to ${REWARD_RULES.extraLikes.limit} times a day), or complete a challenge.`,
       },
       {
         question: "How do I get a match?",
         answer:
-          "When someone gives you a pebble, they show up in the Pebbles tab. Give a pebble back and it's a pair: you match and can start chatting in Matches.",
+          "When someone likes you, they show up in the Likes tab. Like them back and it's a match: you can start chatting in Matches.",
       },
       {
         question: "Can I undo a pass?",
-        answer: `Yes, tap undo right after passing. It takes a short ad, or it's free from level ${AD_RULES.FREE_UNDO_LEVEL}.`,
+        answer: `Yes, tap undo right after passing. It takes a short ad, or it's free once you reach the Partner level.`,
       },
     ],
   },
@@ -76,7 +77,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         question: "How do levels work?",
         answer:
-          "Complete challenges to earn points. Points raise your level, from Pebble up to Legend, and higher levels unlock perks like free undo, an extra daily pebble and a Priority badge. See the Challenges tab.",
+          "Complete challenges to earn points. Points raise your level, from Listener up to Soulmate, and higher levels unlock perks like free undo, an extra daily like and a Priority badge. See the Challenges tab.",
       },
     ],
   },
@@ -86,12 +87,12 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         question: "How do I report or block someone?",
         answer:
-          "In a chat, tap the menu (•••). You can also report from someone's profile or from a pebble note. Reporting also blocks them, so you won't see each other again.",
+          "In a chat, tap the menu (•••). You can also report from someone's profile or from a note sent with a like. Reporting also blocks them, so you won't see each other again.",
       },
       {
-        question: "Does Gentoo do background checks?",
+        question: "Does Finiti do background checks?",
         answer:
-          "No. Gentoo does not conduct criminal background screenings of its members. Read our safety tips under Profile > Privacy & Safety. If you're ever in danger, call 911.",
+          "No. Finiti does not conduct criminal background screenings of its members. Read our safety tips under Profile > Privacy & Safety. If you're ever in danger, call 911.",
       },
     ],
   },
@@ -106,12 +107,12 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         question: "How do I delete my account?",
         answer:
-          "Go to Profile > Pause or delete account and tap Delete my account. Can't get into the app? Visit gentoodating.com/delete-account. Deleting doesn't cancel a subscription; cancel that in your App Store or Google Play settings.",
+          `Go to Profile > Pause or delete account and tap Delete my account. Can't get into the app? Visit ${SITE_DOMAIN}/delete-account. Deleting doesn't cancel a subscription; cancel that in your App Store or Google Play settings.`,
       },
       {
         question: "Why do I see ads?",
         answer:
-          `Ads keep Gentoo free. You'll see an occasional sponsored card on Discover${BOARDS_ENABLED ? " and sponsored posts in boards" : ""}, and you can choose to watch short ads for rewards like extra pebbles.`,
+          `Ads keep Finiti free. You'll see an occasional sponsored card on Discover${BOARDS_ENABLED ? " and sponsored posts in boards" : ""}, and you can choose to watch short ads for rewards like extra likes.`,
       },
     ],
   },

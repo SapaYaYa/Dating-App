@@ -1,7 +1,7 @@
 # Finiti wording draft
 
-*Draft for review (December 2026). Nothing in the app has changed yet. Once
-approved, this replaces all Gentoo, pebble, Gus and penguin wording.*
+*Approved December 2026 and built into the app, legal drafts, help page and
+store text. The match pop-up is "It's a match!".*
 
 **Decided so far:** name **Finiti** (from *affinity* + *infinity*:
 attraction that lasts; said "fin-EE-tee"); a plain **like**; levels
@@ -42,12 +42,7 @@ Buttons unchanged: Next, Skip, Start exploring.
 
 ## 3. The match moment
 
-**Decision needed:** the pop-up says **"It's a pair!"** today.
-- **Recommended: "It's a match!"** Clear and expected now that likes are
-  plain likes. "Pair" was part of the penguin theme.
-- Or keep "It's a pair!" if you like it on its own.
-
-The rest of this draft assumes **"It's a match!"**.
+**Decided: "It's a match!"** (replacing "It's a pair!").
 
 ## 4. Levels (decided)
 

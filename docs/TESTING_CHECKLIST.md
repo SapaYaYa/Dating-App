@@ -1,6 +1,6 @@
 # Testing checklist
 
-Everything to test in Gentoo, kept up to date as features are added or
+Everything to test in Finiti, kept up to date as features are added or
 changed. Check items off as you test them, and un-check them when the feature
 changes.
 
@@ -33,24 +33,25 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Reset password flow.
 - [ ] Sign out returns to the login screen.
 
-### Gentoo look (name, colors, Gus)
-- [ ] The app is called Gentoo everywhere: Discover header ("gentoo" with the
-      pebble logo), sign-in screen ("gentoo", "Find your person."), and the
-      app name and icon (the pebble on deep-sea blue) on a phone.
-- [ ] Light mode: snow-white background, beak-orange buttons with white
-      text, deep-sea blue logo and active tab.
+### Finiti look (name, colors, art)
+- [ ] The app is called Finiti everywhere: Discover header ("finiti" with the
+      ∞ badge), sign-in screen ("finiti", "Find your person.", "Why
+      Finiti?"), and the app name on a phone.
+- [ ] Light mode: snow-white background, orange buttons with white text,
+      deep-sea blue logo and active tab.
 - [ ] Dark mode (phone set to dark): night-blue background, bright orange
       buttons with dark text, ice-blue logo and active tab; all text
       readable.
-- [ ] Gus and the penguin pair show on the match pop-ups, the empty
-      Discover screen and the empty Pebbles tab, with a soft glow in dark
-      mode so they stand out.
-- [ ] Nowhere says "Spark", "like" or "It's a Match!" (wording is pebbles and
-      "It's a pair!"); the Matches tab keeps its name.
+- [ ] Placeholder art until Guru is designed: an ∞ with a heart (welcome,
+      empty Discover, empty Likes tab, "Why Finiti?"), two hearts (match
+      pop-ups), a heart on a round badge (like buttons), a heart outline
+      (Likes tab icon). All readable in light and dark mode.
+- [ ] Nowhere says Gentoo, pebble, Gus or penguin. Likes are "likes", the
+      tab is "Likes", and a match shows "It's a match!".
 
 ### Dating safety notice
-- [ ] Profile > Privacy & Safety opens "Dating safely on Gentoo": the
-      statement "Gentoo does not conduct criminal background screenings of
+- [ ] Profile > Privacy & Safety opens "Dating safely on Finiti": the
+      statement "Finiti does not conduct criminal background screenings of
       its members.", 8 numbered safety tips (the first: "There is no
       substitute for acting with caution..."), and how to report and block.
       Back returns to Profile. Readable in light and dark mode.
@@ -71,7 +72,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
       can't do it). On opening, the app asks the store for the person's age
       range; on iPhone (iOS 26+) the system may ask the person to share it.
 - [ ] Store says under 18 (or Android "supervised" child account): the
-      "Gentoo is for adults only" screen shows instead of the app, naming
+      "Finiti is for adults only" screen shows instead of the app, naming
       Apple or Google Play, and nothing else can be reached.
 - [ ] Store says 18+: the app opens normally.
 - [ ] No answer (person declines to share, region not covered yet, iOS
@@ -82,19 +83,20 @@ private/incognito window to start fresh. To test kilometers, set your phone
       signal. iPhone: test with Apple's sandbox or a test account set to
       each age range.
 
-### Welcome from Gus
+### Welcome cards
 - [ ] The first time the app opens after sign-up (and the first time the
-      preview opens), Gus's welcome covers the screen: 4 cards with art,
-      dots for which card you're on, Next, and Skip (top right; not on the
-      last card). Readable in light and dark mode.
-- [ ] Card 1 "Why a penguin?" with the penguin story (Gus with a pebble);
-      card 2 "Pebbles are how you like someone" / "You get 5 a day, so make
-      each one count." (a pebble); card 3 "Give a pebble back and it's a
-      pair" (two penguins); card 4 "Reply, and you'll rise" with "Start
-      exploring".
-- [ ] Sign-in screen (real app only): a "Why Gentoo?" link under "Find your
-      person." opens the "Why Gentoo?" screen (two penguins and the story);
-      Back returns to sign-in.
+      preview opens), the welcome covers the screen: 4 cards with art, dots
+      for which card you're on, Next, and Skip (top right; not on the last
+      card). Readable in light and dark mode.
+- [ ] Card 1 "Why Finiti?" / "Finiti comes from affinity, the natural pull
+      between two people, and infinity, forever. It's attraction that's
+      meant to last." (∞ heart); card 2 "Likes are how you show interest" /
+      "You get 5 a day, so make each one count." (a heart); card 3 "Like
+      them back and it's a match" / "Then you can chat." (two hearts); card
+      4 "Reply, and you'll rise" with "Start exploring" (∞ heart).
+- [ ] Sign-in screen (real app only): a "Why Finiti?" link under "Find your
+      person." opens the "Why Finiti?" screen (∞ heart and the story); Back
+      returns to sign-in.
 - [ ] Start exploring or Skip closes it, and it never shows again on that
       phone, even after reloading.
 - [ ] Badge messages (Slow to reply warning, Great Chat) wait until the
@@ -105,7 +107,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
 ### Notification settings
 - [ ] Profile > Account > Notifications opens a screen (no longer a single
       switch) with four switches, all on at first: New matches, Messages,
-      Pebbles (at most once a day), Slow to reply reminders (at most once a
+      Likes (at most once a day), Slow to reply reminders (at most once a
       day). Readable in light and dark mode.
 - [ ] Turning switches off sticks after leaving and coming back, and after
       reloading.
@@ -116,16 +118,16 @@ private/incognito window to start fresh. To test kilometers, set your phone
 
 ### Help & Support
 - [ ] Profile > Account > Help & Support opens the help screen with 6
-      sections (About Gentoo, Pebbles and matches, Your profile, Levels,
+      sections (About Finiti, Likes and matches, Your profile, Levels,
       points and challenges, Safety, Your account). "Why is it called
-      Gentoo?" shows the penguin story. Back returns to Profile. Readable
+      Finiti?" shows the Finiti story (affinity + infinity). Back returns to Profile. Readable
       in light and dark mode.
 - [ ] Tapping a question shows its answer; tapping another closes the first.
-- [ ] Answers match the app's real numbers (5 pebbles a day, 6 at level 5;
+- [ ] Answers match the app's real numbers (5 likes a day, 6 at level 5;
       3 per ad, up to 3 ads a day; free undo from level 4; home city every
       30 days).
-- [ ] Contact us opens the phone's mail app to help@gentoodating.com with
-      the subject "Gentoo help" and the app version at the bottom (phones
+- [ ] Contact us opens the phone's mail app to help@[domain] with
+      the subject "Finiti help" and the app version at the bottom (phones
       only; the browser preview may not open mail).
 - [ ] The app version shows under Contact us.
 
@@ -157,22 +159,22 @@ private/incognito window to start fresh. To test kilometers, set your phone
       photo verification is off); Lives in,
       distance, job, bio and interests. No song, Spotify or Instagram
       anywhere (music is on hold).
-- [ ] Every photo and every answer has a pebble button (a like); there's no
+- [ ] Every photo and every answer has a heart (like) button; there's no
       swiping.
-- [ ] A pebble button opens the pebble panel showing that photo or answer,
-      with an optional note (140 characters, counter), "Send [name] a pebble"
-      and "N pebbles left today". With a note it says "Send pebble with note".
+- [ ] A like button opens the like panel showing that photo or answer,
+      with an optional note (140 characters, counter), "Send [name] a like"
+      and "N likes left today". With a note it says "Send like with note".
       Cancel sends nothing.
-- [ ] Sending a pebble moves to the next person, starting at the top, with a
-      "Pebble sent to ..." message; the pebbles counter in the header goes
+- [ ] Sending a like moves to the next person, starting at the top, with a
+      "Like sent to ..." message; the likes counter in the header goes
       down.
-- [ ] At 0 pebbles: the blue "Out of pebbles" bar shows with a "+3 pebbles"
-      button, and the panel shows "Watch an ad for 3 more pebbles" instead of
+- [ ] At 0 likes: the blue "Out of likes" bar shows with a "+3 likes"
+      button, and the panel shows "Watch an ad for 3 more likes" instead of
       Send. After 3 ads in a day, both say to complete a challenge instead.
 - [ ] X passes to the next person; nothing in the profile is hidden behind
       it for long (you can scroll past it).
-- [ ] On a match, the pop-up shows two penguins, "It's a pair!" and "You and
-      [name] both gave a pebble."; "Say hi to [name]" and "Keep looking" both
+- [ ] On a match, the pop-up shows two hearts, "It's a match!" and "You and
+      [name] liked each other."; "Say hi to [name]" and "Keep looking" both
       work.
 - [ ] Undo (the arrow next to X) brings back the last passed person: free at
       level 4+, and below level 4 it's marked "AD" and plays an ad first
@@ -186,7 +188,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Lowering the distance hides people farther away; raising it brings
       them back.
 - [ ] Age, interests and "verified only" filters hide people who don't match.
-- [ ] Nobody left in range: Gus with "Gus is out looking", "No one new
+- [ ] Nobody left in range: the ∞ heart with "Guru is out looking", "No one new
       within 25 mi right now", and a Widen distance button that opens the
       filters.
 - [ ] At the maximum distance, it says "Check back soon" with no button.
@@ -210,25 +212,25 @@ private/incognito window to start fresh. To test kilometers, set your phone
       message says this week's ad was already used, with no button.
 - [ ] Profile → Home city: change it, then reopening says it's locked for a
       month with the next date.
-- [ ] "Lives in City, ST" appears on cards, full profiles and in Pebbles.
+- [ ] "Lives in City, ST" appears on cards, full profiles and in Likes.
       City and state only.
 
-### Pebbles (likes)
-- [ ] The tab has a pebble icon and is titled "Pebbles"; with none, Gus shows
-      "No pebbles yet".
-- [ ] Each pebble shows who, "Lives in City, ST" (plus distance for local
-      people), what it was for ("Pebble for your photo" with that photo, or
-      "Pebble for your answer" with that answer) and their note if any.
-- [ ] A pebble from another city (Maya, Brooklyn) is mixed in with local
+### Likes tab
+- [ ] The tab has a heart outline icon and is titled "Likes"; with none,
+      the ∞ heart shows with "No likes yet".
+- [ ] Each like shows who, "Lives in City, ST" (plus distance for local
+      people), what it was for ("Like for your photo" with that photo, or
+      "Like for your answer" with that answer) and their note if any.
+- [ ] A like from another city (Maya, Brooklyn) is mixed in with local
       ones, with no distance.
-- [ ] Tapping one opens their full profile with what they gave the pebble to
-      at the top; X and "Give a pebble back" are fully visible (no tab bar
+- [ ] Tapping one opens their full profile with what they gave the like to
+      at the top; X and "Give a like back" are fully visible (no tab bar
       over them).
-- [ ] "Give a pebble back" shows the "It's a pair!" pop-up; X removes them.
+- [ ] "Give a like back" shows the "It's a match!" pop-up; X removes them.
 - [ ] Report note: a reason is required before Report note works; Cancel
-      reports nothing; after reporting, the pebble disappears with a thank-you
+      reports nothing; after reporting, the like disappears with a thank-you
       message and stays gone after leaving and coming back.
-- [ ] Notes from someone you block afterwards disappear with their pebble.
+- [ ] Notes from someone you block afterwards disappear with their like.
 
 ### Matches and chat
 - [ ] New Matches row and Conversations list show the right people.
@@ -289,7 +291,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
 
 ### Boards switched off (launch setting)
 - [ ] With `BOARDS_ENABLED` false (`constants/features.ts`): 5 tabs
-      (Discover, Pebbles, Matches, Challenges, Profile), no Community tab.
+      (Discover, Likes, Matches, Challenges, Profile), no Community tab.
 - [ ] Discover cards show no "Both in ..." tag, and board-mates aren't moved
       up the deck.
 - [ ] Profile has no "Show my boards on Discover" switch.
@@ -333,8 +335,8 @@ private/incognito window to start fresh. To test kilometers, set your phone
       with a lock icon on each photo.
 - [ ] Match note saves when you tap away (max 150 characters) and is still
       there after leaving and coming back.
-- [ ] Sample match notes show in the "It's a pair!" pop-up (Discover and
-      Pebbles) and under New Matches.
+- [ ] Sample match notes show in the "It's a match!" pop-up (Discover and
+      Likes) and under New Matches.
 - [ ] My Prompts shows your 3 answers; Edit prompts opens the editor; Save
       stays disabled until all 3 have answers; saved answers show on Profile.
 - [ ] Edit Profile (Account section, the My Bio card, or Add/Edit under My
@@ -354,20 +356,20 @@ private/incognito window to start fresh. To test kilometers, set your phone
 
 ### Challenges
 - [ ] Completing a challenge marks it done and adds the right number of
-      pebbles and points.
-- [ ] Level goes up with points. Level names: Pebble, Waddle, Huddle,
-      Colony, Legend.
+      likes and points.
+- [ ] Level goes up with points. Level names: Listener, Confidant,
+      Companion, Partner, Soulmate.
 
 ### Ads (fake ads in the preview)
 - [ ] Rewarded ads show "Ad" (or "Ad 1 of 2"), count down 5 seconds each,
       then "Reward earned · Close" gives the reward.
 - [ ] Closing an ad early asks to confirm; Leave gives no reward and doesn't
       use up a daily ad.
-- [ ] Extra pebbles: +3 pebbles per ad, 3 ads a day. Watching from the
-      pebble panel reopens it with your note still there.
-- [ ] Completing a challenge gives its pebbles with no offer to double them.
+- [ ] Extra likes: +3 likes per ad, 3 ads a day. Watching from the
+      like panel reopens it with your note still there.
+- [ ] Completing a challenge gives its likes with no offer to double them.
 - [ ] Discover shows a "Sponsored" card after every 15 profiles (given a
-      pebble or passed), even when out of pebbles; Continue moves on.
+      like or passed), even when out of likes; Continue moves on.
 - [ ] Boards show a "Sponsored" post after every 15 posts.
 - [ ] Daily ad limits reset at midnight; the city skip resets after 7 days.
 
@@ -415,9 +417,9 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] The reason, if chosen, is saved once in `account_deletions` with no
       link to the person.
 - [ ] If removing the sign-in account fails, the app shows "Your data was
-      deleted, but signing you out of Gentoo failed. Please try again." and
+      deleted, but signing you out of Finiti failed. Please try again." and
       Try again finishes the job.
-- [ ] Once matches, chats, pebbles, photos and boards are on the server,
+- [ ] Once matches, chats, likes, photos and boards are on the server,
       deleting removes those too (see the go-live checklist).
 
 ### Discover
@@ -493,7 +495,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
       reported, how many people reported them, whether they're hidden, who
       reported, when, and the note.
 - [ ] `GET /api/admin/reports/digest` shows the same text on demand.
-- [ ] A serious report is also emailed right away ("Gentoo: serious report
+- [ ] A serious report is also emailed right away ("Finiti: serious report
       (category)", with who, by whom, the note and the review deadline);
       other reports wait for the daily email. A failed instant email doesn't
       stop the report from saving.

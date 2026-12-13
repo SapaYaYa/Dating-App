@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Pebble } from "@/components/Gentoo";
+import { LikeHeart } from "@/components/BrandArt";
 import { AD_RULES } from "@/constants/ads";
 import type { Profile } from "@/constants/mockData";
 import { LIKE_NOTE_MAX, type LikeTarget } from "@/constants/prompts";
@@ -34,7 +34,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Opens from a pebble button: shows the photo or answer, an optional note, and "Send a pebble". */
+/** Opens from a heart button: shows the photo or answer, an optional note, and "Send a like". */
 export function LikePanel({ profile, target, likesLeft, adsLeft, initialNote, onSend, onWatchAd, onClose }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -84,8 +84,8 @@ export function LikePanel({ profile, target, likesLeft, adsLeft, initialNote, on
           {outOfLikes && (
             <Text style={[styles.outOfLikes, { color: colors.destructive }]}>
               {adsLeft > 0
-                ? "You're out of pebbles. Watch a short ad to get more, or complete a challenge."
-                : "You're out of pebbles for today. Complete a challenge to earn more."}
+                ? "You're out of likes. Watch a short ad to get more, or complete a challenge."
+                : "You're out of likes for today. Complete a challenge to earn more."}
             </Text>
           )}
           {outOfLikes && adsLeft > 0 ? (
@@ -97,7 +97,7 @@ export function LikePanel({ profile, target, likesLeft, adsLeft, initialNote, on
             >
               <Feather name="play-circle" size={18} color={colors.brandForeground} />
               <Text style={[styles.sendText, { color: colors.brandForeground }]}>
-                Watch an ad for {AD_RULES.EXTRA_LIKES_PER_AD} more pebbles ({adsLeft} left today)
+                Watch an ad for {AD_RULES.EXTRA_LIKES_PER_AD} more likes ({adsLeft} left today)
               </Text>
             </TouchableOpacity>
           ) : (
@@ -107,15 +107,15 @@ export function LikePanel({ profile, target, likesLeft, adsLeft, initialNote, on
               style={[styles.send, { backgroundColor: colors.primary, opacity: outOfLikes ? 0.4 : 1 }]}
               activeOpacity={0.85}
             >
-              <Pebble size={24} fill={colors.primaryForeground} heart={colors.primary} shadow={false} />
+              <LikeHeart size={24} fill={colors.primaryForeground} heart={colors.primary} shadow={false} />
               <Text style={[styles.sendText, { color: colors.primaryForeground }]}>
-                {note.trim() ? "Send pebble with note" : `Send ${profile.name} a pebble`}
+                {note.trim() ? "Send like with note" : `Send ${profile.name} a like`}
               </Text>
             </TouchableOpacity>
           )}
           {!outOfLikes && (
             <Text style={[styles.left, { color: colors.mutedForeground }]}>
-              {likesLeft} {likesLeft === 1 ? "pebble" : "pebbles"} left today
+              {likesLeft} {likesLeft === 1 ? "like" : "likes"} left today
             </Text>
           )}
           <TouchableOpacity onPress={onClose} style={styles.cancel}>

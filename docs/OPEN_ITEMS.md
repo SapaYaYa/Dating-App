@@ -12,11 +12,12 @@ agreed.
       for dating in our USPTO and app store checks. Before committing money:
       a lawyer's clearance search (including the Infiniti car brand
       sound-alike), then domains and social handles, then the trade name
-      filing for For Happiness LLC. Launch US-only. The app and docs still
-      say Gentoo until the rebrand is built.
+      filing for For Happiness LLC. Launch US-only. The rebrand wording is
+      built into the app and docs (approved text in `FINITI_WORDING.md`).
   - [x] The like (decided): a plain **"like"** ("Send a like", "5 likes a
-        day"), replacing "pebble" everywhere. Level names, challenge names,
-        the welcome cards and the story still to be reworded.
+        day"), replacing "pebble" everywhere, along with level names,
+        challenge names, the welcome cards and the story (all approved and
+        built; match pop-up says "It's a match!").
   - [x] Level names (decided for now; may revisit): **Listener →
         Confidant → Companion → Partner → Soulmate** (levels 1–5, same
         points and perks as `CHALLENGES_PLAN.md`). Ranks describe what kind
@@ -25,8 +26,11 @@ agreed.
         Infinite possibilities." was considered and passed on.)
 - [ ] **REBRAND (December 2026): "Gentoo" is out** (the
       trademark search ruled it out) and **the penguin theme is dropped**.
-      Everything below that says Gentoo, Gus, pebbles or penguins will
-      change once the new name is chosen; the app hasn't been changed yet.
+      The app, legal drafts, help page and store text now say Finiti and
+      likes. Still open: the logo, colors, app icon and Guru's look (the
+      app shows placeholder ∞ and heart art), and the domain (shown as
+      "[domain]" until chosen). Older entries below keep their original
+      Gentoo wording as a record.
   - **Mascot (decided): "Guru"**, a play on "love guru". What it looks like
     is still open. Avoid "The Love Guru" itself (a 2008 film title).
   - **Guru will be the AI-powered matchmaker** (back burner: not designed
@@ -54,7 +58,7 @@ agreed.
     replace the pebble theme (the like, level names, story, logo, colors),
     and update the admin checklist.
 
-- [x] **Name (decided):** the brand is **Gentoo Dating**, "Gentoo" for
+- [x] *(Superseded by Finiti, December 2026.)* **Name (decided):** the brand is **Gentoo Dating**, "Gentoo" for
       short, run by **For Happiness LLC** under a DBA. No lawyer. Our own
       search found no dating app named Gentoo; the Gentoo Foundation's US
       software trademark (GENTOO, reg. 2966511) is the known risk.
@@ -116,13 +120,13 @@ agreed.
       4 daily, 3 weekly (reset Monday) and 6 one-time challenges, all
       checked automatically; levels at 250 / 750 / 1,300 / 2,000 points, so
       Priority takes an active user about 3 months. Building it needs
-      pebbles and chat on the server first.
+      likes and chat on the server first.
   - [ ] Later: **Event Goer** challenge, once community events exist.
 - [x] **Free vs. paid (decided):** launch **free with ads**; add a
       subscription a few months after launch, designed using real usage.
   - [ ] Later: the subscription's price and perks. Ideas so far: no ads, a
-        few more pebbles a day, free undo at any level, see who sent you
-        pebbles first, browse another city more often. Never sell levels or
+        few more likes a day, free undo at any level, see who liked you
+        first, browse another city more often. Never sell levels or
         Priority (that would undercut challenges).
 
 ## 2. Product questions
@@ -135,15 +139,14 @@ agreed.
       their filters. The label stays private (only they see it). Not
       buildable until Discover uses the server's real profiles.
 - [x] Community boards and events (decided): **launch without boards.**
-      Add them once enough people use Gentoo in a city. Events come later
+      Add them once enough people use Finiti in a city. Events come later
       still (with the Event Goer challenge).
 - [x] Push notifications (decided):
   - New match and new message: on, sent right away.
-  - New pebbles: on, bundled at most once a day ("3 people sent you
-    pebbles").
+  - New likes: on, bundled at most once a day ("3 people liked you").
   - Slow to reply warning: on, at most once a day, before the badge would
     appear.
-  - Badge or level earned, and daily pebbles refreshed: no notification
+  - Badge or level earned, and daily likes refreshed: no notification
     (shown in the app).
   - Quiet hours 10pm to 8am in the person's time zone; anything due then
     waits until 8am.
@@ -152,12 +155,13 @@ agreed.
   - Sending needs the server (matches and chat on the server first) and a
     phone build with Expo push notifications.
 - [x] Time zone loophole (decided): **ignore it.** Switching the phone to a
-      time zone where it's already tomorrow gets tomorrow's pebbles early,
+      time zone where it's already tomorrow gets tomorrow's likes early,
       but time zones span only about 26 hours and each date's allowance can
       be used once, so the most anyone gains is about one extra day of
-      pebbles and ad rewards, once. Not worth extra code or annoying
+      likes and ad rewards, once. Not worth extra code or annoying
       travelers.
-- [x] Onboarding (decided): a short welcome from Gus, four cards shown
+- [x] Onboarding (decided; reworded for Finiti in December 2026: "Why
+      Finiti?", likes, "It's a match"); originally a short welcome from Gus, four cards shown
       once right after sign-up, with Skip:
       0. "Why a penguin?" and the penguin story (added November 2026).
       1. "Pebbles are how you like someone. You get 5 a day, so make each
@@ -170,14 +174,14 @@ agreed.
 
 The full plan, with what each step includes and when it's done, is in
 `SERVER_WORK_PLAN.md`. Photos and profile details now come first: nobody
-can see anyone's photos today, and pebbles can be sent on prompt answers.
+can see anyone's photos today, and likes can be sent on prompt answers.
 Its technical decisions (photo storage, city search, real-time chat,
 hosting and the rest) are left for the technical person who builds it.
 
 - [ ] 1. Profile essentials: photo uploads, prompts, match note, home city,
       location and maximum distance.
 - [ ] 2. Discover from real profiles, every filter and both distance limits.
-- [ ] 3. Pebbles (what they were for, the note) and the Pebbles tab.
+- [ ] 3. Likes (what they were for, the note) and the Likes tab.
 - [ ] 4. Matches and chat, with real-time messages.
 - [ ] 5. Badges: Slow to reply and Great Chat.
 - [ ] 6. Challenges, levels and the Priority boost (`CHALLENGES_PLAN.md`).
@@ -199,18 +203,18 @@ hosting and the rest) are left for the technical person who builds it.
 - [ ] **PINNED: the app's permanent ID** (discuss with the technical
       person). Must be decided before the first build goes to either store;
       it can never change after that.
-  - Options: `com.forhappiness.gentoo` (recommended: tied to the company,
-    which won't change, and fits future apps) or `com.gentoodating.app`
-    (matches the domain; best only if we own gentoodating.com).
+  - Options: `com.forhappiness.finiti` (recommended: tied to the company,
+    which won't change, and fits future apps) or one based on the Finiti
+    domain once chosen (best only if we own it).
   - It sets the iPhone bundle ID and the Android package name (use the same
     one for both), and shows in the Google Play web address.
   - Set up with it: the Apple App ID and its capabilities (Declared Age
     Range, push notifications), push notification keys, AdMob, Google Play
     Age Signals, sign-in (Clerk) redirects, and app links from
-    gentoodating.com.
+    the Finiti website.
   - Also rename the app's `slug` and `scheme` from "mobile" (link name
-    `gentoo://`); those can change later but should be fixed first.
-- [x] The penguin story (decided): "Why a penguin?" in the welcome, a "Why
+    `finiti://`); those can change later but should be fixed first.
+- [x] *(Replaced by "Why Finiti?", December 2026.)* The penguin story (decided): "Why a penguin?" in the welcome, a "Why
       Gentoo?" link on the sign-in screen, a Help question, and the store
       listings and website. Text in `constants/story.ts`.
 - [ ] App Store and Google Play listings: descriptions drafted in
@@ -225,5 +229,5 @@ hosting and the rest) are left for the technical person who builds it.
 - [ ] Review and merge PR #1 into main.
 - [ ] Add automated tests (server tests so far were one-off scripts).
 - [ ] Production setup: Clerk keys, database, API address.
-- [ ] Small leftovers: the preview's daily pebbles never reset; music is on
+- [ ] Small leftovers: the preview's daily likes never reset; music is on
       hold; Instagram is dropped.

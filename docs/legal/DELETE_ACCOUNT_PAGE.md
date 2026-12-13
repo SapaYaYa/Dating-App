@@ -1,25 +1,25 @@
-# Delete your Gentoo account (web page text)
+# Delete your Finiti account (web page text)
 
-*Draft for review. Publish at **gentoodating.com/delete-account** and give
+*Draft for review. Publish at **[domain]/delete-account** and give
 that address to Google Play (App content > Data safety > Delete account
 URL). Placeholders are in [brackets].*
 
 *How the page works (option B): a short form with two fields, the email on
 the account and an optional reason, that sends the request to
-help@gentoodating.com. We handle each request by hand within 30 days.
+help@[domain]. We handle each request by hand within 30 days.
 Any form service that emails the answers works (for example the website
 builder's own form). No sign-in is needed on the page.*
 
 ---
 
-## Delete your Gentoo account
+## Delete your Finiti account
 
-This page is for **Gentoo** (Gentoo Dating), the dating app by **For
+This page is for **Finiti**, the dating app by **For
 Happiness LLC**.
 
 ### The fastest way: in the app
 
-1. Open Gentoo and tap **Profile** (bottom right).
+1. Open Finiti and tap **Profile** (bottom right).
 2. Under **Account**, tap **Pause or delete account**.
 3. Tap **Delete my account**, choose a reason if you like, and confirm.
 
@@ -34,20 +34,20 @@ unpause anytime.
 Fill in the form and we'll delete your account within **30 days**. We'll
 email you to confirm the request came from you, and again when it's done.
 
-> **Email on your Gentoo account** *(required)*
+> **Email on your Finiti account** *(required)*
 > [email field]
 >
 > **Why are you leaving?** *(optional)*
-> [ ] I met someone on Gentoo
+> [ ] I met someone on Finiti
 > [ ] I met someone elsewhere
 > [ ] I'm taking a break
 > [ ] Not enough people near me
-> [ ] Gentoo isn't for me
+> [ ] Finiti isn't for me
 > [ ] Other
 >
 > **[Request deletion]**
 
-You can also email **help@gentoodating.com** [placeholder] from the address
+You can also email **help@[domain]** [placeholder] from the address
 on your account with the subject "Delete my account".
 
 ### What we delete
@@ -55,7 +55,7 @@ on your account with the subject "Delete my account".
 - Your profile: name, age, birthday, gender, who you're looking for, bio,
   interests, job, prompt answers, match note and photos
 - Your location and home city
-- Your matches, chats and the pebbles you sent or received
+- Your matches, chats and the likes you sent or received
 - Your points, levels, badges, challenges and community board activity
 - Your ad and reward history
 - Your sign-in account
@@ -86,6 +86,6 @@ cancel it in your phone's settings:
 
 ### Questions
 
-Email **help@gentoodating.com** [placeholder]. See our
-[Privacy Policy](https://gentoodating.com/privacy) for more about how we
+Email **help@[domain]** [placeholder]. See our
+[Privacy Policy](https://[domain]/privacy) for more about how we
 handle your information.

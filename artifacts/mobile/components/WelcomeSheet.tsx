@@ -3,8 +3,8 @@ import React, { useEffect, useState } from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GentooPair, Gus, Pebble } from "@/components/Gentoo";
-import { STORY_PARAGRAPHS, STORY_TITLE } from "@/constants/story";
+import { BigHeart, InfinityHeart, TwoHearts } from "@/components/BrandArt";
+import { STORY_TITLE } from "@/constants/story";
 import { useColors } from "@/hooks/useColors";
 
 /** Set once the welcome has been finished or skipped on this phone. */
@@ -12,22 +12,22 @@ export const WELCOME_SEEN_KEY = "spark_welcome_seen";
 
 const CARDS = [
   {
-    art: "gus",
+    art: "infinity",
     title: STORY_TITLE,
-    body: STORY_PARAGRAPHS.join(" "),
+    body: "Finiti comes from affinity, the natural pull between two people, and infinity, forever. It's attraction that's meant to last.",
   },
   {
-    art: "pebble",
-    title: "Pebbles are how you like someone",
+    art: "heart",
+    title: "Likes are how you show interest",
     body: "You get 5 a day, so make each one count.",
   },
   {
     art: "pair",
-    title: "Give a pebble back and it's a pair",
+    title: "Like them back and it's a match",
     body: "Then you can chat.",
   },
   {
-    art: "gusWave",
+    art: "infinity",
     title: "Reply, and you'll rise",
     body: "Good conversations earn badges, levels and perks.",
   },
@@ -48,7 +48,7 @@ export function useWelcomeNeeded(): [boolean | null, () => void] {
   return [needed, done];
 }
 
-/** Gus's three-card welcome, shown once after sign-up. */
+/** The four-card welcome, shown once after sign-up. */
 export function WelcomeSheet({ onDone }: { onDone: () => void }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -72,11 +72,11 @@ export function WelcomeSheet({ onDone }: { onDone: () => void }) {
         <View style={styles.center}>
           <View style={styles.art}>
             {card.art === "pair" ? (
-              <GentooPair size={190} />
-            ) : card.art === "pebble" ? (
-              <Pebble size={150} fill={colors.ice} heart={colors.accent} />
+              <TwoHearts size={170} />
+            ) : card.art === "heart" ? (
+              <BigHeart size={170} />
             ) : (
-              <Gus size={190} holdingPebble={card.art === "gus"} />
+              <InfinityHeart size={170} />
             )}
           </View>
           <Text style={[styles.title, { color: colors.foreground }]} accessibilityRole="header">

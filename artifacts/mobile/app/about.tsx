@@ -4,11 +4,11 @@ import React from "react";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GentooPair } from "@/components/Gentoo";
+import { InfinityHeart } from "@/components/BrandArt";
 import { STORY_PARAGRAPHS, STORY_TITLE } from "@/constants/story";
 import { useColors } from "@/hooks/useColors";
 
-/** "Why Gentoo?": the story behind the name and the penguin. */
+/** "Why Finiti?": the story behind the name. */
 export default function AboutScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -20,11 +20,11 @@ export default function AboutScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>Why Gentoo?</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>Why Finiti?</Text>
       </View>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
         <View style={styles.art}>
-          <GentooPair size={180} />
+          <InfinityHeart size={160} />
         </View>
         <Text style={[styles.h2, { color: colors.foreground }]} accessibilityRole="header">
           {STORY_TITLE}

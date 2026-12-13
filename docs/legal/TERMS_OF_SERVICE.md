@@ -1,23 +1,23 @@
-# Gentoo Dating Terms of Service
+# Finiti Terms of Service
 
 *Draft for review. Placeholders are in [brackets].*
 
 **Effective date:** [Launch date]
 
-Welcome to Gentoo. These Terms are an agreement between you and For
-Happiness LLC, a Georgia limited liability company doing business as Gentoo
-Dating ("Gentoo", "we", "us"). They cover your use of the Gentoo app and
+Welcome to Finiti. These Terms are an agreement between you and For
+Happiness LLC, a Georgia limited liability company doing business as Finiti
+Dating ("Finiti", "we", "us"). They cover your use of the Finiti app and
 website (the "Service"). Please read them, along with our
 [Privacy Policy](PRIVACY_POLICY.md) and
 [Community Guidelines](COMMUNITY_GUIDELINES.md), which are part of these
 Terms.
 
 **By creating an account, you agree to these Terms.** If you don't agree,
-don't use Gentoo.
+don't use Finiti.
 
-## 1. Who can use Gentoo
+## 1. Who can use Finiti
 
-To use Gentoo, you must:
+To use Finiti, you must:
 
 - be **at least 18 years old**;
 - be legally able to agree to these Terms;
@@ -25,7 +25,7 @@ To use Gentoo, you must:
 - not have been convicted of, or pleaded no contest to, a felony or any
   crime involving violence or sexual misconduct, and not be required to
   register as a sex offender; and
-- not have been removed from Gentoo before.
+- not have been removed from Finiti before.
 
 ## 2. Your account
 
@@ -39,10 +39,10 @@ To use Gentoo, you must:
 
 ## 3. Safety and your interactions with other members
 
-- **Gentoo does not conduct criminal background screenings of its
+- **Finiti does not conduct criminal background screenings of its
   members**, and we don't verify the identity of every member.
 - You are solely responsible for your interactions with other members, on
-  and off Gentoo. Please follow our safety tips (Profile > Privacy & Safety)
+  and off Finiti. Please follow our safety tips (Profile > Privacy & Safety)
   and use caution, especially when meeting someone in person.
 - We are not responsible for the conduct of any member. We may, but are not
   required to, review reports and act on them as described in our Community
@@ -53,11 +53,11 @@ To use Gentoo, you must:
 You agree to follow our [Community Guidelines](COMMUNITY_GUIDELINES.md).
 Among other things, you agree not to:
 
-- use Gentoo for anything illegal, harmful or fraudulent, or to ask anyone
+- use Finiti for anything illegal, harmful or fraudulent, or to ask anyone
   for money;
 - harass, threaten, impersonate or deceive anyone;
 - post nudity, sexual content, hate, violence or content involving minors;
-- use Gentoo for commercial purposes, advertising or solicitation;
+- use Finiti for commercial purposes, advertising or solicitation;
 - use bots, scrapers or other automated tools, or try to access accounts,
   data or systems you're not allowed to;
 - get around blocks, bans, limits or our ad and reward rules; or
@@ -80,23 +80,23 @@ Among other things, you agree not to:
 
 ## 6. Our content
 
-The Gentoo name, logo, Gus the penguin, the app's design and our other
+The Finiti name, logo, Guru, the app's design and our other
 content belong to For Happiness LLC. You may use the Service for your own
 personal, non-commercial use only. We grant you a limited, revocable,
 non-transferable license to use the app on your devices for that purpose.
 
-## 7. Pebbles, points and levels
+## 7. Likes, points and levels
 
-Pebbles (likes), extra pebbles, undos, points, levels, badges and similar
+Likes, extra likes, undos, points, levels, badges and similar
 features are part of how the Service works. They **have no cash value**,
 can't be sold, transferred or exchanged for money, and aren't your property.
 We may change, limit or end them at any time, including the daily number of
-pebbles, the rewards for ads and challenges, and level perks.
+likes, the rewards for ads and challenges, and level perks.
 
 ## 8. Ads and rewards
 
-Gentoo shows ads, including sponsored cards and posts and ads you choose to
-watch for rewards such as extra pebbles. Rewards are given only for ads that
+Finiti shows ads, including sponsored cards and posts and ads you choose to
+watch for rewards such as extra likes. Rewards are given only for ads that
 play to the end, within the daily and weekly limits shown in the app. Trying
 to get rewards without watching ads breaks these Terms.
 
@@ -124,7 +124,7 @@ to get rewards without watching ads breaks these Terms.
   subscription, without penalty or obligation, at any time before midnight
   of the third business day after the date you subscribed, and receive a
   full refund. To cancel, [cancellation instructions: email
-  help@gentoodating.com (placeholder) with your account email, and request
+  help@[domain] (placeholder) with your account email, and request
   the refund from Apple or Google]. [List of states to confirm before
   launch.]
 - **Price changes:** we'll tell you in advance of a price increase, and you
@@ -174,7 +174,7 @@ of these Terms.
 ## 14. Disputes
 
 - **Talk to us first.** Before filing any claim, email
-  **help@gentoodating.com** [placeholder] with a description of the dispute,
+  **help@[domain]** [placeholder] with a description of the dispute,
   and give us 60 days to try to resolve it informally.
 - **Governing law:** these Terms are governed by the laws of the State of
   Georgia and applicable federal law, without regard to conflict-of-law
@@ -186,9 +186,9 @@ of these Terms.
 
 ## 15. Copyright complaints
 
-If you believe content on Gentoo infringes your copyright, send a notice
+If you believe content on Finiti infringes your copyright, send a notice
 to our designated agent with: your contact information and signature; a
-description of the copyrighted work; where the content appears on Gentoo; a
+description of the copyrighted work; where the content appears on Finiti; a
 statement that you have a good-faith belief the use isn't authorized; and a
 statement, under penalty of perjury, that your notice is accurate and that
 you're the owner or authorized to act for the owner.
@@ -201,7 +201,7 @@ We may remove content and end the accounts of repeat infringers.
 
 ## 16. App stores
 
-If you got Gentoo from the Apple App Store:
+If you got Finiti from the Apple App Store:
 
 - these Terms are between you and For Happiness LLC, not Apple, and Apple
   isn't responsible for the app or its content;
@@ -220,13 +220,13 @@ If you got Gentoo from the Apple App Store:
 - Apple and its subsidiaries are third-party beneficiaries of these Terms
   and may enforce them against you.
 
-If you got Gentoo from Google Play, Google's terms for Google Play also
+If you got Finiti from Google Play, Google's terms for Google Play also
 apply to your purchase and download.
 
 ## 17. Changes to these Terms
 
 We may update these Terms. If we make important changes, we'll tell you in
-the app before they take effect. If you keep using Gentoo after that, you
+the app before they take effect. If you keep using Finiti after that, you
 accept the updated Terms. If you don't agree, delete your account.
 
 ## 18. General
@@ -241,6 +241,6 @@ accept the updated Terms. If you don't agree, delete your account.
 
 ## 19. Contact
 
-For Happiness LLC, doing business as Gentoo Dating
+For Happiness LLC, doing business as Finiti
 [Mailing address]
-**help@gentoodating.com** [placeholder]
+**help@[domain]** [placeholder]

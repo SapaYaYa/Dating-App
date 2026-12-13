@@ -10,7 +10,7 @@ export type DeleteAccountInputReason =
   (typeof DeleteAccountInputReason)[keyof typeof DeleteAccountInputReason];
 
 export const DeleteAccountInputReason = {
-  met_on_gentoo: "met_on_gentoo",
+  met_on_finiti: "met_on_finiti",
   met_elsewhere: "met_elsewhere",
   taking_break: "taking_break",
   not_enough_people: "not_enough_people",

@@ -18,7 +18,7 @@ import { SlowToReplyNotice, hasSlowToReplyBadge } from "@/components/SlowToReply
 import { LikePanel } from "@/components/LikePanel";
 import { ProfileScroll } from "@/components/ProfileScroll";
 import { SponsoredCard } from "@/components/SponsoredCard";
-import { GentooPair, Gus, Pebble, PebbleLogo } from "@/components/Gentoo";
+import { BrandMark, InfinityHeart, LikeHeart, TwoHearts } from "@/components/BrandArt";
 import { AD_RULES, type RewardPlacement } from "@/constants/ads";
 import { normalizeLookingFor } from "@/constants/lookingFor";
 import type { LikeTarget } from "@/constants/prompts";
@@ -171,8 +171,8 @@ export default function DiscoverScreen() {
   const visibleProfiles = profiles.filter((p) => matchesDiscoverFilters(p, activeFilters));
   const topProfile = visibleProfiles[0];
 
-  // Discover is one profile at a time, scrolled. A pebble on a photo or
-  // answer opens the pebble panel (a like); X passes.
+  // Discover is one profile at a time, scrolled. A heart on a photo or
+  // answer opens the like panel; X passes.
   const scrollRef = useRef<ScrollView>(null);
   const [likeTarget, setLikeTarget] = useState<LikeTarget | null>(null);
   const [toast, setToast] = useState("");
@@ -211,7 +211,7 @@ export default function DiscoverScreen() {
     const { earned } = await playAd("extraLikes");
     if (earned) {
       earnLikes(AD_RULES.EXTRA_LIKES_PER_AD);
-      showToast(`+${AD_RULES.EXTRA_LIKES_PER_AD} pebbles`);
+      showToast(`+${AD_RULES.EXTRA_LIKES_PER_AD} likes`);
     }
     if (reopen) setLikeTarget(reopen);
   };
@@ -232,7 +232,7 @@ export default function DiscoverScreen() {
       setShowMatch(true);
       Animated.spring(matchAnim, { toValue: 1, useNativeDriver: true, friction: 5 }).start();
     } else {
-      showToast(`Pebble sent to ${liked.name}`);
+      showToast(`Like sent to ${liked.name}`);
     }
   };
 
@@ -298,8 +298,8 @@ export default function DiscoverScreen() {
         </TouchableOpacity>
 
         <View style={styles.centerHeader}>
-          <PebbleLogo size={26} />
-          <Text style={[styles.appTitle, { color: colors.brand }]}>gentoo</Text>
+          <BrandMark size={26} />
+          <Text style={[styles.appTitle, { color: colors.brand }]}>finiti</Text>
           {isLegend && (
             <View style={[styles.priorityBadge, { backgroundColor: colors.gold + "22" }]}>
               <Feather name="zap" size={10} color={colors.gold} />
@@ -309,9 +309,9 @@ export default function DiscoverScreen() {
         </View>
 
         <View style={[styles.likesCounter, { backgroundColor: colors.secondary }]}>
-          <Pebble size={18} fill={colors.ice} heart={colors.accent} shadow={false} />
+          <LikeHeart size={18} fill={colors.ice} heart={colors.accent} shadow={false} />
           <Text style={[styles.likesText, { color: colors.foreground }]}>
-            {dailyLikes} {dailyLikes === 1 ? "pebble" : "pebbles"}
+            {dailyLikes} {dailyLikes === 1 ? "like" : "likes"}
           </Text>
         </View>
       </View>
@@ -332,20 +332,20 @@ export default function DiscoverScreen() {
 
       {dailyLikes === 0 && (
         <View style={[styles.lowLikesBar, { backgroundColor: colors.brand }]}>
-          <Pebble size={20} fill={colors.brandForeground} heart={colors.brand} shadow={false} />
+          <LikeHeart size={20} fill={colors.brandForeground} heart={colors.brand} shadow={false} />
           <Text style={[styles.lowLikesText, { color: colors.brandForeground }]}>
             {likesAdsLeft > 0
-              ? "Out of pebbles. Watch a short ad or complete a challenge to get more."
-              : "Out of pebbles for today. Complete a challenge to earn more."}
+              ? "Out of likes. Watch a short ad or complete a challenge to get more."
+              : "Out of likes for today. Complete a challenge to earn more."}
           </Text>
           {likesAdsLeft > 0 && (
             <TouchableOpacity
               onPress={() => watchLikesAd(null, "")}
               style={[styles.lowLikesBtn, { backgroundColor: colors.brandForeground }]}
               accessibilityRole="button"
-              accessibilityLabel={`Watch an ad for ${AD_RULES.EXTRA_LIKES_PER_AD} more pebbles`}
+              accessibilityLabel={`Watch an ad for ${AD_RULES.EXTRA_LIKES_PER_AD} more likes`}
             >
-              <Text style={[styles.lowLikesBtnText, { color: colors.brand }]}>+{AD_RULES.EXTRA_LIKES_PER_AD} pebbles</Text>
+              <Text style={[styles.lowLikesBtnText, { color: colors.brand }]}>+{AD_RULES.EXTRA_LIKES_PER_AD} likes</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -368,8 +368,8 @@ export default function DiscoverScreen() {
           </ScrollView>
         ) : !topProfile ? (
           <View style={styles.emptyState}>
-            <Gus size={150} holdingPebble={false} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Gus is out looking</Text>
+            <InfinityHeart size={130} />
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Guru is out looking</Text>
             <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
               No one new within {formatDistanceLimit(activeFilters.maxDistance, getDistanceUnit())}
               {browseCity ? ` of ${browseCity}` : ""} right now.
@@ -487,10 +487,10 @@ export default function DiscoverScreen() {
           ]}
         >
           <View style={[styles.matchCard, { backgroundColor: colors.card }]}>
-            <GentooPair size={150} />
-            <Text style={[styles.matchTitle, { color: colors.foreground }]}>It's a pair!</Text>
+            <TwoHearts size={130} />
+            <Text style={[styles.matchTitle, { color: colors.foreground }]}>It's a match!</Text>
             <Text style={[styles.matchSub, { color: colors.mutedForeground }]}>
-              You and {matchedName} both gave a pebble.
+              You and {matchedName} liked each other.
             </Text>
             {matchedNote ? (
               <View style={[styles.matchNoteCard, { backgroundColor: colors.secondary }]}>

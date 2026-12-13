@@ -6,7 +6,7 @@ import React from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useColorScheme } from "react-native";
 
-import { PebbleOutline } from "@/components/Gentoo";
+import { LikeOutline } from "@/components/BrandArt";
 import { ReplyStatusSheet } from "@/components/ReplyStatusSheet";
 import { WelcomeSheet, useWelcomeNeeded } from "@/components/WelcomeSheet";
 import { useColors } from "@/hooks/useColors";
@@ -58,9 +58,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="likes"
         options={{
-          // Likes are pebbles in Gentoo.
-          tabBarIcon: ({ color }) => <PebbleOutline size={26} color={color} />,
-          tabBarAccessibilityLabel: "Pebbles",
+          tabBarIcon: ({ color }) => <LikeOutline size={26} color={color} />,
+          tabBarAccessibilityLabel: "Likes",
         }}
       />
       <Tabs.Screen

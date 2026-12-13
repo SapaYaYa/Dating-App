@@ -1,5 +1,12 @@
 # Gentoo: illustrator brief
 
+> **Superseded (December 2026):** the brand is now **Finiti** (Gentoo was
+> ruled out by a trademark search) and the penguin theme is dropped. Likes
+> are plain "likes"; the mascot will be **Guru**, an AI matchmaker, whose
+> look isn't designed yet. This document is kept as a record of the Gentoo
+> design. Current decisions: `OPEN_ITEMS.md` and `FINITI_WORDING.md`.
+
+
 Everything an illustrator needs to draw Gentoo's final brand art. The app
 already runs with rough placeholder versions of each piece (see "References"
 below), so the art drops straight into known spots.

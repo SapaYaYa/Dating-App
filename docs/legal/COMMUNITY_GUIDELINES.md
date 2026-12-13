@@ -1,12 +1,12 @@
-# Gentoo Community Guidelines
+# Finiti Community Guidelines
 
 *Draft for review.*
 
-Gentoo is for people who are serious about finding someone. These guidelines
+Finiti is for people who are serious about finding someone. These guidelines
 explain what's welcome, what isn't, and what happens when someone breaks the
-rules. They apply to everything on Gentoo: profiles, photos, prompts, pebble
+rules. They apply to everything on Finiti: profiles, photos, prompts, like
 notes, messages, voice messages, board posts and comments. They also apply
-to how you treat people you met on Gentoo when you meet them in person.
+to how you treat people you met on Finiti when you meet them in person.
 
 ## Be real
 
@@ -49,7 +49,7 @@ to how you treat people you met on Gentoo when you meet them in person.
 
 - **Never ask for money.** Don't ask other members for money, gifts,
   financial details or investments, whatever the reason.
-- **No selling or promoting.** Gentoo isn't for advertising, recruiting,
+- **No selling or promoting.** Finiti isn't for advertising, recruiting,
   promoting other apps or social media for followers, or selling anything,
   including sexual services.
 - **Nothing illegal.** No illegal drugs, weapons sales or other illegal
@@ -65,7 +65,7 @@ to how you treat people you met on Gentoo when you meet them in person.
 ## Reporting and what happens next
 
 - **Report anyone** who breaks these guidelines: from the menu (•••) in a
-  chat, from their profile, or from a pebble note. Reporting someone also
+  chat, from their profile, or from a note sent with a like. Reporting someone also
   blocks them, so you won't see each other again.
 - **We review reports**, aiming for 24 hours for serious ones (such as
   harassment, violence, explicit photos, anyone under 18 or scams) and 3 days for the rest, and may
@@ -73,10 +73,10 @@ to how you treat people you met on Gentoo when you meet them in person.
   reported by several people may be hidden while we review. Serious violations, such as threats, scams, intimate
   images without consent or anything involving minors, lead to an immediate
   ban.
-- **We may act on behavior off Gentoo** too, if it involves people you met
+- **We may act on behavior off Finiti** too, if it involves people you met
   here.
 - **Removed members may not come back** with a new account.
 - **If you're in danger, call 911 first.**
 
 If you think we made a mistake about your account, email
-**help@gentoodating.com** [placeholder] and we'll take another look.
+**help@[domain]** [placeholder] and we'll take another look.
