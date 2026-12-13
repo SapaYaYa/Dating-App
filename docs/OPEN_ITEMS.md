@@ -15,6 +15,15 @@ agreed.
     is still open. Avoid "The Love Guru" itself (a 2008 film title).
   - **Guru will be the AI-powered matchmaker** (back burner: not designed
     or built yet).
+  - **Finalists (December 2026): Finiti, Phero, Kova, Lyra.** After USPTO
+    (official database) and app store checks: Phero clean (PHERO is perfume;
+    Pheramor dating app shut down, not registered); Finiti clean for dating
+    (FINITI is supplements; AFINITI is call-center software; a lawyer
+    should check the Infiniti sound-alike); Kova mostly clean (KOVA apps are
+    productivity and telehealth; KOPA is health social networking); Lyra
+    depends on whether "Dating App - LYRA" (Google Play, no updates since
+    2021) is abandoned. Next: lawyer clearance search on the pick, then
+    domains and handles; launch US-only.
   - **Name possibles, in rank order:** Yours, Ara, Ito, Doki, Cygnus,
     Aquila, Chameleon (Chamaeleon constellation), Ren, Cara, Lyra,
     Kova, Dipple, Afyn, Finiti, Sero, Phero.
