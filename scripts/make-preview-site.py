@@ -12,7 +12,7 @@ js = re.sub(r'"https://randomuser\.me/api/portraits/(\w+)/(\d+)\.jpg"', r'window
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(os.path.join(out, "js"))
 open(os.path.join(out, "js", name), "w", encoding="utf-8").write(js)
-open(os.path.join(out, "index.html"), "w").write(f"""<title>Gentoo Dating App</title>
+open(os.path.join(out, "index.html"), "w").write(f"""<title>Finiti Dating App</title>
 <style>
   html, body {{ height: 100%; background: #F5F9FC; }}
   @media (prefers-color-scheme: dark) {{ html, body {{ background: #0E1A22; }} }}
