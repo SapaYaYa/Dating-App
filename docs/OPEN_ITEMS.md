@@ -21,6 +21,8 @@ agreed.
         Confidant → Companion → Partner → Soulmate** (levels 1–5, same
         points and perks as `CHALLENGES_PLAN.md`). Ranks describe what kind
         of partner you are, never how many people want you.
+  - [x] Tagline (decided): keep **"Find your person."** ("Finite likes.
+        Infinite possibilities." was considered and passed on.)
 - [ ] **REBRAND (December 2026): "Gentoo" is out** (the
       trademark search ruled it out) and **the penguin theme is dropped**.
       Everything below that says Gentoo, Gus, pebbles or penguins will
