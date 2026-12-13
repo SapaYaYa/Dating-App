@@ -16,7 +16,8 @@ agreed.
   - **Guru will be the AI-powered matchmaker** (back burner: not designed
     or built yet).
   - **Name possibles, in rank order:** Yours, Ara, Ito, Doki, Cygnus,
-    Aquila, Chameleon (Chamaeleon constellation), Ren, Cara, Lyra.
+    Aquila, Chameleon (Chamaeleon constellation), Ren, Cara, Lyra,
+    Kova, Dipple, Afyn, Finiti, Sero, Phero.
     Checks so far (December 2026): Ara and Ito are each already used by an
     AI dating service (Ara Inc., withara.com; ito, meetito.com); Lyra has
     no US dating trademark but an older dating app and Lyra Health's marks
