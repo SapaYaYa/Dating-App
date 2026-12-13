@@ -7,7 +7,14 @@ agreed.
 
 ## 1. Decisions that block launch
 
-- [ ] **NEW NAME AND REBRAND (December 2026): "Gentoo" is out** (the
+- [x] **NEW NAME (decided December 2026): Finiti** (from *affinity* +
+      *infinity*: attraction that lasts; say "fin-EE-tee"). Trademark-clean
+      for dating in our USPTO and app store checks. Before committing money:
+      a lawyer's clearance search (including the Infiniti car brand
+      sound-alike), then domains and social handles, then the trade name
+      filing for For Happiness LLC. Launch US-only. The app and docs still
+      say Gentoo until the rebrand is built.
+- [ ] **REBRAND (December 2026): "Gentoo" is out** (the
       trademark search ruled it out) and **the penguin theme is dropped**.
       Everything below that says Gentoo, Gus, pebbles or penguins will
       change once the new name is chosen; the app hasn't been changed yet.
