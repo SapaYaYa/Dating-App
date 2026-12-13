@@ -17,6 +17,10 @@ agreed.
   - [x] The like (decided): a plain **"like"** ("Send a like", "5 likes a
         day"), replacing "pebble" everywhere. Level names, challenge names,
         the welcome cards and the story still to be reworded.
+  - [x] Level names (decided for now; may revisit): **Listener →
+        Confidant → Companion → Partner → Soulmate** (levels 1–5, same
+        points and perks as `CHALLENGES_PLAN.md`). Ranks describe what kind
+        of partner you are, never how many people want you.
 - [ ] **REBRAND (December 2026): "Gentoo" is out** (the
       trademark search ruled it out) and **the penguin theme is dropped**.
       Everything below that says Gentoo, Gus, pebbles or penguins will

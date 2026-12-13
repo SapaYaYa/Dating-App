@@ -65,13 +65,18 @@ Early levels come quickly so new people feel progress; later ones take
 longer. Replaces the flat 500 points per level. Level 5 (Legend) is the top;
 points keep counting but there's no level 6.
 
+*Level names updated December 2026 for the Finiti rebrand: Listener,
+Confidant, Companion, Partner, Soulmate (replacing Pebble, Waddle,
+Huddle, Colony, Legend). The app still shows the old names until the
+rebrand is built.*
+
 | Level | Name | Total points | Unlocks |
 |---|---|---|---|
-| 1 | Pebble | 0 | none |
-| 2 | Waddle | 250 | none |
-| 3 | Huddle | 750 | none |
-| 4 | Colony | 1,300 | free undo |
-| 5 | Legend | 2,000 | 6th daily pebble and Priority |
+| 1 | Listener | 0 | none |
+| 2 | Confidant | 250 | none |
+| 3 | Companion | 750 | none |
+| 4 | Partner | 1,300 | free undo |
+| 5 | Soulmate | 2,000 | 6th daily pebble and Priority |
 
 ## Pace (checked)
 
