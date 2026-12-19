@@ -40,3 +40,30 @@ export function formatDistance(raw: string | number, unit: "km" | "mi" = "km"): 
   const rounded = Math.round(value);
   return `~${rounded} ${detectedUnit} away`;
 }
+
+const KM_PER_MILE = 1.609344;
+
+/** Slider values at or above this mean "Anywhere". */
+export const ANYWHERE_MILES = 100;
+
+/**
+ * Parses a display distance such as "3 mi away" or "5 km away" into miles.
+ * Returns null when the string has no number.
+ */
+export function distanceInMiles(raw: string): number | null {
+  const match = raw.match(/[\d.]+/);
+  if (!match) return null;
+  const value = parseFloat(match[0]);
+  if (isNaN(value)) return null;
+  return raw.includes("km") ? value / KM_PER_MILE : value;
+}
+
+/**
+ * Whether a profile's distance is within the Discover "Maximum Distance"
+ * filter. Profiles with an unknown distance are only shown for "Anywhere".
+ */
+export function isWithinMaxDistance(distance: string, maxDistanceMiles: number): boolean {
+  if (maxDistanceMiles >= ANYWHERE_MILES) return true;
+  const miles = distanceInMiles(distance);
+  return miles != null && miles <= maxDistanceMiles;
+}

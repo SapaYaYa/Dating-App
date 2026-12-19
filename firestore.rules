@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// Data model
+//   profiles/{uid}   public profile fields; owner reads/writes directly.
+//                    Other users see profiles only through the
+//                    nearbyProfiles Cloud Function (admin access).
+//   locations/{uid}  the owner's coarse coordinates + geohash. Private:
+//                    no other client can ever read them.
+//   reports/{id}     write-only from clients; review in the console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isStringList(v, maxItems) {
+      return v is list && v.size() <= maxItems;
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly([
+          'name', 'age', 'birthday', 'gender', 'lookingFor', 'bio', 'photos',
+          'interests', 'occupation', 'matchNote', 'createdAt', 'updatedAt'
+        ])
+        && (!('name' in d) || (d.name is string && d.name.size() <= 80))
+        && (!('age' in d) || (d.age is int && d.age >= 18 && d.age <= 120))
+        && (!('bio' in d) || (d.bio is string && d.bio.size() <= 500))
+        && (!('occupation' in d) || (d.occupation is string && d.occupation.size() <= 100))
+        && (!('matchNote' in d) || (d.matchNote is string && d.matchNote.size() <= 300))
+        && (!('photos' in d) || isStringList(d.photos, 6))
+        && (!('interests' in d) || isStringList(d.interests, 30))
+        && (!('lookingFor' in d) || isStringList(d.lookingFor, 10));
+    }
+
+    match /profiles/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    match /locations/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['latitude', 'longitude', 'geohash', 'updatedAt'])
+        && request.resource.data.latitude is number
+        && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90
+        && request.resource.data.longitude is number
+        && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180
+        && request.resource.data.geohash is string
+        && request.resource.data.geohash.size() > 0 && request.resource.data.geohash.size() <= 12
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['reportedProfileId', 'reporterId', 'category', 'note', 'timestamp'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.reportedProfileId is string
+        && request.resource.data.category in [
+          'Fake Profile', 'Harassment', 'Spam', 'Inappropriate Photos',
+          'Violence', 'Catfishing', 'Impersonation'
+        ]
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 1000
+        && request.resource.data.timestamp == request.time;
+    }
+  }
+}

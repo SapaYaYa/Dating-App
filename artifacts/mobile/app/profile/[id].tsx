@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MOCK_PROFILES } from "@/constants/mockData";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import { getCachedProfile } from "@/lib/nearby";
 import { hasBlocked } from "@/utils/blocks";
 import { formatDistance } from "@/utils/distance";
 import ReportModal, { hasReported } from "@/components/ReportModal";
@@ -37,7 +38,8 @@ export default function ProfileDetailScreen() {
   const [blockStatusLoaded, setBlockStatusLoaded] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
 
-  const profile = MOCK_PROFILES.find((p) => p.id === id) ?? MOCK_PROFILES[0];
+  const profile =
+    getCachedProfile(id) ?? MOCK_PROFILES.find((p) => p.id === id) ?? MOCK_PROFILES[0];
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 0);
 
   useEffect(() => {
@@ -151,22 +153,24 @@ export default function ProfileDetailScreen() {
         </View>
 
         <View style={[styles.content, { backgroundColor: colors.background }]}>
-          <View style={[styles.spotifyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.spotifyRow}>
-              <View style={[styles.spotifyIcon, { backgroundColor: colors.spotify + "22" }]}>
-                <Feather name="music" size={16} color={colors.spotify} />
-              </View>
-              <View>
-                <Text style={[styles.spotifyLabel, { color: colors.mutedForeground }]}>Listening now</Text>
-                <Text style={[styles.spotifyTrack, { color: colors.foreground }]}>
-                  {profile.spotify.song}
-                </Text>
-                <Text style={[styles.spotifyArtist, { color: colors.mutedForeground }]}>
-                  {profile.spotify.artist}
-                </Text>
+          {profile.spotify.song ? (
+            <View style={[styles.spotifyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.spotifyRow}>
+                <View style={[styles.spotifyIcon, { backgroundColor: colors.spotify + "22" }]}>
+                  <Feather name="music" size={16} color={colors.spotify} />
+                </View>
+                <View>
+                  <Text style={[styles.spotifyLabel, { color: colors.mutedForeground }]}>Listening now</Text>
+                  <Text style={[styles.spotifyTrack, { color: colors.foreground }]}>
+                    {profile.spotify.song}
+                  </Text>
+                  <Text style={[styles.spotifyArtist, { color: colors.mutedForeground }]}>
+                    {profile.spotify.artist}
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
+          ) : null}
 
           <View style={[styles.bioCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>About</Text>
@@ -193,30 +197,34 @@ export default function ProfileDetailScreen() {
             </View>
           </View>
 
-          <View style={[styles.instagramCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.igHeader}>
-              <Feather name="instagram" size={16} color={colors.foreground} />
-              <Text style={[styles.igUsername, { color: colors.foreground }]}>{profile.instagram.username}</Text>
-              <Text style={[styles.igPosts, { color: colors.mutedForeground }]}>· {profile.instagram.posts} posts</Text>
+          {profile.instagram.username ? (
+            <View style={[styles.instagramCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.igHeader}>
+                <Feather name="instagram" size={16} color={colors.foreground} />
+                <Text style={[styles.igUsername, { color: colors.foreground }]}>{profile.instagram.username}</Text>
+                <Text style={[styles.igPosts, { color: colors.mutedForeground }]}>· {profile.instagram.posts} posts</Text>
+              </View>
+              <View style={styles.igGrid}>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <View key={n} style={[styles.igCell, { backgroundColor: colors.secondary }]}>
+                    <Feather name="image" size={20} color={colors.border} />
+                  </View>
+                ))}
+              </View>
             </View>
-            <View style={styles.igGrid}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <View key={n} style={[styles.igCell, { backgroundColor: colors.secondary }]}>
-                  <Feather name="image" size={20} color={colors.border} />
+          ) : null}
+
+          {profile.iceBreakers.length > 0 ? (
+            <View style={[styles.iceBreakerCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Ask me about...</Text>
+              {profile.iceBreakers.map((ib, i) => (
+                <View key={i} style={[styles.ibItem, { borderBottomColor: colors.border, borderBottomWidth: i < profile.iceBreakers.length - 1 ? 1 : 0 }]}>
+                  <Feather name="message-circle" size={14} color={colors.mutedForeground} />
+                  <Text style={[styles.ibText, { color: colors.foreground }]}>{ib}</Text>
                 </View>
               ))}
             </View>
-          </View>
-
-          <View style={[styles.iceBreakerCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>Ask me about...</Text>
-            {profile.iceBreakers.map((ib, i) => (
-              <View key={i} style={[styles.ibItem, { borderBottomColor: colors.border, borderBottomWidth: i < profile.iceBreakers.length - 1 ? 1 : 0 }]}>
-                <Feather name="message-circle" size={14} color={colors.mutedForeground} />
-                <Text style={[styles.ibText, { color: colors.foreground }]}>{ib}</Text>
-              </View>
-            ))}
-          </View>
+          ) : null}
         </View>
       </ScrollView>
 

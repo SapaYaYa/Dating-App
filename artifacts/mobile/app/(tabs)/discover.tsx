@@ -1,10 +1,12 @@
 import { Feather } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
+  Linking,
   Platform,
   StyleSheet,
   Text,
@@ -20,15 +22,21 @@ import { MOCK_PROFILES, type Profile } from "@/constants/mockData";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
+import { fetchNearbyProfiles } from "@/lib/nearby";
 import { getBlockedProfileIds } from "@/utils/blocks";
+import { isWithinMaxDistance } from "@/utils/distance";
 
 const { width: W, height: H } = Dimensions.get("window");
+
+function maxDistanceKey(userId: string) {
+  return `spark_max_distance_${userId}`;
+}
 
 export default function DiscoverScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { dailyLikes, useLike, level } = useApp();
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, refreshLocation } = useAuth();
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [blocksLoaded, setBlocksLoaded] = useState(false);
@@ -41,7 +49,54 @@ export default function DiscoverScreen() {
   const [showFilter, setShowFilter] = useState(false);
   const [activeFilters, setActiveFilters] = useState<DiscoverFilters>(DEFAULT_FILTERS);
   const filterPreferenceInitialized = useRef(false);
+  // The nearby fetch waits for the saved distance so it doesn't run twice.
+  const [filtersReady, setFiltersReady] = useState(false);
   const filterCount = getActiveFilterCount(activeFilters);
+
+  // Real (Firestore) profiles currently in the stack, and every profile the
+  // user has already swiped, so a refetch never brings them back.
+  const realProfileIds = useRef(new Set<string>());
+  const swipedIds = useRef(new Set<string>());
+  const [locationStatus, setLocationStatus] = useState<"unknown" | "ok" | "denied">("unknown");
+  const [nearbyReloadKey, setNearbyReloadKey] = useState(0);
+
+  // Load real profiles near the user; mock profiles stay behind them as filler
+  // while the user base is small. Refetches when the distance filter changes.
+  useEffect(() => {
+    if (authLoading || !user || !filtersReady) return;
+    let cancelled = false;
+
+    (async () => {
+      const loc = await refreshLocation({ prompt: true });
+      if (cancelled) return;
+      setLocationStatus(loc.status === "denied" ? "denied" : loc.status === "ok" ? "ok" : "unknown");
+
+      let nearby: Profile[] = [];
+      try {
+        nearby = await fetchNearbyProfiles(activeFilters.maxDistance);
+      } catch (err) {
+        // No saved location yet, offline, or functions not deployed:
+        // keep showing the mock stack.
+        console.warn("Could not load nearby profiles", err);
+        return;
+      }
+      const blocked = new Set(await getBlockedProfileIds());
+      if (cancelled) return;
+
+      const fresh = nearby.filter(
+        (p) => p.id !== user.id && !blocked.has(p.id) && !swipedIds.current.has(p.id),
+      );
+      setProfiles((prev) => {
+        const mocks = prev.filter((p) => !realProfileIds.current.has(p.id));
+        realProfileIds.current = new Set(fresh.map((p) => p.id));
+        return [...fresh, ...mocks];
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user?.id, activeFilters.maxDistance, nearbyReloadKey, filtersReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (authLoading || !user || filterPreferenceInitialized.current) return;
@@ -51,7 +106,21 @@ export default function DiscoverScreen() {
       ...current,
       lookingFor: normalizeLookingFor(user.lookingFor),
     }));
+    AsyncStorage.getItem(maxDistanceKey(user.id))
+      .then((saved) => {
+        const miles = saved ? Number(saved) : NaN;
+        if (Number.isFinite(miles) && miles > 0) {
+          setActiveFilters((current) => ({ ...current, maxDistance: miles }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setFiltersReady(true));
   }, [authLoading, user]);
+
+  const applyFilters = (f: DiscoverFilters) => {
+    setActiveFilters(f);
+    if (user) AsyncStorage.setItem(maxDistanceKey(user.id), String(f.maxDistance)).catch(() => {});
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -65,7 +134,12 @@ export default function DiscoverScreen() {
         setProfiles((currentProfiles) => {
           if (!profileStateInitialized.current) {
             profileStateInitialized.current = true;
-            return MOCK_PROFILES.filter((profile) => !blocked.has(profile.id));
+            // Nearby profiles may already have loaded; keep them in front.
+            const present = new Set(currentProfiles.map((p) => p.id));
+            return [
+              ...currentProfiles.filter((profile) => !blocked.has(profile.id)),
+              ...MOCK_PROFILES.filter((profile) => !blocked.has(profile.id) && !present.has(profile.id)),
+            ];
           }
           return currentProfiles.filter((profile) => !blocked.has(profile.id));
         });
@@ -81,7 +155,12 @@ export default function DiscoverScreen() {
     }, []),
   );
 
-  const topProfile = profiles[0];
+  // Real profiles already come back within the radius; this also applies the
+  // distance filter to the mock filler profiles.
+  const visibleProfiles = profiles.filter((p) =>
+    isWithinMaxDistance(p.distance, activeFilters.maxDistance),
+  );
+  const topProfile = visibleProfiles[0];
 
   const handleSwipeRight = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -95,18 +174,23 @@ export default function DiscoverScreen() {
       Animated.spring(matchAnim, { toValue: 1, useNativeDriver: true, friction: 5 }).start();
     }
     setLastPassedProfile(null);
-    setProfiles((prev) => prev.slice(1));
+    if (!topProfile) return;
+    swipedIds.current.add(topProfile.id);
+    setProfiles((prev) => prev.filter((p) => p.id !== topProfile.id));
   };
 
   const handleSwipeLeft = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (topProfile) setLastPassedProfile(topProfile);
-    setProfiles((prev) => prev.slice(1));
+    if (!topProfile) return;
+    setLastPassedProfile(topProfile);
+    swipedIds.current.add(topProfile.id);
+    setProfiles((prev) => prev.filter((p) => p.id !== topProfile.id));
   };
 
   const handleRewind = () => {
     if (!lastPassedProfile) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    swipedIds.current.delete(lastPassedProfile.id);
     setProfiles((prev) => [lastPassedProfile, ...prev]);
     setLastPassedProfile(null);
   };
@@ -159,6 +243,25 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
+      {locationStatus === "denied" && (
+        <TouchableOpacity
+          style={[styles.locationBanner, { backgroundColor: colors.secondary }]}
+          onPress={async () => {
+            const loc = await refreshLocation({ prompt: true });
+            if (loc.status === "ok") {
+              setLocationStatus("ok");
+              setNearbyReloadKey((k) => k + 1);
+            } else if (loc.status === "denied" && Platform.OS !== "web") Linking.openSettings();
+          }}
+          activeOpacity={0.8}
+        >
+          <Feather name="map-pin" size={14} color={colors.accent} />
+          <Text style={[styles.locationBannerText, { color: colors.foreground }]}>
+            Turn on location to see people near you
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <View style={[styles.cardArea, { marginBottom: bottomPad }]}>
         {!blocksLoaded ? (
           <View style={styles.emptyState}>
@@ -166,16 +269,28 @@ export default function DiscoverScreen() {
               Loading profiles…
             </Text>
           </View>
-        ) : profiles.length === 0 ? (
+        ) : visibleProfiles.length === 0 ? (
           <View style={styles.emptyState}>
             <Feather name="heart" size={48} color={colors.border} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>You're all caught up</Text>
             <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
-              Check back soon for new people near you
+              {activeFilters.maxDistance < 100
+                ? `No one new within ${activeFilters.maxDistance} mi right now. Try a larger maximum distance.`
+                : "Check back soon for new people near you"}
             </Text>
+            {activeFilters.maxDistance < 100 && (
+              <TouchableOpacity
+                onPress={() => setShowFilter(true)}
+                style={[styles.widenBtn, { backgroundColor: colors.primary }]}
+                activeOpacity={0.85}
+              >
+                <Feather name="sliders" size={14} color={colors.primaryForeground} />
+                <Text style={[styles.widenBtnText, { color: colors.primaryForeground }]}>Change distance</Text>
+              </TouchableOpacity>
+            )}
           </View>
         ) : (
-          profiles.slice(0, 3).map((profile, index) => (
+          visibleProfiles.slice(0, 3).map((profile, index) => (
             <SwipeCard
               key={profile.id}
               profile={profile}
@@ -188,7 +303,7 @@ export default function DiscoverScreen() {
         )}
       </View>
 
-      {blocksLoaded && profiles.length > 0 && (
+      {blocksLoaded && visibleProfiles.length > 0 && (
         <View style={[styles.actions, { bottom: bottomPad - 56, paddingHorizontal: 40 }]}>
           {canRewind ? (
             <TouchableOpacity
@@ -221,7 +336,7 @@ export default function DiscoverScreen() {
         </View>
       )}
 
-      {blocksLoaded && profiles.length > 0 && topProfile && (
+      {blocksLoaded && visibleProfiles.length > 0 && topProfile && (
         <TouchableOpacity
           style={[styles.profileTap, { bottom: bottomPad + 16, right: 20 }]}
           onPress={() => router.push(`/profile/${topProfile.id}`)}
@@ -276,7 +391,7 @@ export default function DiscoverScreen() {
       <FilterModal
         visible={showFilter}
         filters={activeFilters}
-        onApply={(f) => setActiveFilters(f)}
+        onApply={applyFilters}
         onClose={() => setShowFilter(false)}
         colors={colors}
       />
@@ -286,6 +401,27 @@ export default function DiscoverScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  locationBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginHorizontal: 20,
+    marginBottom: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  locationBannerText: { fontSize: 13, fontWeight: "600" },
+  widenBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 16,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  widenBtnText: { fontSize: 14, fontWeight: "700" },
   header: {
     flexDirection: "row",
     alignItems: "center",

@@ -122,12 +122,14 @@ export function SwipeCard({ profile, onSwipeLeft, onSwipeRight, isTop, index }: 
         colors={["transparent", "rgba(0,0,0,0.92)"]}
         style={styles.gradient}
       >
-        <View style={styles.spotifyRow}>
-          <Feather name="music" size={11} color={colors.spotify} />
-          <Text style={styles.spotifyText} numberOfLines={1}>
-            {profile.spotify.song} — {profile.spotify.artist}
-          </Text>
-        </View>
+        {profile.spotify.song ? (
+          <View style={styles.spotifyRow}>
+            <Feather name="music" size={11} color={colors.spotify} />
+            <Text style={styles.spotifyText} numberOfLines={1}>
+              {profile.spotify.song} — {profile.spotify.artist}
+            </Text>
+          </View>
+        ) : null}
 
         <Text style={styles.name}>
           {profile.name}, {profile.age}

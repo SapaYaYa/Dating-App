@@ -1,9 +1,8 @@
-import { isClerkAPIResponseError } from "@clerk/expo";
-import { useSignIn } from "@clerk/expo/legacy";
 import { Feather } from "@expo/vector-icons";
+import { sendEmailVerification, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -11,7 +10,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput as RNTextInput,
   TextInput,
   TouchableOpacity,
   View,
@@ -20,35 +18,20 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
+import { auth, firebaseErrorCode } from "@/lib/firebase";
 
-function clerkSignInErrorMessage(code: string, rawMsg: string): string {
+function signInErrorMessage(code: string, rawMsg: string): string {
   const map: Record<string, string> = {
-    form_identifier_not_found: "No account found with that email. Did you mean to sign up?",
-    form_password_incorrect: "Incorrect password. Please try again or reset your password.",
-    form_param_missing: "Please fill in all fields.",
-    form_param_format_invalid: "Please enter a valid email address.",
-    too_many_requests: "Too many sign-in attempts. Please wait a few minutes and try again.",
-    network_error: "A network error occurred. Please check your connection and try again.",
-    session_exists: "You're already signed in on this device.",
-    single_session_mode: "Only one account can be active at a time. Please sign out first.",
-    strategy_for_user_invalid: "That sign-in method isn't supported for this account.",
-    account_not_found: "No account found with that email. Did you mean to sign up?",
+    "auth/user-not-found": "No account found with that email. Did you mean to sign up?",
+    "auth/wrong-password": "Incorrect password. Please try again or reset your password.",
+    "auth/invalid-credential": "Incorrect email or password. Please try again or reset your password.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/missing-password": "Please fill in all fields.",
+    "auth/too-many-requests": "Too many sign-in attempts. Please wait a few minutes and try again.",
+    "auth/network-request-failed": "A network error occurred. Please check your connection and try again.",
+    "auth/user-disabled": "This account has been disabled.",
   };
-  if (map[code]) return map[code];
-  if (code.includes("password")) return "Incorrect password. Please try again or reset your password.";
-  if (code.includes("identifier") || code.includes("not_found")) return "No account found with that email.";
-  // Pattern-match Clerk's raw message as a bridge for unmapped codes
-  const lower = rawMsg.toLowerCase();
-  if (lower.includes("password") && (lower.includes("incorrect") || lower.includes("wrong") || lower.includes("invalid"))) {
-    return "Incorrect password. Please try again or reset your password.";
-  }
-  if (lower.includes("not found") || lower.includes("no user") || lower.includes("no account") || lower.includes("identifier")) {
-    return "No account found with that email. Did you mean to sign up?";
-  }
-  if (lower.includes("too many") || lower.includes("rate limit") || lower.includes("requests")) {
-    return "Too many sign-in attempts. Please wait a few minutes and try again.";
-  }
-  return rawMsg || "Sign in failed. Please check your details and try again.";
+  return map[code] ?? (rawMsg || "Sign in failed. Please check your details and try again.");
 }
 
 export default function LoginScreen() {
@@ -57,27 +40,12 @@ export default function LoginScreen() {
   const scheme = useColorScheme();
   const isDark = scheme === "dark";
 
-  const { signIn, setActive, isLoaded } = useSignIn();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loginSuccess, setLoginSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Second factor (email OTP) state
-  const [pendingSecondFactor, setPendingSecondFactor] = useState(false);
-  const [secondFactorCode, setSecondFactorCode] = useState("");
-  const [secondFactorStatus, setSecondFactorStatus] = useState<"verifying" | "done" | null>(null);
-  const digitRefs = [
-    useRef<RNTextInput>(null),
-    useRef<RNTextInput>(null),
-    useRef<RNTextInput>(null),
-    useRef<RNTextInput>(null),
-    useRef<RNTextInput>(null),
-    useRef<RNTextInput>(null),
-  ];
 
   useEffect(() => {
     if (loginSuccess) {
@@ -89,7 +57,6 @@ export default function LoginScreen() {
   }, [loginSuccess]);
 
   const handleLogin = async () => {
-    if (!isLoaded || !signIn || !setActive) return;
     if (!email.trim() || !password.trim()) {
       setError("Please fill in all fields");
       return;
@@ -98,66 +65,21 @@ export default function LoginScreen() {
     setIsLoading(true);
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
-      const result = await signIn.create({
-        identifier: email.trim(),
-        password,
-      });
-
-      if (result.status === "complete") {
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        await setActive({ session: result.createdSessionId });
-        setLoginSuccess(true);
-      } else if (result.status === "needs_second_factor") {
-        // Clerk requires email OTP as a second factor — send the code and show the verify step
-        await signIn.prepareSecondFactor({ strategy: "email_code" });
-        setPendingSecondFactor(true);
-      } else {
-        setError(`Sign-in incomplete (status: ${result.status}). Please try again.`);
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      if (!cred.user.emailVerified) {
+        await sendEmailVerification(cred.user).catch(() => {});
+        await signOut(auth);
+        setError("Please verify your email first. We've sent you a new verification link.");
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        return;
       }
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setLoginSuccess(true);
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const e = err as any;
-      const first = e?.errors?.[0] ?? (Array.isArray(e) ? e[0] : null);
-      const code: string = first?.code ?? e?.code ?? "";
-      const rawMsg: string = first?.longMessage ?? first?.message ?? e?.longMessage ?? e?.message ?? (err instanceof Error ? err.message : "");
-      setError(clerkSignInErrorMessage(code, rawMsg));
+      setError(signInErrorMessage(firebaseErrorCode(err), err instanceof Error ? err.message : ""));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleSecondFactor = async () => {
-    if (!signIn || !setActive || !secondFactorCode.trim()) return;
-    setError("");
-    setSecondFactorStatus("verifying");
-    try {
-      const result = await signIn.attemptSecondFactor({
-        strategy: "email_code",
-        code: secondFactorCode.trim(),
-      });
-
-      if (result.status === "complete") {
-        setSecondFactorStatus("done");
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        await setActive({ session: result.createdSessionId });
-        setLoginSuccess(true);
-      } else {
-        setSecondFactorStatus(null);
-        setError("Verification failed. Please check the code and try again.");
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
-    } catch (err) {
-      setSecondFactorStatus(null);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const e = err as any;
-      const first = e?.errors?.[0] ?? (Array.isArray(e) ? e[0] : null);
-      const code: string = first?.code ?? e?.code ?? "";
-      const rawMsg: string = first?.longMessage ?? first?.message ?? e?.longMessage ?? e?.message ?? (err instanceof Error ? err.message : "");
-      setError(clerkSignInErrorMessage(code, rawMsg));
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
 
@@ -174,111 +96,6 @@ export default function LoginScreen() {
           Welcome back. Taking you home…
         </Text>
         <ActivityIndicator color={colors.primary} style={{ marginTop: 24 }} />
-      </View>
-    );
-  }
-
-  if (pendingSecondFactor) {
-    return (
-      <View style={[styles.root, { backgroundColor: colors.background }]}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView
-            contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 40 }]}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            <TouchableOpacity onPress={() => { setPendingSecondFactor(false); setError(""); setSecondFactorCode(""); }} style={{ marginBottom: 24 }}>
-              <Feather name="arrow-left" size={22} color={colors.foreground} />
-            </TouchableOpacity>
-
-            <View style={[styles.successCircle, { backgroundColor: colors.primary + "18", width: 80, height: 80, borderRadius: 40, marginBottom: 20 }]}>
-              <Feather name="mail" size={36} color={colors.primary} />
-            </View>
-            <Text style={[styles.successTitle, { color: colors.foreground, fontSize: 24, marginBottom: 8 }]}>Check your email</Text>
-            <Text style={[{ color: colors.mutedForeground, fontSize: 15, textAlign: "center", marginBottom: 32 }]}>
-              We sent a 6-digit code to {email.trim()}
-            </Text>
-
-            <View style={styles.digitRow}>
-              {[0, 1, 2, 3, 4, 5].map((i) => (
-                <TextInput
-                  key={i}
-                  ref={digitRefs[i]}
-                  style={[
-                    styles.digitBox,
-                    {
-                      color: colors.foreground,
-                      backgroundColor: colors.input,
-                      borderColor: secondFactorCode[i] ? colors.primary : colors.border,
-                    },
-                  ]}
-                  value={secondFactorCode[i] ?? ""}
-                  onChangeText={(t) => {
-                    const digit = t.replace(/\D/g, "").slice(-1);
-                    const arr = secondFactorCode.split("");
-                    arr[i] = digit;
-                    const next = arr.join("").slice(0, 6);
-                    setSecondFactorCode(next);
-                    if (digit && i < 5) digitRefs[i + 1].current?.focus();
-                  }}
-                  onKeyPress={({ nativeEvent }) => {
-                    if (nativeEvent.key === "Backspace" && !secondFactorCode[i] && i > 0) {
-                      const arr = secondFactorCode.split("");
-                      arr[i - 1] = "";
-                      setSecondFactorCode(arr.join(""));
-                      digitRefs[i - 1].current?.focus();
-                    }
-                  }}
-                  keyboardType="numeric"
-                  maxLength={1}
-                  selectTextOnFocus
-                />
-              ))}
-            </View>
-
-            {displayError ? (
-              <View style={[styles.errorBox, { backgroundColor: colors.destructive + "18" }]}>
-                <Feather name="alert-circle" size={14} color={colors.destructive} />
-                <Text style={[styles.errorText, { color: colors.destructive }]}>{displayError}</Text>
-              </View>
-            ) : null}
-
-            {secondFactorStatus === "done" ? (
-              <View style={[styles.statusBanner, { backgroundColor: "#16a34a18", borderColor: "#16a34a40" }]}>
-                <Feather name="check-circle" size={16} color="#16a34a" />
-                <Text style={[styles.statusText, { color: "#16a34a" }]}>Verified! Signing you in…</Text>
-              </View>
-            ) : secondFactorStatus === "verifying" ? (
-              <View style={[styles.statusBanner, { backgroundColor: colors.primary + "18", borderColor: colors.primary + "40" }]}>
-                <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={[styles.statusText, { color: colors.primary }]}>Verifying code…</Text>
-              </View>
-            ) : (
-              <TouchableOpacity
-                onPress={handleSecondFactor}
-                style={[styles.loginBtn, { backgroundColor: secondFactorCode.length === 6 ? colors.primary : colors.secondary }]}
-                activeOpacity={0.85}
-                disabled={secondFactorCode.length < 6}
-              >
-                <Text style={[styles.loginText, { color: secondFactorCode.length === 6 ? colors.primaryForeground : colors.mutedForeground }]}>
-                  Verify & Sign In
-                </Text>
-              </TouchableOpacity>
-            )}
-
-            {!secondFactorStatus && (
-              <TouchableOpacity
-                style={{ alignItems: "center", marginTop: 20 }}
-                onPress={() => signIn?.prepareSecondFactor({ strategy: "email_code" })}
-              >
-                <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>
-                  Didn't receive it?{" "}
-                  <Text style={{ color: colors.primary, fontWeight: "700" }}>Resend code</Text>
-                </Text>
-              </TouchableOpacity>
-            )}
-          </ScrollView>
-        </KeyboardAvoidingView>
       </View>
     );
   }

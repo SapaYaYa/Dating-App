@@ -1,6 +1,5 @@
-import { isClerkAPIResponseError } from "@clerk/expo";
-import { useSignIn } from "@clerk/expo/legacy";
 import { Feather } from "@expo/vector-icons";
+import { sendPasswordResetEmail } from "firebase/auth";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
@@ -18,39 +17,27 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
+import { auth, firebaseErrorCode } from "@/lib/firebase";
 
 function resetError(error: unknown): string {
-  if (isClerkAPIResponseError(error)) {
-    const first = error.errors[0];
-    if (first?.code === "form_identifier_not_found") {
-      return "No account found with that email address.";
-    }
-    if (first?.code === "form_code_incorrect" || first?.code === "verification_failed") {
-      return "That code is incorrect. Check your email and try again.";
-    }
-    if (first?.code === "verification_expired") {
-      return "That code has expired. Request a new one.";
-    }
-    return first?.longMessage ?? first?.message ?? "Could not reset your password. Please try again.";
-  }
-  return error instanceof Error ? error.message : "Could not reset your password. Please try again.";
+  const code = firebaseErrorCode(error);
+  if (code === "auth/invalid-email") return "Enter a valid email address.";
+  if (code === "auth/too-many-requests") return "Too many attempts. Please wait a moment and try again.";
+  if (code === "auth/network-request-failed") return "A network error occurred. Please check your connection.";
+  return "Could not send the reset email. Please try again.";
 }
 
 export default function ResetPasswordScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { email: initialEmail } = useLocalSearchParams<{ email?: string }>();
-  const { signIn, setActive, isLoaded } = useSignIn();
   const [email, setEmail] = useState(typeof initialEmail === "string" ? initialEmail : "");
-  const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [stage, setStage] = useState<"email" | "code" | "done">("email");
+  const [stage, setStage] = useState<"email" | "sent">("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const sendCode = async () => {
-    if (!isLoaded || !signIn || busy) return;
+  const sendLink = async () => {
+    if (busy) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError("Enter a valid email address.");
       return;
@@ -58,47 +45,17 @@ export default function ResetPasswordScreen() {
     setBusy(true);
     setError("");
     try {
-      await signIn.create({
-        strategy: "reset_password_email_code",
-        identifier: email.trim(),
-      });
-      setStage("code");
+      await sendPasswordResetEmail(auth, email.trim());
+      setStage("sent");
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err) {
-      setError(resetError(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const finishReset = async () => {
-    if (!isLoaded || !signIn || busy) return;
-    if (code.length !== 6) {
-      setError("Enter the 6-digit code from your email.");
-      return;
-    }
-    if (password.length < 8) {
-      setError("Your new password must be at least 8 characters.");
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const result = await signIn.attemptFirstFactor({
-        strategy: "reset_password_email_code",
-        code,
-        password,
-      });
-      if (result.status === "complete" && result.createdSessionId) {
-        await setActive({ session: result.createdSessionId });
-        setStage("done");
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        router.replace("/(tabs)/discover");
+      // Firebase does not reveal whether an account exists (email enumeration
+      // protection), so "user not found" is treated as success.
+      if (firebaseErrorCode(err) === "auth/user-not-found") {
+        setStage("sent");
       } else {
-        setError("Your password was changed, but sign-in needs another step. Return to sign in with your new password.");
+        setError(resetError(err));
       }
-    } catch (err) {
-      setError(resetError(err));
     } finally {
       setBusy(false);
     }
@@ -125,15 +82,13 @@ export default function ResetPasswordScreen() {
           </TouchableOpacity>
 
           <View style={[styles.icon, { backgroundColor: colors.primary + "18" }]}>
-            <Feather name="lock" size={30} color={colors.primary} />
+            <Feather name={stage === "sent" ? "mail" : "lock"} size={30} color={colors.primary} />
           </View>
           <Text style={[styles.title, { color: colors.foreground }]}>Reset your password</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             {stage === "email"
-              ? "Enter your account email and we'll send you a reset code."
-              : stage === "code"
-                ? `Enter the code sent to ${email.trim()} and choose a new password.`
-                : "Your password has been reset."}
+              ? "Enter your account email and we'll send you a link to choose a new password."
+              : `If an account exists for ${email.trim()}, a reset link is on its way. Open it to choose a new password, then sign in.`}
           </Text>
 
           {stage === "email" && (
@@ -151,43 +106,6 @@ export default function ResetPasswordScreen() {
             />
           )}
 
-          {stage === "code" && (
-            <>
-              <TextInput
-                style={[styles.input, { backgroundColor: colors.input, borderColor: colors.border, color: colors.foreground }]}
-                placeholder="6-digit reset code"
-                placeholderTextColor={colors.mutedForeground}
-                value={code}
-                onChangeText={(value) => { setCode(value.replace(/\D/g, "").slice(0, 6)); setError(""); }}
-                keyboardType="number-pad"
-                textContentType="oneTimeCode"
-                autoComplete="one-time-code"
-                maxLength={6}
-                accessibilityLabel="Reset code"
-              />
-              <View style={[styles.passwordRow, { backgroundColor: colors.input, borderColor: colors.border }]}>
-                <TextInput
-                  style={[styles.passwordInput, { color: colors.foreground }]}
-                  placeholder="New password (at least 8 characters)"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={password}
-                  onChangeText={(value) => { setPassword(value); setError(""); }}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoComplete="new-password"
-                  accessibilityLabel="New password"
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword((current) => !current)}
-                  accessibilityRole="button"
-                  accessibilityLabel={showPassword ? "Hide password" : "Show password"}
-                >
-                  <Feather name={showPassword ? "eye-off" : "eye"} size={18} color={colors.mutedForeground} />
-                </TouchableOpacity>
-              </View>
-            </>
-          )}
-
           {error ? (
             <View style={[styles.errorBox, { backgroundColor: colors.destructive + "18" }]}>
               <Feather name="alert-circle" size={16} color={colors.destructive} />
@@ -195,29 +113,22 @@ export default function ResetPasswordScreen() {
             </View>
           ) : null}
 
-          {stage !== "done" && (
-            <TouchableOpacity
-              onPress={stage === "email" ? sendCode : finishReset}
-              disabled={busy || !isLoaded}
-              style={[styles.button, { backgroundColor: colors.primary, opacity: busy || !isLoaded ? 0.6 : 1 }]}
-              accessibilityRole="button"
-            >
-              {busy ? <ActivityIndicator color={colors.primaryForeground} /> : (
-                <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>
-                  {stage === "email" ? "Send reset code" : "Reset password"}
-                </Text>
-              )}
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            onPress={stage === "email" ? sendLink : () => router.replace("/auth/login")}
+            disabled={busy}
+            style={[styles.button, { backgroundColor: colors.primary, opacity: busy ? 0.6 : 1 }]}
+            accessibilityRole="button"
+          >
+            {busy ? <ActivityIndicator color={colors.primaryForeground} /> : (
+              <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>
+                {stage === "email" ? "Send reset link" : "Back to sign in"}
+              </Text>
+            )}
+          </TouchableOpacity>
 
-          {stage === "code" && (
-            <TouchableOpacity
-              onPress={sendCode}
-              disabled={busy}
-              style={styles.resend}
-              accessibilityRole="button"
-            >
-              <Text style={{ color: colors.primary }}>Resend code</Text>
+          {stage === "sent" && (
+            <TouchableOpacity onPress={sendLink} disabled={busy} style={styles.resend} accessibilityRole="button">
+              <Text style={{ color: colors.primary }}>Resend link</Text>
             </TouchableOpacity>
           )}
         </ScrollView>

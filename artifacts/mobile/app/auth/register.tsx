@@ -1,6 +1,6 @@
-import { isClerkAPIResponseError, useSignUp } from "@clerk/expo";
 import { Feather } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
@@ -27,57 +27,24 @@ import {
   toggleLookingForSelection,
 } from "@/constants/lookingFor";
 import { useColors } from "@/hooks/useColors";
+import { auth, db, firebaseErrorCode } from "@/lib/firebase";
 
-function clerkSignUpErrorMessage(code: string, fallback: string): string {
+function signUpErrorMessage(code: string, fallback: string): string {
   const map: Record<string, string> = {
-    form_identifier_exists: "That email address is already registered. Please use a different email or sign in.",
-    form_password_pwned: "That password has appeared in a known data breach. Please choose a stronger, unique password.",
-    form_password_length_too_short: "Your password is too short. Please use at least 8 characters.",
-    form_password_no_uppercase: "Your password needs at least one uppercase letter.",
-    form_password_no_lowercase: "Your password needs at least one lowercase letter.",
-    form_password_no_number: "Your password needs at least one number.",
-    form_password_no_special_char: "Your password needs at least one special character (e.g. ! @ # $).",
-    form_password_size_in_bytes_exceeded: "Your password is too long. Please shorten it.",
-    form_param_format_invalid: "Please enter a valid email address.",
-    form_param_missing: "Please fill in all required fields.",
-    verification_failed: "Email verification failed. Double-check the code and try again.",
-    verification_expired: "The verification code has expired. Please request a new one.",
-    form_code_incorrect: "Incorrect verification code. Please try again.",
-    too_many_requests: "Too many attempts. Please wait a moment before trying again.",
-    rate_limit_exceeded: "Too many attempts. Please wait a moment before trying again.",
-    captcha_invalid: "Bot protection could not verify this request. Please try again.",
-    captcha_missing: "Please complete the bot-protection check and try again.",
-    captcha_failed: "Bot protection could not verify this request. Please try again.",
-    verification_delivery_failed: "We couldn't send the verification email. Check the address and try again.",
-    verification_email_send_failed: "We couldn't send the verification email. Check the address and try again.",
-    network_error: "A network error occurred. Please check your connection and try again.",
+    "auth/email-already-in-use": "That email address is already registered. Please use a different email or sign in.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/weak-password": "Your password is too weak. Please use at least 8 characters.",
+    "auth/password-does-not-meet-requirements": "Your password doesn't meet the requirements. Try a longer password with letters and numbers.",
+    "auth/too-many-requests": "Too many attempts. Please wait a moment before trying again.",
+    "auth/network-request-failed": "A network error occurred. Please check your connection and try again.",
+    "auth/operation-not-allowed": "Email sign-up isn't enabled for this app yet.",
   };
-  if (map[code]) return map[code];
-  if (code.includes("identifier_exists")) return map.form_identifier_exists;
-  if (code.includes("password")) return fallback || "There's an issue with your password. Please try a different one.";
-  return fallback || "Something went wrong during registration. Please try again.";
+  return map[code] ?? fallback;
 }
 
-function clerkErrorDetails(error: unknown, fallback: string): {
-  code: string;
-  message: string;
-} {
-  if (isClerkAPIResponseError(error)) {
-    const firstError = error.errors[0];
-    const code = firstError?.code ?? "";
-    return {
-      code,
-      message: clerkSignUpErrorMessage(
-        code,
-        firstError?.longMessage ?? firstError?.message ?? fallback,
-      ),
-    };
-  }
-
-  return {
-    code: "",
-    message: error instanceof Error && error.message ? error.message : fallback,
-  };
+function errorDetails(error: unknown, fallback: string): { code: string; message: string } {
+  const code = firebaseErrorCode(error);
+  return { code, message: signUpErrorMessage(code, fallback) };
 }
 
 const FORM_STEPS = 5;
@@ -103,12 +70,10 @@ export default function RegisterScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
-  const { signUp, errors, fetchStatus } = useSignUp();
-  const isLoading = fetchStatus === "fetching";
+  const [isLoading, setIsLoading] = useState(false);
 
   const [step, setStep] = useState(1);
   const [pendingVerification, setPendingVerification] = useState(false);
-  const [verifyCode, setVerifyCode] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [verifyStatus, setVerifyStatus] = useState<"verifying" | "saving" | "done" | null>(null);
 
@@ -172,130 +137,62 @@ export default function RegisterScreen() {
     });
   };
 
-  const finalizeRegistration = async (showVerificationSuccess: boolean) => {
-    setVerifyStatus("saving");
+  const handleCreateAccount = async () => {
+    setSubmitError("");
+    setIsLoading(true);
+    let stage: "creating" | "saving" | "sending" = "creating";
 
-    const userId = signUp.createdUserId;
-    if (userId) {
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+
+      stage = "saving";
       const age = calcAge(birthYear, birthMonth + 1, birthDay);
       const birthday = `${birthYear}-${String(birthMonth + 1).padStart(2, "0")}-${String(birthDay).padStart(2, "0")}`;
-      const profileData = {
+      await setDoc(doc(db, "profiles", cred.user.uid), {
         name,
         age,
         birthday,
         gender,
         lookingFor,
         bio,
-        images: photos.filter(Boolean),
+        photos: photos.filter(Boolean),
         interests: [],
         occupation: "",
-      };
-      // Save locally — AuthContext will push to the API on first authenticated load
-      await AsyncStorage.setItem(`spark_profile_${userId}`, JSON.stringify(profileData));
-    }
-
-    if (showVerificationSuccess) {
-      setVerifyStatus("done");
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      await new Promise((resolve) => setTimeout(resolve, 900));
-    }
-
-    await signUp.finalize({
-      navigate: ({ session }) => {
-        if (session?.currentTask) {
-          setVerifyStatus(null);
-          setSubmitError(
-            "Your email is verified, but additional account setup is required and isn't available in this version of the app.",
-          );
-          return;
-        }
-        router.replace("/(tabs)/discover");
-      },
-    });
-  };
-
-  const handleCreateAccount = async () => {
-    setSubmitError("");
-    let stage: "creating" | "sending" | "finalizing" = "creating";
-
-    try {
-      const { error } = await signUp.password({
-        emailAddress: email.trim(),
-        password,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       });
 
-      if (error) {
-        const { code, message } = clerkErrorDetails(
-          error,
-          "We couldn't create your account. Please review your details and try again.",
-        );
-        const isEmailTaken =
-          code === "form_identifier_exists" ||
-          code.includes("identifier_exists");
-        setSubmitError(message);
-        if (isEmailTaken) setStep(3);
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        return;
-      }
-
-      const onlyEmailNeedsVerification =
-        signUp.status === "missing_requirements" &&
-        signUp.unverifiedFields.includes("email_address") &&
-        signUp.missingFields.length === 0;
-
-      if (signUp.status === "complete") {
-        stage = "finalizing";
-        await finalizeRegistration(false);
-        return;
-      }
-
-      if (!onlyEmailNeedsVerification) {
-        const missing = signUp.missingFields
-          .map((field) => field.replaceAll("_", " "))
-          .join(", ");
-        setSubmitError(
-          missing
-            ? `Your account still needs: ${missing}. Please review your details and try again.`
-            : "Your account needs additional information before it can be verified.",
-        );
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        return;
-      }
-
       stage = "sending";
-      await signUp.verifications.sendEmailCode();
+      await sendEmailVerification(cred.user);
       setPendingVerification(true);
     } catch (err) {
       const fallback =
         stage === "sending"
-          ? "Your account was created, but we couldn't send the verification email. Please resend the code."
-          : stage === "finalizing"
-            ? "Your account was created, but we couldn't finish signing you in. Please return to sign in and try again."
+          ? "Your account was created, but we couldn't send the verification email. Please resend it."
+          : stage === "saving"
+            ? "Your account was created, but we couldn't save your profile. Please try again."
             : "Something went wrong during registration. Please try again.";
-      const { code, message } = clerkErrorDetails(
-        err,
-        fallback,
-      );
-      const isEmailTaken =
-        code === "form_identifier_exists" || code.includes("identifier_exists");
-      setSubmitError(
-        stage === "sending"
-          ? `Your account was created, but the verification email wasn't sent. ${message}`
-          : message,
-      );
+      const { code, message } = errorDetails(err, fallback);
+      setSubmitError(message);
       if (stage === "sending") setPendingVerification(true);
-      if (isEmailTaken) setStep(3);
+      if (code === "auth/email-already-in-use" || code === "auth/invalid-email" || code === "auth/weak-password") {
+        setStep(3);
+      }
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleResendCode = async () => {
+  const handleResendEmail = async () => {
     setSubmitError("");
+    const current = auth.currentUser;
+    if (!current) return;
     try {
-      await signUp.verifications.sendEmailCode();
+      await sendEmailVerification(current);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err) {
-      const { message } = clerkErrorDetails(
+      const { message } = errorDetails(
         err,
         "We couldn't resend the verification email. Please wait a moment and try again.",
       );
@@ -305,29 +202,27 @@ export default function RegisterScreen() {
   };
 
   const handleVerify = async () => {
-    if (!verifyCode.trim()) {
-      setSubmitError("Please enter the verification code.");
-      return;
-    }
+    const current = auth.currentUser;
+    if (!current) return;
     setSubmitError("");
     setVerifyStatus("verifying");
     try {
-      await signUp.verifications.verifyEmailCode({ code: verifyCode.trim() });
-
-      if (signUp.status === "complete") {
-        await finalizeRegistration(true);
-      } else {
+      await current.reload();
+      if (!current.emailVerified) {
         setVerifyStatus(null);
-        const clerkError = errors?.fields?.code?.message;
-        setSubmitError(clerkError || "Verification failed. Please check the code and try again.");
+        setSubmitError("Your email isn't verified yet. Tap the link in the email we sent, then try again.");
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        return;
       }
+      // Refresh the ID token so Firestore rules see email_verified = true.
+      await current.getIdToken(true);
+      setVerifyStatus("done");
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      router.replace("/(tabs)/discover");
     } catch (err) {
       setVerifyStatus(null);
-      const { message } = clerkErrorDetails(
-        err,
-        "Verification failed. Please check the code and try again.",
-      );
+      const { message } = errorDetails(err, "We couldn't check your verification status. Please try again.");
       setSubmitError(message);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
@@ -365,16 +260,11 @@ export default function RegisterScreen() {
   const filledPhotos = photos.filter(Boolean).length;
   const displayAge = calcAge(birthYear, birthMonth + 1, birthDay);
 
-  const clerkError =
-    errors?.fields?.emailAddress?.message ||
-    errors?.fields?.password?.message ||
-    errors?.fields?.code?.message;
-
   const localPasswordError =
     step === 3 && password.length > 0 && password.trim().length < 8
       ? "Your password is too short. Please use at least 8 characters."
       : "";
-  const displayError = submitError || clerkError || localPasswordError;
+  const displayError = submitError || localPasswordError;
 
   if (pendingVerification) {
     return (
@@ -400,28 +290,12 @@ export default function RegisterScreen() {
             <View style={styles.headingSection}>
               <Text style={[styles.stepTitle, { color: colors.foreground }]}>Check your email</Text>
               <Text style={[styles.stepSub, { color: colors.mutedForeground }]}>
-                We sent a 6-digit code to {email.trim()}
+                We sent a verification link to {email.trim()}. Tap it, then come back here.
               </Text>
             </View>
 
             <View style={[styles.verifyIconWrap, { backgroundColor: colors.primary + "18" }]}>
               <Feather name="mail" size={36} color={colors.primary} />
-            </View>
-
-            <View style={[styles.fields, { marginTop: 28 }]}>
-              <View style={[styles.inputWrap, { backgroundColor: colors.input, borderColor: colors.border }]}>
-                <Feather name="key" size={16} color={colors.mutedForeground} />
-                <TextInput
-                  style={[styles.input, { color: colors.foreground, letterSpacing: 6, textAlign: "center", fontSize: 22, fontWeight: "700" }]}
-                  placeholder="000000"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={verifyCode}
-                  onChangeText={(t) => setVerifyCode(t.replace(/\D/g, "").slice(0, 6))}
-                  keyboardType="number-pad"
-                  autoFocus
-                  maxLength={6}
-                />
-              </View>
             </View>
 
             {displayError ? (
@@ -444,20 +318,20 @@ export default function RegisterScreen() {
             ) : verifyStatus === "verifying" ? (
               <View style={[styles.statusBanner, { backgroundColor: colors.primary + "18", borderColor: colors.primary + "40" }]}>
                 <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={[styles.statusText, { color: colors.primary }]}>Verifying code…</Text>
+                <Text style={[styles.statusText, { color: colors.primary }]}>Checking verification…</Text>
               </View>
             ) : (
               <TouchableOpacity
                 onPress={handleVerify}
-                style={[styles.nextBtn, { backgroundColor: verifyCode.length === 6 ? colors.primary : colors.secondary, marginTop: 16 }]}
+                style={[styles.nextBtn, { backgroundColor: colors.primary, marginTop: 28 }]}
                 activeOpacity={0.85}
-                disabled={isLoading || verifyCode.length < 6}
+                disabled={isLoading}
               >
                 {isLoading ? (
                   <ActivityIndicator color={colors.primaryForeground} />
                 ) : (
-                  <Text style={[styles.nextText, { color: verifyCode.length === 6 ? colors.primaryForeground : colors.mutedForeground }]}>
-                    Verify & Continue
+                  <Text style={[styles.nextText, { color: colors.primaryForeground }]}>
+                    I've verified my email
                   </Text>
                 )}
               </TouchableOpacity>
@@ -466,12 +340,12 @@ export default function RegisterScreen() {
             {!verifyStatus && (
               <TouchableOpacity
                 style={styles.resendBtn}
-                onPress={handleResendCode}
+                onPress={handleResendEmail}
                 disabled={isLoading}
               >
                 <Text style={[styles.resendText, { color: colors.mutedForeground }]}>
                   Didn't receive it?{" "}
-                  <Text style={{ color: colors.primary, fontWeight: "700" }}>Resend code</Text>
+                  <Text style={{ color: colors.primary, fontWeight: "700" }}>Resend email</Text>
                 </Text>
               </TouchableOpacity>
             )}
@@ -767,34 +641,6 @@ export default function RegisterScreen() {
             <View style={[styles.errorBox, { backgroundColor: colors.destructive + "18" }]}>
               <Feather name="alert-circle" size={14} color={colors.destructive} />
               <Text style={[styles.errorText, { color: colors.destructive }]}>{displayError}</Text>
-            </View>
-          ) : null}
-
-          {step === FORM_STEPS ? (
-            <View style={styles.captchaArea}>
-              {isLoading ? (
-                <View
-                  style={[
-                    styles.captchaInstructions,
-                    {
-                      backgroundColor: colors.primary + "12",
-                      borderColor: colors.primary + "35",
-                    },
-                  ]}
-                >
-                  <Feather name="shield" size={17} color={colors.primary} />
-                  <View style={styles.captchaInstructionText}>
-                    <Text style={[styles.captchaTitle, { color: colors.foreground }]}>
-                      One last step
-                    </Text>
-                    <Text style={[styles.captchaBody, { color: colors.mutedForeground }]}>
-                      Complete the “Verify you are human” check below. Account creation will continue automatically.
-                    </Text>
-                  </View>
-                </View>
-              ) : null}
-
-              <View nativeID="clerk-captcha" style={styles.captchaWidget} />
             </View>
           ) : null}
 

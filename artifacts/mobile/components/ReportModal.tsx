@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useCreateReport } from "@workspace/api-client-react";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -21,6 +21,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
+import { auth, db } from "@/lib/firebase";
 import { blockProfile } from "@/utils/blocks";
 
 const STORAGE_KEY = "spark_reports";
@@ -92,7 +93,6 @@ export default function ReportModal({
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [blocking, setBlocking] = useState(false);
-  const createReport = useCreateReport();
 
   const slideAnim = useRef(new Animated.Value(SCREEN_H)).current;
 
@@ -137,19 +137,21 @@ export default function ReportModal({
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     try {
-      const savedReport = await createReport.mutateAsync({
-        data: {
-          reportedProfileId: profileId,
-          category: selectedCategory,
-          note: note.trim(),
-        },
+      const reporterId = auth.currentUser?.uid;
+      if (!reporterId) throw new Error("You need to be signed in to report a profile.");
+      await addDoc(collection(db, "reports"), {
+        reportedProfileId: profileId,
+        reporterId,
+        category: selectedCategory,
+        note: note.trim(),
+        timestamp: serverTimestamp(),
       });
 
       const record: ReportRecord = {
         profileId,
         category: selectedCategory,
         note: note.trim(),
-        timestamp: savedReport.timestamp,
+        timestamp: new Date().toISOString(),
       };
       try {
         await saveReport(record);

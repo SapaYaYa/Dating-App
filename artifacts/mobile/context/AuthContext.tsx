@@ -1,8 +1,10 @@
-import { useAuth as useClerkAuth, useUser } from "@clerk/expo";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { onIdTokenChanged, signOut, type User as FirebaseUser } from "firebase/auth";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Platform } from "react-native";
+
+import { auth, db } from "@/lib/firebase";
+import { syncMyLocation, type LocationResult } from "@/lib/location";
 
 export type VerificationStatus = "none" | "pending" | "verified";
 
@@ -21,8 +23,6 @@ export interface AuthUser {
   occupation: string;
   matchNote?: string;
   verificationStatus?: VerificationStatus;
-  latitude?: number;
-  longitude?: number;
 }
 
 interface AuthContextType {
@@ -33,6 +33,8 @@ interface AuthContextType {
   updateUser: (data: Partial<AuthUser>) => void;
   saveProfile: (userId: string, data: Partial<AuthUser>) => Promise<void>;
   updateVerification: (status: VerificationStatus) => void;
+  /** Reads the device location and saves it for nearby matching. */
+  refreshLocation: (opts?: { prompt?: boolean }) => Promise<LocationResult>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -45,29 +47,14 @@ function verificationKey(userId: string) {
   return `spark_verification_${userId}`;
 }
 
-function apiBase(): string {
-  if (Platform.OS === "web") return "/api";
-  const domain = process.env.EXPO_PUBLIC_DOMAIN;
-  return domain ? `https://${domain}/api` : "/api";
+/** Firestore stores photos as `photos`; the app uses `images`. */
+function fromFirestore(data: Record<string, unknown>): Partial<AuthUser> {
+  const { photos, createdAt: _c, updatedAt: _u, ...rest } = data;
+  return { ...(rest as Partial<AuthUser>), images: (photos as string[] | undefined) ?? [] };
 }
 
-async function apiFetch(
-  path: string,
-  token: string,
-  options?: RequestInit,
-): Promise<Response> {
-  return fetch(`${apiBase()}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      ...options?.headers,
-    },
-  });
-}
-
-function toApiPayload(data: Partial<AuthUser>) {
-  return {
+function toFirestore(data: Partial<AuthUser>) {
+  const payload: Record<string, unknown> = {
     name: data.name,
     age: data.age,
     birthday: data.birthday,
@@ -77,37 +64,52 @@ function toApiPayload(data: Partial<AuthUser>) {
     photos: data.images,
     interests: data.interests,
     occupation: data.occupation,
-    ...(data.latitude !== undefined ? { latitude: data.latitude } : {}),
-    ...(data.longitude !== undefined ? { longitude: data.longitude } : {}),
+    matchNote: data.matchNote,
+    updatedAt: serverTimestamp(),
   };
+  // Firestore rejects `undefined` field values.
+  for (const key of Object.keys(payload)) {
+    if (payload[key] === undefined) delete payload[key];
+  }
+  return payload;
+}
+
+async function writeProfile(userId: string, data: Partial<AuthUser>) {
+  await setDoc(doc(db, "profiles", userId), toFirestore(data), { merge: true });
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const { user: clerkUser, isLoaded } = useUser();
-  const { signOut, getToken } = useClerkAuth();
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [authLoaded, setAuthLoaded] = useState(false);
   const [profile, setProfile] = useState<Partial<AuthUser> | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [verificationStatus, setVerificationStatusState] = useState<VerificationStatus>("none");
 
   useEffect(() => {
-    setAuthTokenGetter(getToken);
-    return () => setAuthTokenGetter(null);
-  }, [getToken]);
+    // onIdTokenChanged (not onAuthStateChanged) so we also hear about the token
+    // refresh the register screen forces after the user verifies their email.
+    return onIdTokenChanged(auth, (u) => {
+      // Treat unverified email accounts as signed out; the register and login
+      // screens handle the verification step.
+      setFirebaseUser(u && u.emailVerified ? u : null);
+      setAuthLoaded(true);
+    });
+  }, []);
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!authLoaded) return;
 
-    if (!clerkUser?.id) {
+    if (!firebaseUser) {
       setProfile(null);
       setProfileLoading(false);
       return;
     }
 
-    const userId = clerkUser.id;
+    const userId = firebaseUser.uid;
+    let cancelled = false;
 
-    // Load verification status independently from profile
     AsyncStorage.getItem(verificationKey(userId)).then((stored) => {
-      if (stored === "pending" || stored === "verified") {
+      if (!cancelled && (stored === "pending" || stored === "verified")) {
         setVerificationStatusState(stored as VerificationStatus);
       }
     });
@@ -115,63 +117,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const loadProfile = async () => {
       setProfileLoading(true);
       try {
-        const token = await getToken();
-        if (token) {
-          const res = await apiFetch("/profiles/me", token);
-
-          if (res.ok) {
-            const data = await res.json();
-            setProfile(data);
-            await AsyncStorage.setItem(profileKey(userId), JSON.stringify(data));
-            return;
-          }
-
-          if (res.status === 404) {
-            const raw = await AsyncStorage.getItem(profileKey(userId));
-            if (raw) {
-              const local: Partial<AuthUser> = JSON.parse(raw);
-              setProfile(local);
-              apiFetch("/profiles/me", token, {
-                method: "PUT",
-                body: JSON.stringify(toApiPayload(local)),
-              }).catch(() => {});
-            } else {
-              setProfile(null);
-            }
-            return;
-          }
+        const snap = await getDoc(doc(db, "profiles", userId));
+        if (cancelled) return;
+        if (snap.exists()) {
+          const data = fromFirestore(snap.data());
+          setProfile(data);
+          await AsyncStorage.setItem(profileKey(userId), JSON.stringify(data));
+          return;
         }
-
+        // No remote profile yet: push any locally cached one.
         const raw = await AsyncStorage.getItem(profileKey(userId));
-        setProfile(raw ? JSON.parse(raw) : null);
+        if (raw) {
+          const local: Partial<AuthUser> = JSON.parse(raw);
+          setProfile(local);
+          writeProfile(userId, local).catch(() => {});
+        } else {
+          setProfile(null);
+        }
       } catch {
+        // Offline: fall back to the local cache.
         const raw = await AsyncStorage.getItem(profileKey(userId));
-        setProfile(raw ? JSON.parse(raw) : null);
+        if (!cancelled) setProfile(raw ? JSON.parse(raw) : null);
       } finally {
-        setProfileLoading(false);
+        if (!cancelled) setProfileLoading(false);
       }
     };
 
     loadProfile();
-  }, [clerkUser?.id, isLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Keep location fresh without prompting; the Discover screen prompts.
+    syncMyLocation(userId, { prompt: false }).catch(() => {});
 
-  const user: AuthUser | null = clerkUser
+    return () => {
+      cancelled = true;
+    };
+  }, [firebaseUser?.uid, authLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const user: AuthUser | null = firebaseUser
     ? {
-        id: clerkUser.id,
-        email: clerkUser.primaryEmailAddress?.emailAddress,
+        id: firebaseUser.uid,
+        email: firebaseUser.email ?? undefined,
         name:
           profile?.name ||
-          [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") ||
-          clerkUser.username ||
-          clerkUser.primaryEmailAddress?.emailAddress?.split("@")[0] ||
+          firebaseUser.displayName ||
+          firebaseUser.email?.split("@")[0] ||
           "",
-        phone: profile?.phone ?? clerkUser.primaryPhoneNumber?.phoneNumber,
+        phone: profile?.phone ?? firebaseUser.phoneNumber ?? undefined,
         age: profile?.age ?? 25,
         birthday: profile?.birthday,
         gender: profile?.gender,
         lookingFor: profile?.lookingFor ?? ["Everyone"],
         bio: profile?.bio ?? "",
-        images: profile?.images ?? (clerkUser.imageUrl ? [clerkUser.imageUrl] : []),
+        images: profile?.images?.length
+          ? profile.images
+          : firebaseUser.photoURL
+            ? [firebaseUser.photoURL]
+            : [],
         interests: profile?.interests ?? [],
         occupation: profile?.occupation ?? "",
         matchNote: profile?.matchNote,
@@ -179,15 +179,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     : null;
 
-  const isLoading = !isLoaded || (!!clerkUser && profileLoading);
+  const isLoading = !authLoaded || (!!firebaseUser && profileLoading);
 
   const updateVerification = useCallback(
     (status: VerificationStatus) => {
-      if (!clerkUser?.id) return;
+      if (!firebaseUser) return;
       setVerificationStatusState(status);
-      AsyncStorage.setItem(verificationKey(clerkUser.id), status);
+      AsyncStorage.setItem(verificationKey(firebaseUser.uid), status);
     },
-    [clerkUser?.id],
+    [firebaseUser],
   );
 
   const saveProfile = useCallback(
@@ -196,22 +196,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setProfile(merged);
       await AsyncStorage.setItem(profileKey(userId), JSON.stringify(merged));
       try {
-        const token = await getToken();
-        if (token) {
-          await apiFetch("/profiles/me", token, {
-            method: "PUT",
-            body: JSON.stringify(toApiPayload(merged)),
-          });
-        }
+        await writeProfile(userId, merged);
       } catch {
-        // Network error — local save succeeded
+        // Network error — local save succeeded; Firestore retries when online.
       }
     },
-    [profile, getToken], // eslint-disable-line react-hooks/exhaustive-deps
+    [profile],
   );
 
   const logout = async () => {
-    await signOut();
+    await signOut(auth);
     setProfile(null);
     setProfileLoading(true);
     setVerificationStatusState("none");
@@ -219,23 +213,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateUser = useCallback(
     (data: Partial<AuthUser>) => {
-      if (!clerkUser?.id) return;
+      if (!firebaseUser) return;
       const updated = { ...(profile || {}), ...data };
       setProfile(updated);
-      AsyncStorage.setItem(profileKey(clerkUser.id), JSON.stringify(updated));
-      getToken().then((token) => {
-        if (!token) return;
-        apiFetch("/profiles/me", token, {
-          method: "PUT",
-          body: JSON.stringify(toApiPayload(updated)),
-        }).catch(() => {});
-      });
+      AsyncStorage.setItem(profileKey(firebaseUser.uid), JSON.stringify(updated));
+      writeProfile(firebaseUser.uid, updated).catch(() => {});
     },
-    [profile, clerkUser?.id, getToken], // eslint-disable-line react-hooks/exhaustive-deps
+    [profile, firebaseUser],
+  );
+
+  const refreshLocation = useCallback(
+    async (opts?: { prompt?: boolean }): Promise<LocationResult> => {
+      if (!firebaseUser) return { status: "error", message: "Not signed in" };
+      return syncMyLocation(firebaseUser.uid, opts);
+    },
+    [firebaseUser],
   );
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, verificationStatus, logout, updateUser, saveProfile, updateVerification }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        verificationStatus,
+        logout,
+        updateUser,
+        saveProfile,
+        updateVerification,
+        refreshLocation,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
