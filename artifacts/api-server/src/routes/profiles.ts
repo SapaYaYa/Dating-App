@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { getAuth } from "@clerk/express";
-import { eq, ne } from "drizzle-orm";
-import { db, profilesTable } from "@workspace/db";
+import { and, eq, ne, notInArray, or } from "drizzle-orm";
+import { db, blocksTable, profilesTable, unmatchesTable } from "@workspace/db";
 import {
   UpsertMyProfileBody,
   UpsertMyProfileResponse,
@@ -9,6 +9,7 @@ import {
   ListProfilesResponse,
 } from "@workspace/api-zod";
 import { haversineDistanceKm } from "../lib/distance";
+import { autoHiddenProfileIds } from "../lib/reportReview";
 
 const router: IRouter = Router();
 
@@ -49,14 +50,44 @@ router.get("/profiles", async (req, res): Promise<void> => {
     .from(profilesTable)
     .where(eq(profilesTable.id, userId));
 
+  // Hide anyone either person has blocked or unmatched.
+  const [blocks, unmatches, underReview] = await Promise.all([
+    db
+      .select()
+      .from(blocksTable)
+      .where(or(eq(blocksTable.blockerId, userId), eq(blocksTable.blockedProfileId, userId))),
+    db
+      .select()
+      .from(unmatchesTable)
+      .where(or(eq(unmatchesTable.userId, userId), eq(unmatchesTable.unmatchedProfileId, userId))),
+    // Reported by several different people: hidden until reviewed.
+    autoHiddenProfileIds(),
+  ]);
+  const hiddenIds = [
+    ...blocks.flatMap((b) =>
+      b.blockerId === userId ? [b.blockedProfileId] : b.blockedProfileId === userId ? [b.blockerId] : [],
+    ),
+    ...unmatches.flatMap((u) =>
+      u.userId === userId ? [u.unmatchedProfileId] : u.unmatchedProfileId === userId ? [u.userId] : [],
+    ),
+    ...underReview,
+  ];
+
+  // Paused profiles are hidden from everyone's Discover.
   const others = await db
     .select()
     .from(profilesTable)
-    .where(ne(profilesTable.id, userId));
+    .where(
+      hiddenIds.length > 0
+        ? and(ne(profilesTable.id, userId), eq(profilesTable.paused, false), notInArray(profilesTable.id, hiddenIds))
+        : and(ne(profilesTable.id, userId), eq(profilesTable.paused, false)),
+    );
 
-  const profiles = others.map((p) =>
-    toProfileResponse(p, viewer?.latitude, viewer?.longitude),
-  );
+  // Age is enough for discovery; another user's exact birthday is not shared.
+  const profiles = others.map((p) => ({
+    ...toProfileResponse(p, viewer?.latitude, viewer?.longitude),
+    birthday: null,
+  }));
 
   res.json(ListProfilesResponse.parse({ profiles }));
 });
@@ -103,6 +134,19 @@ router.put("/profiles/me", async (req, res): Promise<void> => {
       error: "Everyone cannot be combined with other Show Me preferences",
     });
     return;
+  }
+
+  // Photos are optional on later updates, but a new profile needs them; the
+  // body schema already enforces 3-8 whenever they're sent.
+  if (parsed.data.photos === undefined) {
+    const [existing] = await db
+      .select({ id: profilesTable.id })
+      .from(profilesTable)
+      .where(eq(profilesTable.id, userId));
+    if (!existing) {
+      res.status(400).json({ error: "A new profile needs at least 3 photos" });
+      return;
+    }
   }
 
   const { latitude, longitude, ...profileFields } = parsed.data;

@@ -1,11 +1,12 @@
 import { httpsCallable } from "firebase/functions";
 
 import type { Profile } from "@/constants/mockData";
+import type { ProfileBasics } from "@/constants/profileFields";
+import type { PromptAnswer } from "@/constants/prompts";
 import { functions } from "@/lib/firebase";
+import { KM_PER_MILE } from "@/utils/units";
 
-const KM_PER_MILE = 1.609344;
-
-/** Shape returned by the `nearbyProfiles` Cloud Function (functions/src/index.ts). */
+/** Shape returned by the `nearbyProfiles` Cloud Function (functions/src/nearby.ts). */
 interface NearbyProfileDto {
   id: string;
   name: string;
@@ -14,12 +15,14 @@ interface NearbyProfileDto {
   photos: string[];
   interests: string[];
   occupation: string;
-  matchNote?: string;
+  homeCity: string;
+  prompts: PromptAnswer[];
+  basics?: ProfileBasics;
   distanceKm: number;
 }
 
 interface NearbyRequest {
-  radiusKm: number | null;
+  radiusKm: number;
 }
 
 interface NearbyResponse {
@@ -43,30 +46,27 @@ function toProfile(dto: NearbyProfileDto): Profile {
   return {
     id: dto.id,
     name: dto.name || "Someone new",
+    homeCity: dto.homeCity ?? "",
     age: dto.age ?? 0,
+    // Stored in miles like the sample profiles; shown in the user's unit.
     distance: `${miles} mi away`,
     occupation: dto.occupation ?? "",
     bio: dto.bio ?? "",
     images: dto.photos ?? [],
     interests: dto.interests ?? [],
-    // Not collected for real users yet; the cards hide empty sections.
-    spotify: { song: "", artist: "" },
-    instagram: { posts: 0, username: "" },
-    profileQuestions: [],
-    iceBreakers: [],
+    prompts: dto.prompts ?? [],
+    basics: dto.basics,
     verified: false,
-    matchNote: dto.matchNote,
   };
 }
 
 /**
  * Fetches real profiles near the signed-in user, closest first.
  *
- * @param maxDistanceMiles the Discover filter value; 100+ means "Anywhere".
+ * @param maxDistanceMiles the Discover maximum distance (1-150 mi).
  */
 export async function fetchNearbyProfiles(maxDistanceMiles: number): Promise<Profile[]> {
-  const radiusKm = maxDistanceMiles >= 100 ? null : maxDistanceMiles * KM_PER_MILE;
-  const { data } = await nearbyProfilesFn({ radiusKm });
+  const { data } = await nearbyProfilesFn({ radiusKm: maxDistanceMiles * KM_PER_MILE });
   const profiles = data.profiles.map(toProfile);
   for (const p of profiles) profileCache.set(p.id, p);
   return profiles;

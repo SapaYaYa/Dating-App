@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BrandMark, BrandWord } from "@/components/BrandArt";
 import { useColors } from "@/hooks/useColors";
 import { auth, firebaseErrorCode } from "@/lib/firebase";
 
@@ -115,16 +116,23 @@ export default function LoginScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.logoSection}>
-            <View style={[styles.logoMark, { backgroundColor: colors.primary }]}>
-              <Feather name="heart" size={28} color={colors.primaryForeground} />
+            <View style={[styles.logoMark, { backgroundColor: "#FFFFFF", shadowColor: "#7B2FF2", shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }]}>
+              <BrandMark size={56} />
             </View>
-            <Text style={[styles.appName, { color: colors.foreground }]}>Spark</Text>
+            <BrandWord height={44} />
             <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
-              Meet people who matter
+              Find your person.
             </Text>
+            <TouchableOpacity
+              onPress={() => router.push("/about")}
+              style={styles.whyLink}
+              accessibilityRole="link"
+            >
+              <Text style={[styles.whyText, { color: colors.brand }]}>Why finiti?</Text>
+            </TouchableOpacity>
           </View>
 
-          <View style={[styles.card, { backgroundColor: isDark ? colors.card : colors.background }]}>
+          <View style={[styles.card, { backgroundColor: isDark ? colors.card : colors.background, borderWidth: isDark ? 0 : 1, borderColor: colors.border }]}>
             <View style={styles.fields}>
               <View style={[styles.inputWrap, { backgroundColor: colors.input, borderColor: colors.border }]}>
                 <Feather name="mail" size={16} color={colors.mutedForeground} />
@@ -187,23 +195,6 @@ export default function LoginScreen() {
                 <Text style={[styles.loginText, { color: colors.primaryForeground }]}>Sign In</Text>
               )}
             </TouchableOpacity>
-
-            <View style={styles.divider}>
-              <View style={[styles.line, { backgroundColor: colors.border }]} />
-              <Text style={[styles.orText, { color: colors.mutedForeground }]}>or continue with</Text>
-              <View style={[styles.line, { backgroundColor: colors.border }]} />
-            </View>
-
-            <View style={styles.socialRow}>
-              <TouchableOpacity style={[styles.socialBtn, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-                <Feather name="music" size={18} color={colors.spotify} />
-                <Text style={[styles.socialText, { color: colors.foreground }]}>Spotify</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.socialBtn, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-                <Feather name="instagram" size={18} color={colors.foreground} />
-                <Text style={[styles.socialText, { color: colors.foreground }]}>Instagram</Text>
-              </TouchableOpacity>
-            </View>
           </View>
 
           <View style={styles.registerRow}>
@@ -231,7 +222,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   appName: { fontSize: 32, fontWeight: "800", letterSpacing: -0.5 },
-  tagline: { fontSize: 15, marginTop: 4 },
+  tagline: { fontSize: 15, marginTop: 12 },
+  whyLink: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12 },
+  whyText: { fontSize: 14, fontWeight: "700", textDecorationLine: "underline" },
   card: { borderRadius: 20, padding: 24, gap: 16 },
   fields: { gap: 12 },
   inputWrap: {
@@ -243,7 +236,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  input: { flex: 1, fontSize: 15 },
+  input: { flex: 1, minWidth: 0, fontSize: 15 },
   forgotBtn: { alignSelf: "flex-end" },
   forgotText: { fontSize: 13 },
   errorBox: {
@@ -260,21 +253,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   loginText: { fontSize: 16, fontWeight: "700" },
-  divider: { flexDirection: "row", alignItems: "center", gap: 10 },
-  line: { flex: 1, height: 1 },
-  orText: { fontSize: 12 },
-  socialRow: { flexDirection: "row", gap: 10 },
-  socialBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  socialText: { fontSize: 13, fontWeight: "600" },
   registerRow: {
     flexDirection: "row",
     alignItems: "center",

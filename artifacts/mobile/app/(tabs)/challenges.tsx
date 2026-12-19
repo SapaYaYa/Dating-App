@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
-import React from "react";
+import { useFocusEffect } from "expo-router";
+import React, { useCallback } from "react";
 import {
   Platform,
   ScrollView,
@@ -10,25 +11,33 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChallengeCard } from "@/components/ChallengeCard";
+import { LEVELS, levelInfo } from "@/constants/challenges";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
-
-const LEVELS = ["Spark", "Flame", "Blaze", "Inferno", "Legend"];
-const XP_PER_LEVEL = 500;
 
 export default function ChallengesScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { totalPoints, level, currentStreak, challenges, completeChallenge, dailyLikes, earnLikes } = useApp();
+  const { totalPoints, level, challenges, dailyLikes, markChallengesSeen } = useApp();
+
+  // Opening the tab clears its dot.
+  useFocusEffect(
+    useCallback(() => {
+      markChallengesSeen();
+    }, []), // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 0) + 68;
 
-  const xpInLevel = totalPoints % XP_PER_LEVEL;
-  const levelName = LEVELS[Math.min(level - 1, LEVELS.length - 1)];
+  const current = levelInfo(level);
+  const next = level < LEVELS.length ? LEVELS[level] : null;
+  const xpInLevel = totalPoints - current.xp;
+  const xpForLevel = next ? next.xp - current.xp : 1;
+  const levelName = current.name;
   const dailyChallenges = challenges.filter((c) => c.type === "daily");
   const weeklyChallenges = challenges.filter((c) => c.type === "weekly");
-
+  const milestones = challenges.filter((c) => c.type === "milestone");
   const totalPointsToday = dailyChallenges.filter((c) => c.completed).reduce((s, c) => s + c.points, 0);
   const weeklyProgress = weeklyChallenges.filter((c) => c.completed).length;
 
@@ -36,10 +45,6 @@ export default function ChallengesScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 12 }]}>
         <Text style={[styles.title, { color: colors.foreground }]}>Challenges</Text>
-        <View style={[styles.streakBadge, { backgroundColor: colors.gold + "22" }]}>
-          <Feather name="zap" size={14} color={colors.gold} />
-          <Text style={[styles.streakText, { color: colors.gold }]}>{currentStreak} day streak</Text>
-        </View>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: bottomPad }]}>
@@ -62,12 +67,12 @@ export default function ChallengesScreen() {
               <View
                 style={[
                   styles.xpFill,
-                  { width: `${(xpInLevel / XP_PER_LEVEL) * 100}%` as any, backgroundColor: colors.gold },
+                  { width: `${next ? Math.min(100, (xpInLevel / xpForLevel) * 100) : 100}%`, backgroundColor: colors.gold },
                 ]}
               />
             </View>
             <Text style={[styles.xpLabel, { color: colors.mutedForeground }]}>
-              {xpInLevel}/{XP_PER_LEVEL} XP to Lv.{level + 1}
+              {next ? `${next.xp - totalPoints} XP to Lv. ${level + 1} ${next.name}` : "Top level reached"}
             </Text>
           </View>
 
@@ -93,45 +98,40 @@ export default function ChallengesScreen() {
           <View style={styles.earnRow}>
             <Feather name="heart" size={16} color={colors.accent} />
             <Text style={[styles.earnText, { color: colors.accent }]}>
-              Earn +5 likes by completing challenges
+              Challenges finish on their own as you go. Most earn you extra likes.
             </Text>
           </View>
         </View>
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Daily Challenges</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Daily challenges</Text>
             <Text style={[styles.sectionSub, { color: colors.mutedForeground }]}>Resets midnight</Text>
           </View>
           {dailyChallenges.map((challenge) => (
-            <ChallengeCard
-              key={challenge.id}
-              challenge={challenge}
-              onComplete={() => {
-                completeChallenge(challenge.id);
-                earnLikes(challenge.id === "c3" ? 3 : 1);
-              }}
-            />
+            <ChallengeCard key={challenge.id} challenge={challenge} />
           ))}
         </View>
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Weekly Challenges</Text>
-            <Text style={[styles.sectionSub, { color: colors.mutedForeground }]}>Resets Wednesday</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Weekly challenges</Text>
+            <Text style={[styles.sectionSub, { color: colors.mutedForeground }]}>Resets Monday</Text>
           </View>
           {weeklyChallenges.map((challenge) => (
-            <ChallengeCard
-              key={challenge.id}
-              challenge={challenge}
-              onComplete={() => {
-                completeChallenge(challenge.id);
-                earnLikes(challenge.id === "c6" ? 15 : challenge.id === "c9" ? 1 : 2);
-              }}
-            />
+            <ChallengeCard key={challenge.id} challenge={challenge} />
           ))}
         </View>
 
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Milestones</Text>
+            <Text style={[styles.sectionSub, { color: colors.mutedForeground }]}>One time only</Text>
+          </View>
+          {[...milestones.filter((c) => !c.completed), ...milestones.filter((c) => c.completed)].map((challenge) => (
+            <ChallengeCard key={challenge.id} challenge={challenge} />
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
@@ -147,15 +147,6 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   title: { fontSize: 28, fontWeight: "800" },
-  streakBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-  },
-  streakText: { fontSize: 13, fontWeight: "700" },
   scroll: { paddingHorizontal: 20, gap: 20, paddingTop: 4 },
   statsCard: {
     borderRadius: 20,

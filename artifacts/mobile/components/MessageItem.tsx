@@ -1,6 +1,10 @@
 import React from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { router } from "expo-router";
 
+import { GhostBadgeDot } from "@/components/GhostIcon";
+import { GreatChatDot, hasGreatChatBadge } from "@/components/GreatChatBadge";
+import { hasNegativeBadge } from "@/components/SlowToReplyNotice";
 import { useColors } from "@/hooks/useColors";
 import type { Match } from "@/constants/mockData";
 
@@ -8,6 +12,7 @@ interface Props {
   match: Match;
   onPress: () => void;
 }
+
 
 export function MessageItem({ match, onPress }: Props) {
   const colors = useColors();
@@ -19,10 +24,14 @@ export function MessageItem({ match, onPress }: Props) {
       style={[styles.container, { borderBottomColor: colors.border }]}
       activeOpacity={0.7}
     >
-      <View style={styles.avatarContainer}>
+      <TouchableOpacity style={styles.avatarContainer} onPress={() => router.push(`/profile/${match.profile.id}?from=chat`)} accessibilityLabel={`View ${match.profile.name}'s profile`} activeOpacity={0.8}>
         <Image source={{ uri: match.profile.images[0] }} style={styles.avatar} />
-        <View style={[styles.onlineDot, { backgroundColor: colors.green }]} />
-      </View>
+        {hasNegativeBadge(match.profile.badges) ? (
+          <GhostBadgeDot />
+        ) : hasGreatChatBadge(match.profile.badges) ? (
+          <GreatChatDot />
+        ) : null}
+      </TouchableOpacity>
 
       <View style={styles.content}>
         <View style={styles.row}>
@@ -33,8 +42,8 @@ export function MessageItem({ match, onPress }: Props) {
         </View>
 
         <View style={styles.row}>
-          {match.hasIceBreaker ? (
-            <Text style={[styles.iceBreaker, { color: colors.accent }]}>Send an ice-breaker</Text>
+          {!match.lastMessage ? (
+            <Text style={[styles.sayHi, { color: colors.accent }]}>Say hi</Text>
           ) : (
             <Text
               numberOfLines={1}
@@ -101,7 +110,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 8,
   },
-  iceBreaker: {
+  sayHi: {
     fontSize: 14,
     fontWeight: "500",
   },

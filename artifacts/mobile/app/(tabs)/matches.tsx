@@ -1,4 +1,3 @@
-import { Feather } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
@@ -12,10 +11,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GhostBadgeDot } from "@/components/GhostIcon";
+import { GreatChatDot, hasGreatChatBadge } from "@/components/GreatChatBadge";
 import { MessageItem } from "@/components/MessageItem";
+import { hasNegativeBadge } from "@/components/SlowToReplyNotice";
 import { MOCK_MATCHES } from "@/constants/mockData";
 import { useColors } from "@/hooks/useColors";
-import { getBlockedProfileIds } from "@/utils/blocks";
+import { getHiddenProfileIds } from "@/utils/hiddenProfiles";
 
 export default function MatchesScreen() {
   const colors = useColors();
@@ -31,7 +33,7 @@ export default function MatchesScreen() {
       let cancelled = false;
       setBlocksLoaded(false);
 
-      getBlockedProfileIds().then((ids) => {
+      getHiddenProfileIds().then((ids) => {
         if (cancelled) return;
         setBlockedProfileIds(ids);
         setBlocksLoaded(true);
@@ -53,15 +55,12 @@ export default function MatchesScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 12 }]}>
         <Text style={[styles.title, { color: colors.foreground }]}>Matches</Text>
-        <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.secondary }]}>
-          <Feather name="search" size={18} color={colors.foreground} />
-        </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad }}>
         {blocksLoaded && newMatches.length > 0 && (
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>New Matches</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>New matches</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.newMatchesScroll}>
               {newMatches.map((match) => (
                 <TouchableOpacity
@@ -72,11 +71,11 @@ export default function MatchesScreen() {
                 >
                   <View style={styles.avatarWrap}>
                     <Image source={{ uri: match.profile.images[0] }} style={styles.newMatchAvatar} />
-                    {match.hasIceBreaker && (
-                      <View style={[styles.iceBreakerDot, { backgroundColor: colors.accent }]}>
-                        <Feather name="message-circle" size={8} color="#fff" />
-                      </View>
-                    )}
+                    {hasNegativeBadge(match.profile.badges) ? (
+                      <GhostBadgeDot size={24} />
+                    ) : hasGreatChatBadge(match.profile.badges) ? (
+                      <GreatChatDot size={24} />
+                    ) : null}
                   </View>
                   <Text style={[styles.newMatchName, { color: colors.foreground }]} numberOfLines={1}>
                     {match.profile.name}
@@ -128,18 +127,6 @@ const styles = StyleSheet.create({
   newMatchItem: { alignItems: "center", width: 72, gap: 6 },
   avatarWrap: { position: "relative" },
   newMatchAvatar: { width: 68, height: 68, borderRadius: 34 },
-  iceBreakerDot: {
-    position: "absolute",
-    bottom: 2,
-    right: 2,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "#fff",
-  },
   newMatchName: { fontSize: 12, fontWeight: "600", textAlign: "center" },
   matchNoteText: { fontSize: 10, textAlign: "center" },
 });

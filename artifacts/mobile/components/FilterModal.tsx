@@ -17,12 +17,25 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PHOTO_VERIFICATION_ENABLED } from "@/constants/verification";
 import {
   DEFAULT_LOOKING_FOR,
   LOOKING_FOR_OPTIONS,
   type LookingForOption,
   toggleLookingForSelection,
 } from "@/constants/lookingFor";
+import {
+  MAX_DISTANCE_RULE,
+  distanceRange,
+  formatDistanceLimit,
+  getDistanceUnit,
+  milesToUnit,
+  unitToMiles,
+} from "@/utils/units";
+import { LOCATION_RULE, formatChangeDate, nextChangeAllowedAt } from "@/constants/location";
+import { INTEREST_OPTIONS } from "@/constants/profileFields";
+import { useAuth } from "@/context/AuthContext";
+import type { BrowseCityChange } from "@/utils/browseCity";
 
 const { height: SCREEN_H } = Dimensions.get("window");
 const THUMB = 28;
@@ -37,6 +50,7 @@ export interface DiscoverFilters {
   lookingFor: string[];
   ageMin: number;
   ageMax: number;
+  /** In miles; shown in the user's unit. */
   maxDistance: number;
   locationCity: string;
   useCurrentLocation: boolean;
@@ -77,7 +91,7 @@ export const DEFAULT_FILTERS: DiscoverFilters = {
   lookingFor: [...DEFAULT_LOOKING_FOR],
   ageMin: 18,
   ageMax: 40,
-  maxDistance: 50,
+  maxDistance: MAX_DISTANCE_RULE.DEFAULT_MILES,
   locationCity: "",
   useCurrentLocation: false,
   sexualOrientation: [],
@@ -115,18 +129,18 @@ export const DEFAULT_FILTERS: DiscoverFilters = {
 
 // ─── Option Lists ──────────────────────────────────────────────────────────────
 
-const OPTS = {
+export const OPTS = {
   sexualOrientation: ["Straight", "Gay", "Lesbian", "Bisexual", "Pansexual", "Asexual", "Demisexual", "Queer", "Fluid", "Prefer not to say"],
   ethnicity: ["Asian", "Black / African American", "Hispanic / Latino", "Middle Eastern", "Native American", "Pacific Islander", "White / Caucasian", "Mixed", "Other", "Prefer not to say"],
   datingGoals: ["Marriage", "Long-term relationship", "Short-term dating", "Casual", "New friends", "Not sure yet"],
   intimacyPreferences: ["Waiting until marriage", "Celibate", "Abstinent", "Prefer emotional connection first"],
-  smokingFreq: ["Never", "Socially", "Regularly", "Daily"],
-  drinking: ["Never", "Socially", "Regularly", "Sober"],
+  smokingFreq: ["Never", "Rarely", "Socially", "Regularly", "Daily"],
+  drinking: ["Never", "Rarely", "Socially", "Regularly", "Daily", "Sober"],
   fitness: ["Every day", "Several times a week", "Weekly", "Rarely", "Never"],
   diet: ["Omnivore", "Vegetarian", "Vegan", "Pescatarian", "Keto", "Paleo", "Halal", "Kosher", "Gluten-free"],
   personalityType: ["Introvert", "Extrovert", "Ambivert", "Type A", "Type B", "Free Spirit", "Homebody", "Adventurer", "Analytical", "Creative", "Empathetic", "Leader"],
   zodiac: ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"],
-  religion: ["Agnostic", "Atheist", "Buddhist", "Catholic", "Christian", "Centrist", "Hindu", "Jewish", "Muslim", "Sikh", "Spiritual"],
+  religion: ["Agnostic", "Atheist", "Buddhist", "Catholic", "Christian", "Hindu", "Jewish", "Muslim", "Sikh", "Spiritual", "Other", "Prefer not to say"],
   politicalViews: ["Liberal", "Progressive", "Moderate", "Conservative", "Libertarian", "Apolitical", "Other", "Prefer not to say"],
   communicationStyle: ["Heavy texter", "Occasional texter", "Phone calls", "Voice notes", "Video calls", "In person"],
   conflictResolution: ["Discuss right away", "Cool down first", "Need personal space", "Work it out together", "Seek compromise", "Avoid conflict", "Prefer mediation"],
@@ -135,13 +149,13 @@ const OPTS = {
   hasKids: ["No kids", "Kids (live with me)", "Kids (don't live with me)", "Prefer not to say"],
   pets: ["Dog person", "Cat person", "Love all animals", "Fish / reptiles", "Small animals", "No pets", "Allergic to pets", "Open to getting pets"],
   educationLevel: ["High School", "Some College", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctoral / PhD", "Trade / Vocational", "Currently studying"],
-  interests: ["Travel", "Coffee", "Music", "Cooking", "Yoga", "Hiking", "Art", "Photography", "Fitness", "Reading", "Gaming", "Film", "Dancing", "Outdoors", "Fashion", "Wine"],
+  interests: INTEREST_OPTIONS,
   bodyType: ["Slim", "Athletic", "Average", "Curvy", "Muscular", "Plus-size", "Stocky", "Prefer not to say"],
   tattoos: ["None", "One", "A few", "Several", "Heavily tattooed"],
   piercings: ["None", "A few", "Multiple"],
 };
 
-const US_CITIES = [
+export const US_CITIES = [
   "Albuquerque, NM", "Atlanta, GA", "Austin, TX", "Baltimore, MD", "Baton Rouge, LA",
   "Boston, MA", "Buffalo, NY", "Charlotte, NC", "Chicago, IL", "Cincinnati, OH",
   "Columbus, OH", "Dallas, TX", "Denver, CO", "Detroit, MI", "Durham, NC",
@@ -264,7 +278,7 @@ export function getActiveFilterCount(f: DiscoverFilters): number {
   let n = 0;
   if (!f.lookingFor.includes("Everyone") || f.lookingFor.length !== 1) n++;
   if (f.ageMin !== DEFAULT_FILTERS.ageMin || f.ageMax !== DEFAULT_FILTERS.ageMax) n++;
-  if (f.maxDistance !== DEFAULT_FILTERS.maxDistance) n++;
+  if (Math.round(f.maxDistance) !== DEFAULT_FILTERS.maxDistance) n++;
   if (f.useCurrentLocation || f.locationCity) n++;
   if (f.sexualOrientation.length) n++;
   if (f.ethnicity.length) n++;
@@ -290,7 +304,7 @@ export function getActiveFilterCount(f: DiscoverFilters): number {
   if (f.bodyType.length) n++;
   if (f.tattoos.length) n++;
   if (f.piercings.length) n++;
-  if (f.verifiedOnly) n++;
+  if (PHOTO_VERIFICATION_ENABLED && f.verifiedOnly) n++;
   if (f.activeRecently) n++;
   return n;
 }
@@ -548,14 +562,50 @@ interface FilterModalProps {
   onApply: (f: DiscoverFilters) => void;
   onClose: () => void;
   colors: any;
+  /** The last city the user chose to browse; another city is allowed once a week. */
+  lastBrowseCityChange?: BrowseCityChange | null;
+  /** Whether this week's ad skip of the city limit is still available. */
+  citySkipAvailable?: boolean;
+  /** Watch ads to browse a new city before the week is up. */
+  onSkipCityLock?: (next: DiscoverFilters) => void;
 }
 
-export function FilterModal({ visible, filters, onApply, onClose, colors }: FilterModalProps) {
+export function FilterModal({
+  visible,
+  filters,
+  onApply,
+  onClose,
+  colors,
+  lastBrowseCityChange,
+  citySkipAvailable,
+  onSkipCityLock,
+}: FilterModalProps) {
   const insets = useSafeAreaInsets();
   const slideAnim = useRef(new Animated.Value(SCREEN_H)).current;
   const [local, setLocal] = useState<DiscoverFilters>(filters);
+  const distanceUnit = getDistanceUnit();
   const [locationSearch, setLocationSearch] = useState("");
-  const [gpsStatus, setGpsStatus] = useState<"idle" | "loading" | "found" | "denied" | "error">("idle");
+  const [cityLockNotice, setCityLockNotice] = useState("");
+  const [lockedCity, setLockedCity] = useState("");
+  const browseCityLockedUntil = lastBrowseCityChange
+    ? nextChangeAllowedAt(lastBrowseCityChange.changedAt, LOCATION_RULE.BROWSE_CITY_CHANGE_DAYS)
+    : null;
+  const [gpsStatus, setGpsStatus] = useState<"idle" | "loading" | "found" | "homeCity" | "denied" | "error">("idle");
+  const homeCity = useAuth().user?.homeCity;
+
+  // Without the phone's location (permission denied, or the browser preview),
+  // "Use My Location" falls back to the home city, so people can always get
+  // back to their own area.
+  const fallBackToHomeCity = (failure: "denied" | "error") => {
+    if (homeCity) {
+      setGpsCity(homeCity);
+      setLocal((p) => ({ ...p, useCurrentLocation: true, locationCity: homeCity }));
+      setGpsStatus("homeCity");
+    } else {
+      setGpsStatus(failure);
+      setLocal((p) => ({ ...p, useCurrentLocation: false }));
+    }
+  };
   const [gpsCity, setGpsCity] = useState("");
 
   useEffect(() => {
@@ -579,8 +629,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status !== "granted") {
-          setGpsStatus("denied");
-          setLocal((p) => ({ ...p, useCurrentLocation: false }));
+          fallBackToHomeCity("denied");
           return;
         }
         const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -593,12 +642,10 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
           setLocal((p) => ({ ...p, locationCity: cityName }));
           setGpsStatus("found");
         } else {
-          setGpsStatus("error");
-          setLocal((p) => ({ ...p, useCurrentLocation: false }));
+          fallBackToHomeCity("error");
         }
       } catch {
-        setGpsStatus("error");
-        setLocal((p) => ({ ...p, useCurrentLocation: false }));
+        fallBackToHomeCity("error");
       }
     } else {
       setLocal((p) => ({ ...p, useCurrentLocation: false, locationCity: "" }));
@@ -652,7 +699,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
 
         <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
           <TouchableOpacity onPress={handleReset}>
-            <Text style={[styles.resetText, { color: colors.mutedForeground }]}>Reset all</Text>
+            <Text style={[styles.resetText, { color: colors.primary, fontWeight: "600" }]}>Reset all</Text>
           </TouchableOpacity>
           <Text style={[styles.sheetTitle, { color: colors.foreground }]}>
             Filters{activeCount > 0 ? ` · ${activeCount}` : ""}
@@ -663,11 +710,14 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: bottomPad + 110 }]}>
+          <Text style={{ fontSize: 13, color: colors.mutedForeground, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4, lineHeight: 18 }}>
+            Check <Text style={{ fontWeight: "700", color: colors.foreground }}>Dealbreaker</Text> to only see people who match that filter.
+          </Text>
 
           {/* ── Who You're Looking For ── */}
           <GroupHeader icon="users" label="WHO YOU'RE LOOKING FOR" colors={colors} />
 
-          <FilterSection title="Show Me" subtitle="Gender identity of profiles to show" filterKey="lookingFor" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Show me" subtitle="Gender identity of profiles to show" filterKey="lookingFor" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <View style={styles.chipRow}>
               {LOOKING_FOR_OPTIONS.map((opt) => {
                 const sel = opt === "Everyone" ? local.lookingFor.includes("Everyone") : local.lookingFor.includes(opt) && !local.lookingFor.includes("Everyone");
@@ -679,7 +729,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
                     activeOpacity={0.75}
                   >
                     {sel && <Feather name="check" size={11} color={colors.primaryForeground} />}
-                    <Text style={[styles.chipText, { color: sel ? colors.primaryForeground : colors.foreground }]}>{opt}</Text>
+                    <Text style={[styles.chipText, { color: sel ? colors.primaryForeground : colors.foreground }]}>{opt.replace(/^Trans (Men|Women)$/, (_m, g) => `Trans ${g.toLowerCase()}`)}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -687,13 +737,13 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Sexual Orientation" filterKey="sexualOrientation" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Sexual orientation" filterKey="sexualOrientation" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.sexualOrientation} selected={local.sexualOrientation} onToggle={(v) => toggle("sexualOrientation", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
 
           <FilterSection
-            title="Age Range"
+            title="Age range"
             filterKey="ageRange"
             dealbreakers={local.dealbreakers}
             onToggleDB={toggleDB}
@@ -730,6 +780,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
                 <Text style={[styles.toggleSub, { color: gpsStatus === "denied" || gpsStatus === "error" ? "#FF4057" : colors.mutedForeground }]}>
                   {gpsStatus === "loading" ? "Getting your location…"
                     : gpsStatus === "found" ? gpsCity
+                    : gpsStatus === "homeCity" ? `Couldn't get your location, so using your home city (${gpsCity})`
                     : gpsStatus === "denied" ? "Location permission denied"
                     : gpsStatus === "error" ? "Couldn't get location — try again"
                     : "Detect and use your current city"}
@@ -762,6 +813,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
                     value={locationSearch}
                     onChangeText={(t) => {
                       setLocationSearch(t);
+                      setCityLockNotice("");
                       if (local.locationCity) setLocal((p) => ({ ...p, locationCity: "" }));
                     }}
                     autoCapitalize="words"
@@ -779,16 +831,67 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
                   <View style={[styles.selectedCityRow, { backgroundColor: colors.secondary, borderColor: colors.primary }]}>
                     <Feather name="map-pin" size={14} color={colors.primary} />
                     <Text style={[styles.selectedCityText, { color: colors.foreground, flex: 1 }]}>{local.locationCity}</Text>
-                    <TouchableOpacity onPress={() => { setLocal((p) => ({ ...p, locationCity: "" })); setLocationSearch(""); }}>
+                    <TouchableOpacity
+                      onPress={() => { setLocal((p) => ({ ...p, locationCity: "" })); setLocationSearch(""); }}
+                      accessibilityLabel="Clear city and go back to your area"
+                    >
                       <Feather name="x-circle" size={16} color={colors.mutedForeground} />
                     </TouchableOpacity>
                   </View>
-                ) : locationSearch.length > 0 ? (
+                ) : null}
+                {local.locationCity && local.locationCity !== homeCity ? (
+                  <Text style={[styles.cityHint, { color: colors.mutedForeground }]}>
+                    Tap ✕ to go back to your area.
+                  </Text>
+                ) : null}
+                {local.locationCity ? null : locationSearch.length > 0 ? (
                   <View style={styles.cityList}>
+                    {/* Picking a different city within a week: wait, or watch 2 ads. */}
+                    {cityLockNotice ? (
+                      <View style={{ borderRadius: 14, padding: 14, gap: 10, marginVertical: 8, backgroundColor: colors.secondary }}>
+                        <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
+                          <Feather name="clock" size={18} color={colors.foreground} style={{ marginTop: 1 }} />
+                          <View style={{ flex: 1, gap: 4 }}>
+                            <Text style={{ fontSize: 15, fontWeight: "700", color: colors.foreground }}>One new city a week</Text>
+                            <Text style={{ fontSize: 13, lineHeight: 18, color: colors.mutedForeground }}>
+                              {browseCityLockedUntil && lastBrowseCityChange ? `You can pick a new city on ${formatChangeDate(browseCityLockedUntil)}. Until then, browse ${lastBrowseCityChange.city} or your own area.` : ""}
+                              {citySkipAvailable ? "" : " You've already skipped the wait this week."}
+                            </Text>
+                          </View>
+                        </View>
+                        {citySkipAvailable && onSkipCityLock && lockedCity ? (
+                          <TouchableOpacity
+                            onPress={() => {
+                              setCityLockNotice("");
+                              setLocationSearch("");
+                              onSkipCityLock({ ...local, useCurrentLocation: false, locationCity: lockedCity });
+                            }}
+                            style={{ height: 44, borderRadius: 12, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.brand }}
+                            activeOpacity={0.85}
+                            accessibilityRole="button"
+                          >
+                            <Feather name="play-circle" size={16} color={colors.brandForeground} />
+                            <Text style={{ fontSize: 14, fontWeight: "700", color: colors.brandForeground }}>Watch 2 ads to browse {lockedCity.split(",")[0]} now</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                      </View>
+                    ) : null}
                     {filteredLocationCities.slice(0, 8).map((city) => (
                       <TouchableOpacity
                         key={city}
                         onPress={() => {
+                          // Once a week, a different city; the same city again is fine.
+                          if (browseCityLockedUntil && lastBrowseCityChange && city !== lastBrowseCityChange.city) {
+                            setCityLockNotice(
+                              `You can browse a new city again on ${formatChangeDate(browseCityLockedUntil)}. ` +
+                                `Until then you can pick ${lastBrowseCityChange.city} or use your location.` +
+                                (citySkipAvailable ? "" : " You've already used this week's ad to skip the wait."),
+                            );
+                            setLockedCity(city);
+                            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                            return;
+                          }
+                          setCityLockNotice("");
                           setLocal((p) => ({ ...p, locationCity: city }));
                           setLocationSearch("");
                           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -816,14 +919,25 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
               <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Maximum Distance</Text>
               <View style={[styles.valueTag, { backgroundColor: colors.secondary, marginTop: 0 }]}>
                 <Text style={[styles.valueTagText, { color: colors.foreground }]}>
-                  {local.maxDistance >= 100 ? "Anywhere" : `${local.maxDistance} mi`}
+                  {formatDistanceLimit(local.maxDistance, distanceUnit)}
                 </Text>
               </View>
             </View>
-            <SliderControl value={local.maxDistance} min={1} max={100} step={5} onChange={(v) => setLocal((p) => ({ ...p, maxDistance: v }))} colors={colors} />
+            <SliderControl
+              value={milesToUnit(local.maxDistance, distanceUnit)}
+              min={distanceRange(distanceUnit).min}
+              max={distanceRange(distanceUnit).max}
+              step={5}
+              onChange={(v) => setLocal((p) => ({ ...p, maxDistance: unitToMiles(v, distanceUnit) }))}
+              colors={colors}
+            />
             <View style={styles.distanceEndRow}>
-              <Text style={[styles.sliderEndLabel, { color: colors.mutedForeground }]}>1 mi</Text>
-              <Text style={[styles.sliderEndLabel, { color: colors.mutedForeground }]}>Anywhere</Text>
+              <Text style={[styles.sliderEndLabel, { color: colors.mutedForeground }]}>
+                {distanceRange(distanceUnit).min} {distanceUnit}
+              </Text>
+              <Text style={[styles.sliderEndLabel, { color: colors.mutedForeground }]}>
+                {distanceRange(distanceUnit).max} {distanceUnit}
+              </Text>
             </View>
 
             <DealBreakerToggle filterKey="location" dealbreakers={local.dealbreakers} onToggle={toggleDB} colors={colors} />
@@ -834,7 +948,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
           <GroupHeader icon="activity" label="PHYSICAL ATTRIBUTES" colors={colors} />
 
           <FilterSection
-            title="Height Range"
+            title="Height range"
             filterKey="heightRange"
             dealbreakers={local.dealbreakers}
             onToggleDB={toggleDB}
@@ -853,7 +967,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Body Type" filterKey="bodyType" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Body type" filterKey="bodyType" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.bodyType} selected={local.bodyType} onToggle={(v) => toggle("bodyType", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
@@ -875,7 +989,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Intimacy Preferences" filterKey="intimacyPreferences" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Intimacy preferences" filterKey="intimacyPreferences" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.intimacyPreferences} selected={local.intimacyPreferences} onToggle={(v) => toggle("intimacyPreferences", v)} colors={colors} />
           </FilterSection>
 
@@ -913,19 +1027,19 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
           {/* ── Diet ── */}
           <GroupHeader icon="list" label="DIET" colors={colors} />
 
-          <FilterSection title="Eating Habits" filterKey="diet" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Eating habits" filterKey="diet" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.diet} selected={local.diet} onToggle={(v) => toggle("diet", v)} colors={colors} />
           </FilterSection>
 
           {/* ── Personality & Values ── */}
           <GroupHeader icon="sun" label="PERSONALITY & VALUES" colors={colors} />
 
-          <FilterSection title="Personality Type" filterKey="personalityType" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Personality type" filterKey="personalityType" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.personalityType} selected={local.personalityType} onToggle={(v) => toggle("personalityType", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Zodiac Sign" filterKey="zodiac" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Zodiac sign" filterKey="zodiac" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.zodiac} selected={local.zodiac} onToggle={(v) => toggle("zodiac", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
@@ -935,36 +1049,36 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Political Views" filterKey="politicalViews" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Political views" filterKey="politicalViews" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.politicalViews} selected={local.politicalViews} onToggle={(v) => toggle("politicalViews", v)} colors={colors} />
           </FilterSection>
 
           {/* ── Communication ── */}
           <GroupHeader icon="message-circle" label="COMMUNICATION" colors={colors} />
 
-          <FilterSection title="Communication Style" filterKey="communicationStyle" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Communication style" filterKey="communicationStyle" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.communicationStyle} selected={local.communicationStyle} onToggle={(v) => toggle("communicationStyle", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Conflict Resolution" filterKey="conflictResolution" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Conflict resolution" filterKey="conflictResolution" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.conflictResolution} selected={local.conflictResolution} onToggle={(v) => toggle("conflictResolution", v)} colors={colors} />
           </FilterSection>
 
           {/* ── Home & Family ── */}
           <GroupHeader icon="home" label="HOME & FAMILY" colors={colors} />
 
-          <FilterSection title="Household Chores" filterKey="householdChores" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Household chores" filterKey="householdChores" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.householdChores} selected={local.householdChores} onToggle={(v) => toggle("householdChores", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Family Plans" filterKey="familyPlans" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Family plans" filterKey="familyPlans" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.familyPlans} selected={local.familyPlans} onToggle={(v) => toggle("familyPlans", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Has Kids" filterKey="hasKids" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Has kids" filterKey="hasKids" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.hasKids} selected={local.hasKids} onToggle={(v) => toggle("hasKids", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
@@ -976,7 +1090,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
           {/* ── Education ── */}
           <GroupHeader icon="book" label="EDUCATION" colors={colors} />
 
-          <FilterSection title="Education Level" filterKey="educationLevel" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Education level" filterKey="educationLevel" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
             <ChipSelect options={OPTS.educationLevel} selected={local.educationLevel} onToggle={(v) => toggle("educationLevel", v)} colors={colors} />
           </FilterSection>
 
@@ -992,7 +1106,9 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
 
           <View style={styles.section}>
             {([
-              { key: "verifiedOnly" as const, dbKey: "verifiedOnly", icon: "check-circle", label: "Verified profiles only", sub: "People who have verified their identity" },
+              ...(PHOTO_VERIFICATION_ENABLED
+                ? [{ key: "verifiedOnly" as const, dbKey: "verifiedOnly", icon: "check-circle", label: "Verified profiles only", sub: "People who have verified their identity" }]
+                : []),
               { key: "activeRecently" as const, dbKey: "activeRecently", icon: "clock", label: "Active in last 7 days", sub: "People who opened the app recently" },
             ]).map((item, i, arr) => (
               <View key={item.key}>
@@ -1021,7 +1137,7 @@ export function FilterModal({ visible, filters, onApply, onClose, colors }: Filt
         <View style={[styles.footer, { borderTopColor: colors.border, paddingBottom: bottomPad + 8, backgroundColor: colors.background }]}>
           <TouchableOpacity onPress={handleApply} style={[styles.applyBtn, { backgroundColor: colors.primary }]} activeOpacity={0.85}>
             <Text style={[styles.applyText, { color: colors.primaryForeground }]}>
-              Apply Filters{activeCount > 0 ? ` (${activeCount})` : ""}
+              Apply filters{activeCount > 0 ? ` (${activeCount})` : ""}
             </Text>
           </TouchableOpacity>
         </View>
@@ -1095,6 +1211,7 @@ const styles = StyleSheet.create({
   cityRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1 },
   cityText: { fontSize: 14 },
   cityEmpty: { fontSize: 13, paddingVertical: 12, textAlign: "center" },
+  cityHint: { fontSize: 12, marginTop: 6 },
   // Toggles
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 2 },
   toggleIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },

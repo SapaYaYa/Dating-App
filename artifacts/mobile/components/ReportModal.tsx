@@ -25,22 +25,29 @@ import { auth, db } from "@/lib/firebase";
 import { blockProfile } from "@/utils/blocks";
 
 const STORAGE_KEY = "spark_reports";
-
-const REPORT_CATEGORIES = [
-  "Fake Profile",
-  "Harassment",
-  "Spam",
-  "Inappropriate Photos",
-  "Violence",
-  "Catfishing",
-  "Impersonation",
+// The reasons people pick from.
+const REPORT_REASONS = [
+  "Fake profile or catfish",
+  "Harassment or threats",
+  "Sexual photos or messages",
+  "Hate speech",
+  "Scam, spam or asking for money",
+  "Under 18",
+  "Something that happened in person",
+  "Something else",
 ] as const;
 
-export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+const NOTE_MAX = 500;
+
+// Web draws a dark focus outline right against the text; the box has its own border.
+const NO_OUTLINE = Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null;
+
 
 export interface ReportRecord {
   profileId: string;
-  category: ReportCategory;
+  category: ReportReason;
   note: string;
   timestamp: string;
 }
@@ -89,10 +96,9 @@ export default function ReportModal({
 
   const [stage, setStage] = useState<Stage>("categories");
   const [selectedCategory, setSelectedCategory] =
-    useState<ReportCategory | null>(null);
+    useState<ReportReason | null>(null);
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [blocking, setBlocking] = useState(false);
 
   const slideAnim = useRef(new Animated.Value(SCREEN_H)).current;
 
@@ -101,7 +107,6 @@ export default function ReportModal({
       setStage("categories");
       setSelectedCategory(null);
       setNote("");
-      setBlocking(false);
       Animated.spring(slideAnim, {
         toValue: 0,
         useNativeDriver: true,
@@ -118,14 +123,19 @@ export default function ReportModal({
   }, [visible]);
 
   const handleClose = () => {
+    // After a report the profile is already blocked, so closing leaves the chat.
+    const reported = stage === "success";
     Animated.timing(slideAnim, {
       toValue: SCREEN_H,
       duration: 240,
       useNativeDriver: true,
-    }).start(() => onClose());
+    }).start(() => {
+      onClose();
+      if (reported) onBlocked?.(profileId);
+    });
   };
 
-  const handleSelectCategory = (cat: ReportCategory) => {
+  const handleSelectCategory = (cat: ReportReason) => {
     Haptics.selectionAsync();
     setSelectedCategory(cat);
     setStage("note");
@@ -143,7 +153,7 @@ export default function ReportModal({
         reportedProfileId: profileId,
         reporterId,
         category: selectedCategory,
-        note: note.trim(),
+        note: note.trim().slice(0, NOTE_MAX),
         timestamp: serverTimestamp(),
       });
 
@@ -160,6 +170,12 @@ export default function ReportModal({
           "Report submitted, but the local reported-profile cache could not be updated.",
         );
       }
+      // Reporting always blocks the reported person too.
+      try {
+        await blockProfile(profileId);
+      } catch {
+        console.warn("Report submitted, but the local block list could not be updated.");
+      }
 
       setSubmitting(false);
       setStage("success");
@@ -169,21 +185,6 @@ export default function ReportModal({
         "Couldn't submit report",
         "Please check your connection and try again.",
       );
-    }
-  };
-
-  const handleBlock = async () => {
-    setBlocking(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
-    try {
-      await blockProfile(profileId);
-      setBlocking(false);
-      onBlocked?.(profileId);
-      handleClose();
-    } catch {
-      setBlocking(false);
-      Alert.alert("Couldn't block this profile", "Please try again.");
     }
   };
 
@@ -229,16 +230,16 @@ export default function ReportModal({
                     { color: colors.mutedForeground },
                   ]}
                 >
-                  Select the reason for your report
+                  What's going on? {profileName} won't know it was you.
                 </Text>
               </View>
 
               <ScrollView
                 bounces={false}
-                showsVerticalScrollIndicator={false}
+                showsVerticalScrollIndicator
                 style={styles.categoryList}
               >
-                {REPORT_CATEGORIES.map((cat, i) => (
+                {REPORT_REASONS.map((cat, i, arr) => (
                   <TouchableOpacity
                     key={cat}
                     onPress={() => handleSelectCategory(cat)}
@@ -248,7 +249,7 @@ export default function ReportModal({
                       {
                         borderBottomColor: colors.border,
                         borderBottomWidth:
-                          i < REPORT_CATEGORIES.length - 1
+                          i < arr.length - 1
                             ? StyleSheet.hairlineWidth
                             : 0,
                       },
@@ -271,6 +272,12 @@ export default function ReportModal({
                 ))}
               </ScrollView>
 
+              <View style={styles.dangerRow}>
+                <Feather name="phone" size={15} color={colors.destructive} />
+                <Text style={{ fontSize: 14, color: colors.foreground }}>
+                  In danger right now? <Text style={{ fontWeight: "700", color: colors.destructive }}>Call 911</Text>
+                </Text>
+              </View>
               <TouchableOpacity
                 onPress={handleClose}
                 style={[
@@ -298,7 +305,7 @@ export default function ReportModal({
                   style={styles.backRow}
                 >
                   <Feather
-                    name="arrow-left"
+                    name="chevron-left"
                     size={18}
                     color={colors.mutedForeground}
                   />
@@ -311,7 +318,7 @@ export default function ReportModal({
                 <Text
                   style={[styles.sheetTitle, { color: colors.foreground }]}
                 >
-                  Add details (optional)
+                  Tell us what happened (optional)
                 </Text>
                 <Text
                   style={[
@@ -319,7 +326,7 @@ export default function ReportModal({
                     { color: colors.mutedForeground },
                   ]}
                 >
-                  Help us understand what happened
+                  Dates, places or what was said all help our team.
                 </Text>
               </View>
 
@@ -333,15 +340,23 @@ export default function ReportModal({
                 ]}
               >
                 <TextInput
-                  style={[styles.noteInput, { color: colors.foreground }]}
                   placeholder="Describe the issue..."
                   placeholderTextColor={colors.mutedForeground}
                   value={note}
                   onChangeText={setNote}
                   multiline
-                  maxLength={500}
+                  maxLength={NOTE_MAX}
                   autoFocus
+                  style={[styles.noteInput, { color: colors.foreground }, NO_OUTLINE]}
+                  accessibilityLabel="What happened"
                 />
+                <Text style={[styles.counter, { color: colors.mutedForeground }]}>{note.length}/{NOTE_MAX}</Text>
+              </View>
+              <View style={styles.unmatchNotice}>
+                <Feather name="user-x" size={15} color={colors.mutedForeground} style={{ marginTop: 2 }} />
+                <Text style={{ flex: 1, fontSize: 13, lineHeight: 18, color: colors.mutedForeground }}>
+                  Reporting also unmatches {profileName}. You won't see each other on finiti again.
+                </Text>
               </View>
 
               <TouchableOpacity
@@ -353,7 +368,7 @@ export default function ReportModal({
                 ]}
               >
                 <Text style={styles.submitText}>
-                  {submitting ? "Submitting…" : "Submit Report"}
+                  {submitting ? "Sending…" : "Send report"}
                 </Text>
               </TouchableOpacity>
 
@@ -389,7 +404,7 @@ export default function ReportModal({
               <Text
                 style={[styles.successTitle, { color: colors.foreground }]}
               >
-                Report Submitted
+                Report sent
               </Text>
               <Text
                 style={[
@@ -397,35 +412,14 @@ export default function ReportModal({
                   { color: colors.mutedForeground },
                 ]}
               >
-                Thanks for your report. We'll review it shortly.
+                Thanks for telling us. You and {profileName} are unmatched, and {profileName} won't know it was
+                you. Our team will review your report.
               </Text>
               <TouchableOpacity
-                onPress={handleBlock}
-                disabled={blocking}
-                style={[
-                  styles.blockBtn,
-                  {
-                    backgroundColor: colors.destructive,
-                    opacity: blocking ? 0.7 : 1,
-                  },
-                ]}
-              >
-                <Feather name="slash" size={16} color="#fff" />
-                <Text style={styles.blockText}>
-                  {blocking ? "Blocking…" : `Block ${profileName}`}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
                 onPress={handleClose}
-                style={styles.doneBtn}
-                disabled={blocking}
+                style={[styles.doneBtn, { backgroundColor: colors.primary }]}
               >
-                <Text
-                  style={[
-                    styles.doneText,
-                    { color: colors.mutedForeground },
-                  ]}
-                >
+                <Text style={[styles.doneText, { color: colors.primaryForeground }]}>
                   Done
                 </Text>
               </TouchableOpacity>
@@ -438,6 +432,9 @@ export default function ReportModal({
 }
 
 const styles = StyleSheet.create({
+  dangerRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 12 },
+  unmatchNotice: { flexDirection: "row", gap: 8, alignItems: "flex-start", marginBottom: 14 },
+  counter: { alignSelf: "flex-end", fontSize: 12 },
   overlay: {
     flex: 1,
     justifyContent: "flex-end",
@@ -484,7 +481,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   categoryList: {
-    maxHeight: SCREEN_H * 0.45,
+    maxHeight: SCREEN_H * 0.62,
   },
   categoryItem: {
     flexDirection: "row",
@@ -552,27 +549,16 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: 20,
   },
-  blockBtn: {
+  doneBtn: {
     width: "100%",
     borderRadius: 14,
     paddingVertical: 15,
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
     marginTop: 8,
   },
-  blockText: {
-    color: "#fff",
+  doneText: {
     fontSize: 16,
     fontWeight: "600",
-  },
-  doneBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-  },
-  doneText: {
-    fontSize: 15,
-    fontWeight: "500",
   },
 });
