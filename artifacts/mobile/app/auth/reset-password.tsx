@@ -125,7 +125,7 @@ export default function ResetPasswordScreen() {
           </TouchableOpacity>
 
           <View style={[styles.icon, { backgroundColor: colors.primary + "18" }]}>
-            <Feather name="lock" size={30} color={colors.primary} />
+            <Feather name={stage === "done" ? "check" : "lock"} size={30} color={colors.primary} />
           </View>
           <Text style={[styles.title, { color: colors.foreground }]}>Reset your password</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>

@@ -17,9 +17,14 @@ import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { setBaseUrl } from "@workspace/api-client-react";
+import { AgeGate } from "@/components/AgeGate";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { AuthProvider } from "@/context/AuthContext";
+import { DEMO_MODE } from "@/constants/demo";
+import { AuthProvider, DemoAuthProvider } from "@/context/AuthContext";
+import { AdsProvider } from "@/context/AdsContext";
 import { AppProvider } from "@/context/AppContext";
+import { CommunityProvider } from "@/context/CommunityContext";
+import { ReplyStatusProvider } from "@/context/ReplyStatusContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -46,6 +51,17 @@ function RootLayoutNav() {
         name="profile/[id]"
         options={{ headerShown: false, presentation: "modal" }}
       />
+      <Stack.Screen name="waiting" options={{ headerShown: false }} />
+      <Stack.Screen name="home-city" options={{ headerShown: false }} />
+      <Stack.Screen name="prompts" options={{ headerShown: false }} />
+      <Stack.Screen name="edit-profile" options={{ headerShown: false }} />
+      <Stack.Screen name="safety" options={{ headerShown: false }} />
+      <Stack.Screen name="account" options={{ headerShown: false }} />
+      <Stack.Screen name="help" options={{ headerShown: false }} />
+      <Stack.Screen name="notifications" options={{ headerShown: false }} />
+      <Stack.Screen name="about" options={{ headerShown: false }} />
+      <Stack.Screen name="community/create" options={{ headerShown: false, presentation: "modal" }} />
+      <Stack.Screen name="community/[id]" options={{ headerShown: false }} />
     </Stack>
   );
 }
@@ -66,28 +82,44 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) return null;
 
+  const app = (
+    <AppProvider>
+      <AdsProvider>
+        <ReplyStatusProvider>
+          <CommunityProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <KeyboardProvider>
+                <AgeGate>
+                  <RootLayoutNav />
+                </AgeGate>
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </CommunityProvider>
+        </ReplyStatusProvider>
+      </AdsProvider>
+    </AppProvider>
+  );
+
   return (
     <SafeAreaProvider>
       <ErrorBoundary>
-        <ClerkProvider
-          publishableKey={publishableKey}
-          proxyUrl={clerkProxyUrl}
-          tokenCache={tokenCache}
-        >
-          <ClerkLoaded>
-            <QueryClientProvider client={queryClient}>
-              <AuthProvider>
-                <AppProvider>
-                  <GestureHandlerRootView style={{ flex: 1 }}>
-                    <KeyboardProvider>
-                      <RootLayoutNav />
-                    </KeyboardProvider>
-                  </GestureHandlerRootView>
-                </AppProvider>
-              </AuthProvider>
-            </QueryClientProvider>
-          </ClerkLoaded>
-        </ClerkProvider>
+        {DEMO_MODE ? (
+          <QueryClientProvider client={queryClient}>
+            <DemoAuthProvider>{app}</DemoAuthProvider>
+          </QueryClientProvider>
+        ) : (
+          <ClerkProvider
+            publishableKey={publishableKey}
+            proxyUrl={clerkProxyUrl}
+            tokenCache={tokenCache}
+          >
+            <ClerkLoaded>
+              <QueryClientProvider client={queryClient}>
+                <AuthProvider>{app}</AuthProvider>
+              </QueryClientProvider>
+            </ClerkLoaded>
+          </ClerkProvider>
+        )}
       </ErrorBoundary>
     </SafeAreaProvider>
   );

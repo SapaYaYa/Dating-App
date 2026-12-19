@@ -22,6 +22,8 @@ export const ProfileLookingForItem = {
 } as const;
 
 export interface Profile {
+  /** Hidden from Discover while true. */
+  paused?: boolean;
   id: string;
   name: string;
   /** @nullable */
@@ -59,20 +61,48 @@ export const ProfileInputLookingForItem = {
 } as const;
 
 export interface ProfileInput {
+  /** @maxLength 50 */
   name?: string;
+  /**
+   * Users must be 18 or older.
+   * @minimum 18
+   * @maximum 120
+   */
   age?: number;
+  /**
+   * Date of birth as YYYY-MM-DD.
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
   birthday?: string;
+  /** @maxLength 50 */
   gender?: string;
   /** @minItems 1 */
   lookingFor?: ProfileInputLookingForItem[];
+  /** @maxLength 500 */
   bio?: string;
+  /**
+   * At least 3 and at most 8 photos. Required when the profile is first created; optional on later updates (e.g. editing the bio).
+
+   * @minItems 3
+   * @maxItems 8
+   */
   photos?: string[];
+  /** @maxItems 20 */
   interests?: string[];
+  /** @maxLength 100 */
   occupation?: string;
-  /** Viewer's current latitude. Stored server-side only for distance computation; never returned in any profile response.
+  /**
+   * Viewer's current latitude. Stored server-side only for distance computation; never returned in any profile response.
+
+   * @minimum -90
+   * @maximum 90
    */
   latitude?: number;
-  /** Viewer's current longitude. Stored server-side only for distance computation; never returned in any profile response.
+  /**
+   * Viewer's current longitude. Stored server-side only for distance computation; never returned in any profile response.
+
+   * @minimum -180
+   * @maximum 180
    */
   longitude?: number;
 }
@@ -92,10 +122,16 @@ export const ReportInputCategory = {
   Violence: "Violence",
   Catfishing: "Catfishing",
   Impersonation: "Impersonation",
+  Underage: "Underage",
+  Scam_or_asking_for_money: "Scam or asking for money",
 } as const;
 
 export interface ReportInput {
-  /** ID of the profile being reported */
+  /**
+   * ID of the profile being reported. You cannot report yourself.
+   * @minLength 1
+   * @maxLength 255
+   */
   reportedProfileId: string;
   category: ReportInputCategory;
   /**
@@ -116,6 +152,8 @@ export const ReportCategory = {
   Violence: "Violence",
   Catfishing: "Catfishing",
   Impersonation: "Impersonation",
+  Underage: "Underage",
+  Scam_or_asking_for_money: "Scam or asking for money",
 } as const;
 
 export interface Report {
@@ -127,6 +165,133 @@ export interface Report {
   timestamp: string;
 }
 
+export interface ProfileRef {
+  /**
+   * ID of the other profile. You cannot block or unmatch yourself.
+   * @minLength 1
+   * @maxLength 255
+   */
+  profileId: string;
+}
+
 export interface ErrorResponse {
   error: string;
 }
+
+export type RewardPlacement =
+  (typeof RewardPlacement)[keyof typeof RewardPlacement];
+
+export const RewardPlacement = {
+  extraLikes: "extraLikes",
+  undoPass: "undoPass",
+  citySkip: "citySkip",
+} as const;
+
+export interface AdsLeft {
+  /** Extra-likes ads left today (3 a day). */
+  extraLikes: number;
+  /** Undo ads left today (5 a day). */
+  undoPass: number;
+  /** City-skip rewards left this week (1 a week). */
+  citySkip: number;
+}
+
+export interface LikeAllowance {
+  likesLeft: number;
+  /** Today's free likes (5, or 6 at level 5+). */
+  dailyLikes: number;
+  /** Likes earned today, e.g. from ads. */
+  extraLikes: number;
+  used: number;
+  level: number;
+  /** True from level 4; undo then needs no ad. */
+  freeUndo: boolean;
+  adsLeft: AdsLeft;
+}
+
+export interface AdSessionInput {
+  placement: RewardPlacement;
+}
+
+export interface AdSession {
+  id: string;
+  placement: RewardPlacement;
+  adsRequired: number;
+  adsCompleted: number;
+  granted: boolean;
+}
+
+/**
+ * One switch per notification type. Quiet hours (10pm to 8am local) always apply and aren't a setting.
+
+ */
+export interface NotificationSettings {
+  /** New match */
+  matches: boolean;
+  /** New message */
+  messages: boolean;
+  /** New pebbles, bundled at most once a day */
+  pebbles: boolean;
+  /** Slow to reply reminder, at most once a day */
+  slowReply: boolean;
+}
+
+export interface BrowseCity {
+  /**
+   * The city browsed now; null means your own area.
+   * @nullable
+   */
+  city: string | null;
+  /**
+   * The last city switched to; picking it again is always allowed.
+   * @nullable
+   */
+  lastCity: string | null;
+  /** @nullable */
+  changedAt: string | null;
+  /**
+   * When a different city is allowed again; null if now.
+   * @nullable
+   */
+  nextChangeAt: string | null;
+  citySkipsLeft: number;
+}
+
+export interface BrowseCityInput {
+  /**
+   * @minLength 1
+   * @maxLength 100
+   * @nullable
+   */
+  city: string | null;
+  /** A granted, unused city-skip ad session, to change city before the week is up. */
+  skipSessionId?: string;
+}
+
+export interface PauseInput {
+  paused: boolean;
+}
+
+export type DeleteAccountInputReason =
+  (typeof DeleteAccountInputReason)[keyof typeof DeleteAccountInputReason];
+
+export const DeleteAccountInputReason = {
+  met_on_finiti: "met_on_finiti",
+  met_elsewhere: "met_elsewhere",
+  taking_break: "taking_break",
+  not_enough_people: "not_enough_people",
+  not_for_me: "not_for_me",
+  other: "other",
+} as const;
+
+export interface DeleteAccountInput {
+  reason?: DeleteAccountInputReason;
+}
+
+export type GetLikeAllowanceParams = {
+  /**
+   * IANA time zone, e.g. America/New_York.
+   * @maxLength 64
+   */
+  timeZone?: string;
+};

@@ -5,13 +5,10 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import React, {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
 import {
-  ActionSheetIOS,
-  Alert,
   Animated,
   FlatList,
   Image,
@@ -25,11 +22,30 @@ import {
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MOCK_CHAT_MESSAGES, MOCK_MATCHES, ICE_BREAKERS, type ChatMessage } from "@/constants/mockData";
-import { useApp } from "@/context/AppContext";
+import {
+  MOCK_CHAT_MESSAGES,
+  MOCK_CITY_PROFILES,
+  MOCK_MATCHES,
+  MOCK_PROFILES,
+  type ChatMessage,
+  type Match,
+} from "@/constants/mockData";
+
+// "Say hi" on a match pop-up opens the chat by the person's profile id. Until
+// matches live on the server, a brand-new match starts an empty chat here.
+function newMatchFor(profileId: string | undefined): Match | undefined {
+  const profile = [...MOCK_PROFILES, ...MOCK_CITY_PROFILES].find((p) => p.id === profileId);
+  return profile ? { id: profile.id, profile, matchedAt: "Just now", unreadCount: 0 } : undefined;
+}
 import { useColors } from "@/hooks/useColors";
-import { hasBlocked } from "@/utils/blocks";
+import { isProfileHidden } from "@/utils/hiddenProfiles";
+import { unmatchProfile } from "@/utils/unmatches";
+import { dismissSlowReplyNotice, isSlowReplyNoticeDismissed } from "@/utils/slowReplyDismissals";
 import ReportModal, { hasReported } from "@/components/ReportModal";
+import { ChatOptionsSheet } from "@/components/ChatOptionsSheet";
+import { hasGreatChatBadge } from "@/components/GreatChatBadge";
+import { NegativeBadgeIcon, SlowToReplyNotice, hasNegativeBadge } from "@/components/SlowToReplyNotice";
+import { BADGE_LABELS, isNegative, visibleBadges } from "@/constants/replyBadge";
 
 const MESSAGE_MAX = 280;
 const WAVE_COUNT = 22;
@@ -51,24 +67,20 @@ function getWaveformBars(seed: string): number[] {
   });
 }
 
+
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { addPoints } = useApp();
 
-  const match = MOCK_MATCHES.find((m) => m.id === id);
+  const match = MOCK_MATCHES.find((m) => m.id === id) ?? newMatchFor(id);
   const initialMessages: ChatMessage[] = MOCK_CHAT_MESSAGES[id ?? ""] ?? [];
 
-  const randomIceBreakers = useMemo(() => {
-    const shuffled = [...ICE_BREAKERS].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, 3);
-  }, []);
-
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  // The list is inverted, so it needs newest-first; sample chats are oldest-first.
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [...initialMessages].reverse());
   const [input, setInput] = useState("");
-  const [showIceBreakers, setShowIceBreakers] = useState(messages.length === 0);
   const [reportModalVisible, setReportModalVisible] = useState(false);
+  const [optionsVisible, setOptionsVisible] = useState(false);
   const [alreadyReported, setAlreadyReported] = useState(false);
   const [blockStatusLoaded, setBlockStatusLoaded] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
@@ -97,6 +109,21 @@ export default function ChatScreen() {
     }
   }, [match?.profile.id]);
 
+  const isSlowToReply = hasNegativeBadge(match?.profile.badges);
+  // Start hidden so a dismissed bar doesn't flash before storage answers.
+  const [slowReplyNoticeDismissed, setSlowReplyNoticeDismissed] = useState(true);
+
+  useEffect(() => {
+    if (!match || !isSlowToReply) return;
+    isSlowReplyNoticeDismissed(match.profile.id).then(setSlowReplyNoticeDismissed);
+  }, [match?.profile.id, isSlowToReply]);
+
+  const handleDismissSlowReplyNotice = () => {
+    if (!match) return;
+    setSlowReplyNoticeDismissed(true);
+    dismissSlowReplyNotice(match.profile.id).catch(() => {});
+  };
+
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
@@ -109,7 +136,7 @@ export default function ChatScreen() {
         };
       }
 
-      hasBlocked(match.profile.id).then((blocked) => {
+      isProfileHidden(match.profile.id).then((blocked) => {
         if (cancelled) return;
         setIsBlocked(blocked);
         setBlockStatusLoaded(true);
@@ -231,9 +258,7 @@ export default function ChatScreen() {
     setRecordingDuration(0);
     setPreviewPlaying(false);
     setVoiceState("idle");
-    setShowIceBreakers(false);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    addPoints(5);
   };
 
   const toggleMsgPlayback = async (msgId: string, uri: string) => {
@@ -284,41 +309,21 @@ export default function ChatScreen() {
     };
     setMessages((prev) => [newMsg, ...prev]);
     setInput("");
-    setShowIceBreakers(false);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    addPoints(10);
   };
 
   const handleMoreOptions = () => {
     if (!match || alreadyReported) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setOptionsVisible(true);
+  };
 
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: [`Report ${match.profile.name}`, "Cancel"],
-          destructiveButtonIndex: 0,
-          cancelButtonIndex: 1,
-        },
-        (buttonIndex) => {
-          if (buttonIndex === 0) setReportModalVisible(true);
-        }
-      );
-    } else {
-      Alert.alert(
-        "Options",
-        undefined,
-        [
-          {
-            text: `Report ${match.profile.name}`,
-            style: "destructive",
-            onPress: () => setReportModalVisible(true),
-          },
-          { text: "Cancel", style: "cancel" },
-        ],
-        { cancelable: true }
-      );
-    }
+  const handleUnmatch = async () => {
+    if (!match) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await unmatchProfile(match.profile.id);
+    setIsBlocked(true);
+    router.replace("/(tabs)/matches");
   };
 
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 0);
@@ -333,14 +338,25 @@ export default function ChatScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
         {match && (
-          <TouchableOpacity style={styles.profileInfo} activeOpacity={0.8}>
+          <TouchableOpacity style={styles.profileInfo} activeOpacity={0.8} onPress={() => router.push(`/profile/${match.profile.id}?from=chat`)} accessibilityLabel={`View ${match.profile.name}'s profile`}>
             <Image source={{ uri: match.profile.images[0] }} style={styles.headerAvatar} />
             <View>
-              <Text style={[styles.headerName, { color: colors.foreground }]}>{match.profile.name}</Text>
-              <Text style={[styles.headerSub, { color: colors.green }]}>Online</Text>
+              <View style={styles.headerNameRow}>
+                <Text style={[styles.headerName, { color: colors.foreground }]}>{match.profile.name}</Text>
+                {visibleBadges(match.profile.badges).filter(isNegative).map((b) => (
+                  <View key={b} accessibilityRole="image" accessibilityLabel={`${BADGE_LABELS[b]} badge`}>
+                    <NegativeBadgeIcon badge={b} size={16} color={colors.slowReply} />
+                  </View>
+                ))}
+                {hasGreatChatBadge(match.profile.badges) && (
+                  <View accessibilityRole="image" accessibilityLabel="Great Chat badge">
+                    <Feather name="message-square" size={15} color={colors.badgeGreatText} />
+                  </View>
+                )}
+              </View>
             </View>
           </TouchableOpacity>
         )}
@@ -348,6 +364,7 @@ export default function ChatScreen() {
           style={[styles.iconBtn, { backgroundColor: colors.secondary }]}
           onPress={handleMoreOptions}
           disabled={alreadyReported}
+          accessibilityLabel={alreadyReported ? "Reported" : "More options"}
         >
           {alreadyReported ? (
             <Feather name="flag" size={16} color={colors.mutedForeground} />
@@ -356,6 +373,17 @@ export default function ChatScreen() {
           )}
         </TouchableOpacity>
       </View>
+
+      {match && isSlowToReply && !slowReplyNoticeDismissed && (
+        <View style={styles.slowReplyNotice}>
+          <SlowToReplyNotice
+            name={match.profile.name}
+            badges={match.profile.badges}
+            variant="chat"
+            onDismiss={handleDismissSlowReplyNotice}
+          />
+        </View>
+      )}
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -369,21 +397,20 @@ export default function ChatScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.messageList, { paddingBottom: 16 }]}
           ListHeaderComponent={
-            showIceBreakers && match ? (
-              <View style={styles.iceBreakers}>
-                <Text style={[styles.iceBreakerTitle, { color: colors.mutedForeground }]}>
-                  Break the ice with {match.profile.name}
-                </Text>
-                {randomIceBreakers.map((ib, i) => (
-                  <TouchableOpacity
-                    key={i}
-                    onPress={() => send(ib)}
-                    style={[styles.ibChip, { backgroundColor: colors.secondary, borderColor: colors.border }]}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={[styles.ibText, { color: colors.foreground }]}>{ib}</Text>
-                  </TouchableOpacity>
-                ))}
+            messages.length === 0 && match ? (
+              // Until the first message: their match note, if they wrote one.
+              <View style={styles.chatStart}>
+                {match.profile.matchNote ? (
+                  <View style={[styles.matchNoteCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                    <Text style={[styles.matchNoteLabel, { color: colors.mutedForeground }]}>
+                      {match.profile.name}'s match note
+                    </Text>
+                    <Text style={[styles.matchNoteBody, { color: colors.foreground }]}>
+                      "{match.profile.matchNote}"
+                    </Text>
+                  </View>
+                ) : null}
+                <Text style={[styles.sayHi, { color: colors.mutedForeground }]}>Say hi to {match.profile.name}</Text>
               </View>
             ) : null
           }
@@ -522,6 +549,15 @@ export default function ChatScreen() {
       </KeyboardAvoidingView>
 
       {match && (
+        <ChatOptionsSheet
+          visible={optionsVisible}
+          name={match.profile.name}
+          onClose={() => setOptionsVisible(false)}
+          onReport={() => setReportModalVisible(true)}
+          onUnmatch={handleUnmatch}
+        />
+      )}
+      {match && (
         <ReportModal
           visible={reportModalVisible}
           profileId={match.profile.id}
@@ -553,14 +589,17 @@ const styles = StyleSheet.create({
   backBtn: { padding: 4 },
   profileInfo: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
   headerAvatar: { width: 38, height: 38, borderRadius: 19 },
+  headerNameRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   headerName: { fontSize: 16, fontWeight: "600" },
+  slowReplyNotice: { paddingHorizontal: 16, paddingTop: 12 },
   headerSub: { fontSize: 12 },
   iconBtn: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   messageList: { paddingHorizontal: 16, paddingTop: 12 },
-  iceBreakers: { gap: 10, marginBottom: 16 },
-  iceBreakerTitle: { fontSize: 13, textAlign: "center", marginBottom: 4 },
-  ibChip: { borderRadius: 12, padding: 14, borderWidth: 1 },
-  ibText: { fontSize: 14, lineHeight: 20 },
+  chatStart: { gap: 12, marginBottom: 16 },
+  matchNoteCard: { borderRadius: 16, borderWidth: 1, padding: 16, gap: 6 },
+  matchNoteLabel: { fontSize: 12, fontWeight: "700", letterSpacing: 0.3 },
+  matchNoteBody: { fontSize: 16, lineHeight: 23, fontWeight: "600" },
+  sayHi: { fontSize: 13, textAlign: "center" },
   msgRow: { flexDirection: "row", marginBottom: 8, alignItems: "flex-end", gap: 8 },
   msgRowOwn: { justifyContent: "flex-end" },
   msgRowOther: { justifyContent: "flex-start" },

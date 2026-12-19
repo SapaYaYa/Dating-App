@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
+import { InfinityHeart } from "@/components/BrandArt";
 
 export type ErrorFallbackProps = {
   error: Error;
@@ -69,12 +70,13 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
       ) : null}
 
       <View style={styles.content}>
+        <InfinityHeart size={120} />
         <Text style={[styles.title, { color: colors.foreground }]}>
           Something went wrong
         </Text>
 
         <Text style={[styles.message, { color: colors.mutedForeground }]}>
-          Please reload the app to continue.
+          Sorry about that. Reload finiti to keep going. Your matches and chats are safe.
         </Text>
 
         <Pressable
@@ -94,7 +96,7 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
               { color: colors.primaryForeground },
             ]}
           >
-            Try Again
+            Reload finiti
           </Text>
         </Pressable>
       </View>

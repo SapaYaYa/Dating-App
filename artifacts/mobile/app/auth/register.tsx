@@ -19,7 +19,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PHOTO_RULES } from "@/constants/photos";
+import { BIO_MAX } from "@/constants/profileFields";
+import { PROMPT_RULES, promptsComplete, type PromptAnswer } from "@/constants/prompts";
+import { PromptsEditor, emptyPrompts } from "@/components/PromptsEditor";
 import { DrumRollPicker } from "@/components/DrumRollPicker";
+import { SafetyTips } from "@/components/SafetyTips";
+import { openLegal } from "@/constants/legal";
 import {
   DEFAULT_LOOKING_FOR,
   LOOKING_FOR_OPTIONS,
@@ -80,9 +86,10 @@ function clerkErrorDetails(error: unknown, fallback: string): {
   };
 }
 
-const FORM_STEPS = 5;
-const MAX_PHOTOS = 3;
-const MIN_PHOTOS = 1;
+const FORM_STEPS = 7;
+// Sign-up asks for exactly the minimum; more can be added later on Profile.
+const MIN_PHOTOS = PHOTO_RULES.MIN_PHOTOS;
+const MAX_PHOTOS = PHOTO_RULES.MIN_PHOTOS;
 
 const GENDER_OPTIONS = [
   "Man", "Woman", "Non-binary", "Trans Man", "Trans Woman",
@@ -107,6 +114,8 @@ export default function RegisterScreen() {
   const isLoading = fetchStatus === "fetching";
 
   const [step, setStep] = useState(1);
+  const [safetyAcknowledged, setSafetyAcknowledged] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [pendingVerification, setPendingVerification] = useState(false);
   const [verifyCode, setVerifyCode] = useState("");
   const [submitError, setSubmitError] = useState("");
@@ -127,8 +136,8 @@ export default function RegisterScreen() {
 
   const [bio, setBio] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
+  const [prompts, setPrompts] = useState<PromptAnswer[]>(emptyPrompts);
 
-  const BIO_MAX = 150;
 
   const toggleLookingFor = async (option: LookingForOption) => {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -187,6 +196,7 @@ export default function RegisterScreen() {
         lookingFor,
         bio,
         images: photos.filter(Boolean),
+        prompts,
         interests: [],
         occupation: "",
       };
@@ -350,16 +360,22 @@ export default function RegisterScreen() {
     if (step === 2) return lookingFor.length > 0;
     if (step === 3) return email.trim().length > 0 && password.trim().length >= 8;
     if (step === 4) return true;
-    return photos.filter(Boolean).length >= MIN_PHOTOS;
+    if (step === 5) return promptsComplete(prompts);
+    if (step === 6) return photos.filter(Boolean).length >= MIN_PHOTOS;
+    // Required by state dating-safety laws: read the tips before joining.
+    // Agreeing to the Terms by ticking a box is what makes them enforceable.
+    return safetyAcknowledged && termsAccepted;
   };
 
-  const stepTitles = ["Let's start", "Show me", "Your account", "About you", "Show yourself"];
+  const stepTitles = ["Let's start", "Show me", "Your account", "About you", "Your prompts", "Show yourself", "Dating safely"];
   const stepSubs = [
     "Your name, birthday & gender",
     "Choose the gender identities you want in your card stack",
     "Email address and password",
     "Write a short bio (optional)",
-    "Add at least 1 photo (up to 3) to show who you are",
+    "Pick 3 prompts and answer them. They're what people like and start conversations with.",
+    `Add ${PHOTO_RULES.MIN_PHOTOS} photos to show who you are. You can add up to ${PHOTO_RULES.MAX_PHOTOS} later on your profile.`,
+    "A few things to know before you meet people on finiti. You can find these anytime in Profile > Privacy & Safety.",
   ];
 
   const filledPhotos = photos.filter(Boolean).length;
@@ -412,7 +428,7 @@ export default function RegisterScreen() {
               <View style={[styles.inputWrap, { backgroundColor: colors.input, borderColor: colors.border }]}>
                 <Feather name="key" size={16} color={colors.mutedForeground} />
                 <TextInput
-                  style={[styles.input, { color: colors.foreground, letterSpacing: 6, textAlign: "center", fontSize: 22, fontWeight: "700" }]}
+                  style={[styles.input, { color: colors.foreground, letterSpacing: 6, textAlign: "center", fontSize: 22, fontWeight: "700" }, { outlineStyle: "none" } as object]}
                   placeholder="000000"
                   placeholderTextColor={colors.mutedForeground}
                   value={verifyCode}
@@ -527,6 +543,7 @@ export default function RegisterScreen() {
                     value={name}
                     onChangeText={setName}
                     autoCapitalize="words"
+                    maxLength={50}
                   />
                 </View>
               </View>
@@ -712,6 +729,15 @@ export default function RegisterScreen() {
 
           {step === 5 && (
             <View style={styles.fields}>
+              <PromptsEditor value={prompts} onChange={setPrompts} />
+              <Text style={[styles.photoHint, { color: colors.mutedForeground, textAlign: "center" }]}>
+                {prompts.filter((p) => p.question && p.answer.trim()).length} of {PROMPT_RULES.COUNT} answered
+              </Text>
+            </View>
+          )}
+
+          {step === 6 && (
+            <View style={styles.fields}>
               <View style={styles.photoGrid}>
                 {Array.from({ length: MAX_PHOTOS }).map((_, i) => {
                   const uri = photos[i];
@@ -753,11 +779,70 @@ export default function RegisterScreen() {
               <View style={[styles.photoHintRow, { backgroundColor: colors.secondary }]}>
                 <Feather name="info" size={14} color={colors.mutedForeground} />
                 <Text style={[styles.photoHint, { color: colors.mutedForeground }]}>
-                  {filledPhotos === 0
-                    ? `Add at least 1 photo to continue (up to ${MAX_PHOTOS} total)`
-                    : filledPhotos === MAX_PHOTOS
-                    ? "All 3 photos added — you're all set!"
-                    : `${filledPhotos} of ${MAX_PHOTOS} added · you can add more or continue`}
+                  {filledPhotos >= MIN_PHOTOS
+                    ? `All ${MIN_PHOTOS} photos added — you're all set!`
+                    : `${filledPhotos} of ${MIN_PHOTOS} added · add ${MIN_PHOTOS - filledPhotos} more to continue`}
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {step === 7 && (
+            <View style={styles.fields}>
+              <SafetyTips />
+              <TouchableOpacity
+                onPress={() => setSafetyAcknowledged(!safetyAcknowledged)}
+                style={[styles.ackRow, { borderColor: colors.border, backgroundColor: colors.card }]}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: safetyAcknowledged }}
+                activeOpacity={0.8}
+              >
+                <View
+                  style={[
+                    styles.ackBox,
+                    { borderColor: safetyAcknowledged ? colors.primary : colors.mutedForeground },
+                    safetyAcknowledged && { backgroundColor: colors.primary },
+                  ]}
+                >
+                  {safetyAcknowledged && <Feather name="check" size={14} color={colors.primaryForeground} />}
+                </View>
+                <Text style={[styles.ackText, { color: colors.foreground }]}>
+                  I understand. I've read these safety tips and that finiti does not run criminal background checks.
+                </Text>
+              </TouchableOpacity>
+              <View style={[styles.ackRow, { borderColor: colors.border, backgroundColor: colors.card }]}>
+                <TouchableOpacity
+                  onPress={() => setTermsAccepted(!termsAccepted)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: termsAccepted }}
+                  accessibilityLabel="I agree to the Terms of Service and Privacy Policy"
+                  hitSlop={12}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.ackBox,
+                      { borderColor: termsAccepted ? colors.primary : colors.mutedForeground },
+                      termsAccepted && { backgroundColor: colors.primary },
+                    ]}
+                  >
+                    {termsAccepted && <Feather name="check" size={14} color={colors.primaryForeground} />}
+                  </View>
+                </TouchableOpacity>
+                <Text style={[styles.ackText, { color: colors.foreground }]}>
+                  I agree to the{" "}
+                  <Text style={[styles.legalLink, { color: colors.brand }]} onPress={() => openLegal("terms")}>
+                    Terms of Service
+                  </Text>{" "}
+                  and{" "}
+                  <Text style={[styles.legalLink, { color: colors.brand }]} onPress={() => openLegal("privacy")}>
+                    Privacy Policy
+                  </Text>
+                  , including the{" "}
+                  <Text style={[styles.legalLink, { color: colors.brand }]} onPress={() => openLegal("guidelines")}>
+                    Community Guidelines
+                  </Text>
+                  .
                 </Text>
               </View>
             </View>
@@ -836,6 +921,10 @@ const styles = StyleSheet.create({
   stepCounter: { fontSize: 13, fontWeight: "600" },
   headingSection: { marginBottom: 28, gap: 6 },
   stepTitle: { fontSize: 28, fontWeight: "800" },
+  ackRow: { flexDirection: "row", gap: 12, alignItems: "center", padding: 14, borderRadius: 14, borderWidth: 1, minHeight: 48 },
+  ackBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  ackText: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  legalLink: { fontWeight: "700", textDecorationLine: "underline" },
   stepSub: { fontSize: 15 },
   fields: { gap: 20, marginBottom: 28 },
   fieldGroup: { gap: 8 },
@@ -852,7 +941,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  input: { flex: 1, fontSize: 15 },
+  input: { flex: 1, minWidth: 0, fontSize: 15 },
   bioHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   charCount: { fontSize: 12 },
   bioWrap: { borderRadius: 12, borderWidth: 1, padding: 14, minHeight: 120 },

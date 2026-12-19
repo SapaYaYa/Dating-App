@@ -1,16 +1,17 @@
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useColors } from "@/hooks/useColors";
 import type { Challenge } from "@/constants/mockData";
 
 interface Props {
   challenge: Challenge;
-  onComplete?: () => void;
 }
 
-export function ChallengeCard({ challenge, onComplete }: Props) {
+
+/** One challenge. It finishes on its own; there's nothing to tap. */
+export function ChallengeCard({ challenge }: Props) {
   const colors = useColors();
   const progressPct = (challenge.progress / challenge.total) * 100;
 
@@ -37,9 +38,17 @@ export function ChallengeCard({ challenge, onComplete }: Props) {
           <Text style={[styles.title, { color: colors.foreground }]}>{challenge.title}</Text>
           <Text style={[styles.desc, { color: colors.mutedForeground }]}>{challenge.description}</Text>
         </View>
-        <View style={[styles.pointsBadge, { backgroundColor: colors.gold + "22" }]}>
-          <Feather name="star" size={10} color={colors.gold} />
-          <Text style={[styles.pointsText, { color: colors.gold }]}>{challenge.points}</Text>
+        <View style={{ alignItems: "flex-end", gap: 4 }}>
+          <View style={[styles.pointsBadge, { backgroundColor: colors.gold + "22" }]}>
+            <Feather name="star" size={10} color={colors.gold} />
+            <Text style={[styles.pointsText, { color: colors.gold }]}>{challenge.points}</Text>
+          </View>
+          {challenge.likes ? (
+            <View style={[styles.pointsBadge, { backgroundColor: colors.accent + "18" }]}>
+              <Feather name="heart" size={10} color={colors.accent} />
+              <Text style={[styles.pointsText, { color: colors.accent }]}>+{challenge.likes}</Text>
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -60,20 +69,11 @@ export function ChallengeCard({ challenge, onComplete }: Props) {
         </Text>
       </View>
 
-      {!challenge.completed && challenge.progress < challenge.total && onComplete && (
-        <TouchableOpacity
-          onPress={onComplete}
-          style={[styles.claimBtn, { backgroundColor: colors.primary }]}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.claimText, { color: colors.primaryForeground }]}>Mark Complete</Text>
-        </TouchableOpacity>
-      )}
 
       {challenge.completed && (
         <View style={styles.completedRow}>
           <Feather name="check-circle" size={14} color={colors.green} />
-          <Text style={[styles.completedText, { color: colors.green }]}>Completed · +{challenge.points} pts</Text>
+          <Text style={[styles.completedText, { color: colors.green }]}>Completed · +{challenge.points} XP{challenge.likes ? ` · +${challenge.likes} ${challenge.likes === 1 ? "like" : "likes"}` : ""}</Text>
         </View>
       )}
     </View>
@@ -142,15 +142,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     width: 32,
     textAlign: "right",
-  },
-  claimBtn: {
-    borderRadius: 10,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  claimText: {
-    fontSize: 13,
-    fontWeight: "600",
   },
   completedRow: {
     flexDirection: "row",
