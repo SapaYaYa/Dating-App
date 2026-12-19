@@ -2,7 +2,9 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+pnpm workspace monorepo using TypeScript. The app is `artifacts/mobile`
+(Expo); its whole backend is Firebase (see README.md). There are no other
+servers.
 
 ## Stack
 
@@ -10,18 +12,14 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Node.js version**: 24
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **App**: Expo (React Native), `artifacts/mobile`
+- **Backend**: Firebase Auth, Cloud Firestore (`firestore.rules`), Cloud
+  Functions (`functions/`, its own npm package)
 
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
-
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+- `pnpm --filter @workspace/mobile run dev` — run the app (Replit)
+- `npm --prefix functions run build` — build the Cloud Functions
+- `firebase emulators:start --only auth,firestore,functions --project demo-finiti` — local backend
+- `firebase deploy --only firestore,functions` — deploy rules, indexes and functions

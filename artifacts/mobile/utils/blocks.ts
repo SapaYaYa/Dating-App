@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { blockProfile as blockProfileOnServer } from "@workspace/api-client-react";
+import { blockProfile as blockProfileOnServer } from "@/lib/api";
 
 export const BLOCKS_STORAGE_KEY = "spark_blocks";
 

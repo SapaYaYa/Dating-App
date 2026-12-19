@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getBrowseCity, setBrowseCity } from "@workspace/api-client-react";
+import { getBrowseCity, setBrowseCity } from "@/lib/api";
 
 import { DEMO_MODE } from "@/constants/demo";
 

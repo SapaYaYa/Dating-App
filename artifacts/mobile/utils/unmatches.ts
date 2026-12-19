@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { unmatchProfile as unmatchProfileOnServer } from "@workspace/api-client-react";
+import { unmatchProfile as unmatchProfileOnServer } from "@/lib/api";
 
 export const UNMATCHES_STORAGE_KEY = "spark_unmatches";
 

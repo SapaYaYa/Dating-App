@@ -1,5 +1,5 @@
 // Ad rules. The server enforces the reward limits (keep in step with
-// artifacts/api-server/src/lib/rewards.ts); the preview, which has no server,
+// functions/src/rewards.ts); the preview, which has no server,
 // uses these numbers on the phone.
 
 /** Rewarded ads: the person chooses to watch one for a reward. */

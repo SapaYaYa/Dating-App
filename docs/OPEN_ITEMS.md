@@ -228,6 +228,6 @@ hosting and the rest) are left for the technical person who builds it.
       far).
 - [ ] Review and merge PR #1 into main.
 - [ ] Add automated tests (server tests so far were one-off scripts).
-- [ ] Production setup: Clerk keys, database, API address.
+- [ ] Production setup: Firebase project (Blaze plan), deploy rules, indexes and functions.
 - [ ] Small leftovers: the preview's daily likes never reset; music is on
       hold; Instagram is dropped.

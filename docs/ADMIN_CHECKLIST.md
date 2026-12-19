@@ -137,8 +137,9 @@ All drafts are in `docs/legal/` and `docs/STORE_LISTING.md`.
 
 ## Step 7: With your technical person, near launch
 
-- [ ] **Production accounts in the LLC's name:** Clerk (sign-in), database
-      and server hosting, photo storage, and **Resend** (the report emails).
+- [ ] **Production accounts in the LLC's name:** the **Firebase** project
+      (sign-in, database, photo storage and server code, on the pay-as-you-go
+      Blaze plan) and **Resend** (the report emails).
 - [ ] App Store **age rating questionnaire** (dating apps are 18+), Apple's
       **privacy "nutrition labels"** and Google's **data safety form**.
       These describe what the finished app collects, including the ad SDK,

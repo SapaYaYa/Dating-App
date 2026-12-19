@@ -42,22 +42,18 @@ Check items off as they're done.
 - [ ] Run the database push: it adds `reviewed_at` and `outcome` to
       reports and the `report_digests` table.
 - [ ] Set up a **Resend** account (resend.com, free tier is enough), verify
-      the [domain] domain, and set on the server:
-      `RESEND_API_KEY`, `REPORTS_DIGEST_TO` (your email; several allowed,
-      comma-separated) and optionally `REPORTS_DIGEST_FROM` (default
-      "Finiti Reports <reports@[domain]>"). Without
-      `REPORTS_DIGEST_TO` the daily email is off; without the key it's only
-      written to the server log.
-- [ ] Set `ADMIN_TOKEN` to a long random secret (24+ characters) to turn on
-      the admin addresses; keep it private.
+      the [domain] domain, and set in `functions/.env` (template:
+      `functions/.env.example`): `RESEND_API_KEY`, `REPORTS_DIGEST_TO`
+      (your email; several allowed, comma-separated) and optionally
+      `REPORTS_DIGEST_FROM`. Without them the emails are only written to the
+      Cloud Functions log.
+- [ ] Reviewing a report: in the Firebase console, open it in `reports` and
+      set `outcome` to `no_action` or `action_taken`. Give console access
+      only to the people who review reports.
 - [ ] Send yourself a test digest and a test serious report before launch.
-- [ ] Change the server's report reasons (`lib/api-spec/openapi.yaml`, then
-      regenerate the API code) to the app's 8: Fake profile or catfish;
-      Harassment or threats; Sexual photos or messages; Hate speech; Scam,
-      spam or asking for money; Under 18; Something that happened in
-      person; Something else. No reports exist yet, so nothing to convert.
-      Decide which ones count as SERIOUS in the digest (today: Harassment,
-      Violence, Inappropriate Photos, Underage, Scam).
+- [x] Report reasons are the app's 8 everywhere (app, `firestore.rules`,
+      `functions/src/reports.ts`). SERIOUS (24h): all except "Fake profile or
+      catfish" and "Something else". Confirm that split.
 - [ ] Note reports use their own 6 reasons: Rude or insulting; Sexual or
       explicit; Harassment or threats; Hate speech; Scam, spam or asking for
       money; Something else.
@@ -115,15 +111,10 @@ Check items off as they're done.
 
 ## Pause and delete account
 
-- [ ] Run the database push before deploying: it adds the `paused` column
-      to profiles and the `account_deletions` table.
-- [ ] The production server needs `CLERK_SECRET_KEY` so deleting an account
-      can also remove the sign-in account.
-- [ ] Every new server table that holds someone's data (likes, matches,
-      chats, prompts, photos in storage, challenges, boards) must be added
-      to `DELETE /profiles/me` in `artifacts/api-server/src/routes/account.ts`.
-- [ ] Discover must also hide paused people once Discover comes from the
-      server's real profiles (`GET /profiles` already does).
+- [ ] Every new Firestore collection that holds someone's data (likes,
+      matches, chats, photos in Storage, challenges, boards) must be added
+      to `deleteAccount` in `functions/src/account.ts`.
+- [x] Discover hides paused people (`nearbyProfiles` leaves them out).
 - [ ] While someone is paused, the server refuses their new likes and likes
       back (the app already turns the hearts off), and their reply clock
       stops: chats that wait while they're paused don't count toward a
@@ -435,5 +426,7 @@ Rules live in `artifacts/mobile/constants/ads.ts`; the app plays ads through
       uploaded.
 
 - [ ] Review and merge pull request #1 into `main`.
-- [ ] Set production environment variables: Clerk keys, `DATABASE_URL`,
-      and the API domain.
+- [ ] Firebase production setup: Blaze plan, Email/Password sign-in on,
+      `firestore.rules`, `firestore.indexes.json` and the functions deployed
+      (`firebase deploy --only firestore,functions`), `functions/.env` set,
+      and the app's `EXPO_PUBLIC_FIREBASE_*` values in the EAS build.

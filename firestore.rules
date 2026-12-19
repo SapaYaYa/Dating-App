@@ -1,12 +1,20 @@
 rules_version = '2';
 
-// Data model
-//   profiles/{uid}   public profile fields; owner reads/writes directly.
-//                    Other users see profiles only through the
-//                    nearbyProfiles Cloud Function (admin access).
-//   locations/{uid}  the owner's coarse coordinates + geohash. Private:
-//                    no other client can ever read them.
-//   reports/{id}     write-only from clients; review in the console.
+// Data model. The whole backend is Firebase: these rules plus the Cloud
+// Functions in functions/src.
+//   profiles/{uid}              public profile fields; owner reads/writes directly.
+//                               Other users see profiles only through the
+//                               nearbyProfiles Cloud Function (admin access).
+//   locations/{uid}             the owner's coarse coordinates + geohash. Private:
+//                               no other client can ever read them.
+//   reports/{id}                write-only from clients; review in the console
+//                               (functions/src/reports.ts).
+//   blocks/{me}_{them}          who I blocked; written by the blocker only.
+//   unmatches/{me}_{them}       who I unmatched; written by that person only.
+//   notificationSettings/{uid}  push notification switches; owner only.
+// Server-only (Cloud Functions; no client access, so no rules below):
+//   progress, likeAllowances, adSessions, adViews, browseCities,
+//   moderation, accountDeletions.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -25,14 +33,20 @@ service cloud.firestore {
     function validProfile(d) {
       return d.keys().hasOnly([
           'name', 'age', 'birthday', 'gender', 'lookingFor', 'bio', 'photos',
-          'interests', 'occupation', 'matchNote', 'createdAt', 'updatedAt'
+          'interests', 'occupation', 'matchNote', 'homeCity', 'homeCityChangedAt',
+          'prompts', 'basics', 'paused', 'createdAt', 'updatedAt'
         ])
         && (!('name' in d) || (d.name is string && d.name.size() <= 80))
         && (!('age' in d) || (d.age is int && d.age >= 18 && d.age <= 120))
         && (!('bio' in d) || (d.bio is string && d.bio.size() <= 500))
         && (!('occupation' in d) || (d.occupation is string && d.occupation.size() <= 100))
         && (!('matchNote' in d) || (d.matchNote is string && d.matchNote.size() <= 300))
-        && (!('photos' in d) || isStringList(d.photos, 6))
+        && (!('photos' in d) || isStringList(d.photos, 8))
+        && (!('homeCity' in d) || (d.homeCity is string && d.homeCity.size() <= 100))
+        && (!('homeCityChangedAt' in d) || d.homeCityChangedAt is number)
+        && (!('prompts' in d) || (d.prompts is list && d.prompts.size() <= 3))
+        && (!('basics' in d) || d.basics is map)
+        && (!('paused' in d) || d.paused is bool)
         && (!('interests' in d) || isStringList(d.interests, 30))
         && (!('lookingFor' in d) || isStringList(d.lookingFor, 10));
     }
@@ -61,13 +75,48 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['reportedProfileId', 'reporterId', 'category', 'note', 'timestamp'])
         && request.resource.data.reporterId == request.auth.uid
         && request.resource.data.reportedProfileId is string
+        && request.resource.data.reportedProfileId != request.auth.uid
+        // Must match REPORT_REASONS in artifacts/mobile/components/ReportModal.tsx.
         && request.resource.data.category in [
-          'Fake Profile', 'Harassment', 'Spam', 'Inappropriate Photos',
-          'Violence', 'Catfishing', 'Impersonation'
+          'Fake profile or catfish', 'Harassment or threats',
+          'Sexual photos or messages', 'Hate speech',
+          'Scam, spam or asking for money', 'Under 18',
+          'Something that happened in person', 'Something else'
         ]
         && request.resource.data.note is string
         && request.resource.data.note.size() <= 1000
         && request.resource.data.timestamp == request.time;
+    }
+
+    // A block or unmatch is keyed "{me}_{them}" so repeating it is harmless.
+    function validPairDoc(pairId, meField, themField) {
+      return signedIn()
+        && request.resource.data.keys().hasOnly([meField, themField, 'createdAt'])
+        && request.resource.data[meField] == request.auth.uid
+        && request.resource.data[themField] is string
+        && request.resource.data[themField] != request.auth.uid
+        && pairId == request.auth.uid + '_' + request.resource.data[themField]
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /blocks/{pairId} {
+      allow read: if signedIn() && resource.data.blockerId == request.auth.uid;
+      allow create, update: if validPairDoc(pairId, 'blockerId', 'blockedProfileId');
+    }
+
+    match /unmatches/{pairId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create, update: if validPairDoc(pairId, 'userId', 'unmatchedProfileId');
+    }
+
+    match /notificationSettings/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['matches', 'messages', 'pebbles', 'slowReply', 'updatedAt'])
+        && request.resource.data.matches is bool
+        && request.resource.data.messages is bool
+        && request.resource.data.pebbles is bool
+        && request.resource.data.slowReply is bool;
     }
   }
 }

@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
-import { completeTestAd, createAdSession, getAdSession } from "@workspace/api-client-react";
+import { completeTestAd, createAdSession, getAdSession } from "@/lib/api";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

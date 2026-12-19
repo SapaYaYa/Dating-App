@@ -17,7 +17,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
 
 ## Part 1: Without the server (sample data)
 
-### Sign-up and sign-in (real app only, needs your Clerk key; not in the preview)
+### Sign-up and sign-in (real app only, needs the Firebase project; not in the preview)
 - [ ] Register: name (max 50 characters), birthday, gender, Show Me, email,
       password, bio, prompts, photos (6 steps).
 - [ ] Prompts step: pick 3 different prompts and answer each (max 150
@@ -60,7 +60,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
       substitute for acting with caution..."), and "Reporting and unmatching"
       (unmatch or report from the ••• menu).
       Back returns to Profile. Readable in light and dark mode.
-- [ ] Sign-up (real app only, needs Clerk): step 7 of 7, "Dating safely",
+- [ ] Sign-up (real app only, needs Firebase): step 7 of 7, "Dating safely",
       shows the same statement and tips, then two checkboxes: "I
       understand..." and "I agree to the Terms of Service and Privacy
       Policy, including the Community Guidelines". Create Account stays
@@ -525,20 +525,20 @@ private/incognito window to start fresh. To test kilometers, set your phone
 ### Report review
 - [ ] Someone reported by 3 different people disappears from everyone's
       Discover. Several reports from the same person count once.
-- [ ] Marking their reports reviewed
-      (`POST /api/admin/profiles/<id>/reports/review` with
-      `{"outcome": "no_action"}` or `"action_taken"`) brings them back.
-- [ ] Admin addresses need `Authorization: Bearer <ADMIN_TOKEN>`; without
-      it (or with `ADMIN_TOKEN` unset) they answer "Not found". A wrong
-      outcome is rejected.
+- [ ] Marking their reports reviewed (Firebase console: set `outcome` on
+      each report to `no_action` or `action_taken`) brings them back once
+      fewer than 3 people have open reports; `reviewedAt` is filled in.
+- [ ] Reporting someone also blocks them for the reporter (a
+      `blocks/{you}_{them}` document appears).
+- [ ] Other members can't read reports, blocks, locations or anyone else's
+      profile directly (only through Discover).
 - [ ] The daily email arrives once a day after 8am Eastern, only when there
       are open reports, and lists every open report most urgent first:
-      category, SERIOUS for Harassment, Violence, Inappropriate Photos,
-      Underage, and Scam or asking for money,
+      category, SERIOUS for every reason except "Fake profile or catfish"
+      and "Something else",
       "due in" or "OVERDUE by" (24h serious, 3 days the rest), who was
       reported, how many people reported them, whether they're hidden, who
       reported, when, and the note.
-- [ ] `GET /api/admin/reports/digest` shows the same text on demand.
 - [ ] A serious report is also emailed right away ("Finiti: serious report
       (category)", with who, by whom, the note and the review deadline);
       other reports wait for the daily email. A failed instant email doesn't

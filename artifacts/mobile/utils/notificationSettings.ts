@@ -3,7 +3,7 @@ import {
   getNotificationSettings,
   setNotificationSettings,
   type NotificationSettings,
-} from "@workspace/api-client-react";
+} from "@/lib/api";
 
 import { DEMO_MODE } from "@/constants/demo";
 

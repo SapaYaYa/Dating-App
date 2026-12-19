@@ -9,25 +9,34 @@ Today the app runs mostly on sample data (`MOCK_*` in
 safety actions, daily like counts, ads, browsing another city, pause and
 delete, notification settings and report review are on the server.
 
-**How each step is built** (same as everything so far): add the endpoints to
-`lib/api-spec/openapi.yaml` and run codegen; add tables in `lib/db/src/schema`;
-write the routes in `artifacts/api-server/src/routes`; connect the app, keeping
-sample data for the browser preview (demo mode); test against a real
-database; add test items to `TESTING_CHECKLIST.md`; then add any new table to
-account deletion (`routes/account.ts`).
+**The server is Firebase** (decided December 2026; there are no other
+servers): Firebase Auth for sign-in, Cloud Firestore for data, Cloud
+Functions for anything the app can't be trusted to do itself, and Cloud
+Storage for photos. The Express/Postgres API and Clerk were removed.
+
+**How each step is built:** data the person owns and nobody else needs to
+check goes straight to Firestore, guarded by `firestore.rules`; anything with
+limits, other people's data or money goes through a Cloud Function in
+`functions/src`. Connect the app (`artifacts/mobile/lib/api.ts`), keeping
+sample data for the browser preview (demo mode); test against the Firebase
+emulators (`firebase emulators:start`); add test items to
+`TESTING_CHECKLIST.md`; then add any new collection to account deletion
+(`functions/src/account.ts`).
 
 ## Already on the server
 
-| Area | Endpoints |
+| Area | Where |
 |---|---|
-| Profile (save, load, Discover list) | `GET/PUT /profiles/me`, `GET /profiles` |
-| Pause and delete account | `PUT /profiles/me/pause`, `DELETE /profiles/me` |
-| Report, block, unmatch | `POST /reports`, `POST /blocks`, `POST /unmatches` |
-| Daily like count (5, or 6 at level 5, plus extras) | `GET /likes/allowance`, `POST /likes/spend` |
-| Rewarded ads and their limits | `/ads/sessions…`, `/ads/admob-callback` |
-| Browsing another city (weekly limit) | `GET/PUT /browse-city` |
-| Notification settings | `GET/PUT /notification-settings` |
-| Report review (auto-hide, daily and instant email) | `/admin/…` |
+| Sign-in, email verification, password reset | Firebase Auth |
+| Profile (save, load) | Firestore `profiles/{uid}` |
+| Discover from real people nearby | function `nearbyProfiles` (+ `locations/{uid}`) |
+| Pause and delete account | `profiles/{uid}.paused`; function `deleteAccount` |
+| Report, block, unmatch | Firestore `reports`, `blocks`, `unmatches` |
+| Daily like count (5, or 6 at level 5, plus extras) | functions `getLikeAllowance`, `spendLike` |
+| Rewarded ads and their limits | functions `createAdSession`, `getAdSession`, `completeTestAd`, `admobCallback` |
+| Browsing another city (weekly limit) | functions `getBrowseCity`, `setBrowseCity` |
+| Notification settings | Firestore `notificationSettings/{uid}` |
+| Report review (auto-hide, daily and instant email) | functions `onReportCreated`, `onReportUpdated`, `dailyReportDigest` |
 
 ## The order
 
@@ -192,8 +201,8 @@ Everything is specified in `CHALLENGES_PLAN.md`.
 ## Step 8: Safety follow-ups
 
 - **Actions on reports:** warn, suspend and ban (today a review only records
-  "no action" or "action taken"), and a simple review page instead of the
-  admin web addresses.
+  "no action" or "action taken"), and a simple review page instead of editing
+  reports in the Firebase console.
 - **Ban records:** keep a minimal record of banned people (not their
   profile) so they can't rejoin, including after they delete their account.
 - **Under-18 signals:** when the app store says someone is under 18, tell the
@@ -202,11 +211,12 @@ Everything is specified in `CHALLENGES_PLAN.md`.
 
 ## Step 9: Production setup and automated tests
 
-- Production accounts in the LLC's name: Clerk (sign-in), database and
-  server hosting, photo storage, Resend (report emails).
-- Server settings: `CLERK_SECRET_KEY`, `DATABASE_URL`, `RESEND_API_KEY`,
-  `REPORTS_DIGEST_TO`, `ADMIN_TOKEN`; never `ADS_TEST_MODE` in production.
-- Run the database push for every table added above; set up backups.
+- Production accounts in the LLC's name: the Firebase project (Blaze plan)
+  and Resend (report emails).
+- Function settings in `functions/.env`: `RESEND_API_KEY`,
+  `REPORTS_DIGEST_TO`; `ADS_TEST_MODE=0` once real ads ship.
+- Deploy `firestore.rules`, `firestore.indexes.json` and the functions for
+  every change above; turn on Firestore backups (point-in-time recovery).
 - Error monitoring and logs.
 - **Automated tests** for the server: so far every endpoint was tested with
   one-off scripts against a local database. Turn those into a test suite
@@ -234,4 +244,4 @@ what's simplest to run.
 | 4 | Real-time messaging: own WebSockets or a hosted service |
 | 4 | Voice messages at launch or later |
 | 4 | Automatic message filtering or reports only |
-| 9 | Hosting for the server and database |
+| 9 | Firebase production project and backups |

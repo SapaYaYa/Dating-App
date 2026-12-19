@@ -11,6 +11,8 @@ import { getFirestore } from "firebase/firestore";
 import { getFunctions } from "firebase/functions";
 import { Platform } from "react-native";
 
+import { DEMO_MODE } from "@/constants/demo";
+
 /**
  * Firebase web config. These values are not secrets: they identify the
  * Firebase project, and access is enforced by Firestore security rules and
@@ -18,7 +20,9 @@ import { Platform } from "react-native";
  * (see .env.example).
  */
 const firebaseConfig = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
+  // Demo mode (browser previews) has no Firebase project and never calls it,
+  // but Firebase Auth refuses to start without some API key.
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || (DEMO_MODE ? "demo-mode" : undefined),
   authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
   storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,

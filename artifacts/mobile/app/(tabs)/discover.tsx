@@ -22,6 +22,7 @@ import { ProfileScroll } from "@/components/ProfileScroll";
 import { SponsoredCard } from "@/components/SponsoredCard";
 import { BrandMark, BrandWord, InfinityHeart, LikeHeart, TwoHearts } from "@/components/BrandArt";
 import { AD_RULES, type RewardPlacement } from "@/constants/ads";
+import { DEMO_MODE } from "@/constants/demo";
 import { normalizeLookingFor } from "@/constants/lookingFor";
 import type { LikeTarget } from "@/constants/prompts";
 import { MOCK_CITY_DECKS, MOCK_CITY_PROFILES, MOCK_PROFILES, type Profile } from "@/constants/mockData";
@@ -183,7 +184,7 @@ export default function DiscoverScreen() {
 
   useEffect(() => {
     // Browsing another city uses that city's deck, not people near the phone.
-    if (authLoading || !user || browseCity) return;
+    if (DEMO_MODE || authLoading || !user || browseCity) return;
     let cancelled = false;
 
     (async () => {

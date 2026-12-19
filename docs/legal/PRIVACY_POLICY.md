@@ -94,8 +94,8 @@ information" option.
   with.
 - **With service providers** who help us run Finiti and may use information
   only to do that work, including:
-  - sign-in and account security (Clerk);
-  - hosting, database and photo storage providers;
+  - sign-in, account security, hosting, database and photo storage
+    (Google Firebase);
   - payments through Apple and Google (they process payments; we don't see
     your card details);
   - Google AdMob, to show ads (see section 5).

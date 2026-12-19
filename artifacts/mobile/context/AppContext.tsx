@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getLikeAllowance, spendLike, type LikeAllowance } from "@workspace/api-client-react";
+import { getLikeAllowance, spendLike, type LikeAllowance } from "@/lib/api";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 import { SIXTH_LIKE_LEVEL, levelFor } from "@/constants/challenges";
