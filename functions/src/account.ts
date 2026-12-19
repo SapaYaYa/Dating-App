@@ -4,7 +4,7 @@ import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
-import { dataOf, db } from "./common";
+import { dataOf, db, PUBLIC } from "./common";
 
 /** Optional answer to "Why are you leaving?" (matches the app's DeleteReason). */
 const DELETE_REASONS = new Set([
@@ -34,7 +34,7 @@ async function deleteQuery(query: Query): Promise<number> {
  * finishes the job. Reports (made by or about this person) stay for safety.
  * Doesn't require a verified email, so half-finished sign-ups can leave too.
  */
-export const deleteAccount = onCall(async (request) => {
+export const deleteAccount = onCall(PUBLIC, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Please sign in again.");
   const { reason } = dataOf(request);

@@ -4,7 +4,7 @@ import { logger } from "firebase-functions";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 
 import { verifyAdMobCallback } from "./admobVerifier";
-import { dataOf, db, requireUser } from "./common";
+import { dataOf, db, PUBLIC, requireUser } from "./common";
 import { allowanceRef, getProgress, rewardsLeft } from "./progress";
 import {
   EXTRA_LIKES_PER_AD,
@@ -72,7 +72,7 @@ async function recordAdView(sessionId: string, transactionId: string): Promise<D
 }
 
 /** Starts a reward: checks the limit, then waits for the ad network to report the ad(s) finished. */
-export const createAdSession = onCall(async (request) => {
+export const createAdSession = onCall(PUBLIC, async (request) => {
   const uid = requireUser(request);
   const { placement } = dataOf(request);
   if (typeof placement !== "string" || !PLACEMENTS.includes(placement as RewardPlacement)) {
@@ -107,7 +107,7 @@ export const createAdSession = onCall(async (request) => {
   return toClient(id, session);
 });
 
-export const getAdSession = onCall(async (request) => {
+export const getAdSession = onCall(PUBLIC, async (request) => {
   const uid = requireUser(request);
   const { sessionId } = dataOf(request);
   const snap = typeof sessionId === "string" && sessionId ? await sessionRef(sessionId).get() : null;
@@ -120,7 +120,7 @@ export const getAdSession = onCall(async (request) => {
  * Test mode only (ADS_TEST_MODE=1 in functions/.env): stands in for AdMob's
  * message while the app plays fake ads. Must be off once real ads ship.
  */
-export const completeTestAd = onCall(async (request) => {
+export const completeTestAd = onCall(PUBLIC, async (request) => {
   if (process.env.ADS_TEST_MODE !== "1") throw new HttpsError("not-found", "Not found");
   const uid = requireUser(request);
   const { sessionId } = dataOf(request);
@@ -136,7 +136,7 @@ export const completeTestAd = onCall(async (request) => {
  * AdMob, not the app, so it has no sign-in; the signature is the check.
  * Set this function's URL as the SSV callback in the AdMob console.
  */
-export const admobCallback = onRequest(async (req, res) => {
+export const admobCallback = onRequest(PUBLIC, async (req, res) => {
   const rawQuery = req.originalUrl.split("?")[1] ?? "";
   // An empty request is AdMob's "verify URL" check in its console.
   if (rawQuery === "") {

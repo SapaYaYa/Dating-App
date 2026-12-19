@@ -2,7 +2,7 @@ import type { DocumentSnapshot } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { distanceBetween, geohashQueryBounds, type Geopoint } from "geofire-common";
 
-import { dataOf, db, requireUser } from "./common";
+import { dataOf, db, PUBLIC, requireUser } from "./common";
 
 /** Most profiles returned per request. */
 const MAX_RESULTS = 100;
@@ -63,7 +63,7 @@ async function hiddenFor(uid: string): Promise<Set<string>> {
  * reports, and anyone blocked or unmatched (either way) are left out.
  * Match notes are never included: only matches ever receive them.
  */
-export const nearbyProfiles = onCall(async (request) => {
+export const nearbyProfiles = onCall(PUBLIC, async (request) => {
   const uid = requireUser(request);
 
   const rawRadius = dataOf(request).radiusKm;

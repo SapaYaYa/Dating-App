@@ -1,7 +1,7 @@
 import { Timestamp, type DocumentData } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
-import { dataOf, db, requireUser } from "./common";
+import { dataOf, db, PUBLIC, requireUser } from "./common";
 import { getProgress, rewardsLeft } from "./progress";
 import { BROWSE_CITY_CHANGE_DAYS, DAY_MS, dayKey } from "./rewards";
 
@@ -26,7 +26,7 @@ async function toClient(uid: string, row: DocumentData | undefined) {
   };
 }
 
-export const getBrowseCity = onCall(async (request) => {
+export const getBrowseCity = onCall(PUBLIC, async (request) => {
   const uid = requireUser(request);
   return toClient(uid, (await cityRef(uid).get()).data());
 });
@@ -35,7 +35,7 @@ export const getBrowseCity = onCall(async (request) => {
  * Browse another city in Discover. A new city once a week; a granted
  * city-skip ad session (`skipSessionId`) lets one change through early.
  */
-export const setBrowseCity = onCall(async (request) => {
+export const setBrowseCity = onCall(PUBLIC, async (request) => {
   const uid = requireUser(request);
   const { city, skipSessionId } = dataOf(request);
   if (city !== null && (typeof city !== "string" || city.trim() === "" || city.length > 100)) {

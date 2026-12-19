@@ -9,6 +9,13 @@ setGlobalOptions({ region: "us-central1", maxInstances: 10 });
 initializeApp();
 export const db = getFirestore();
 
+/**
+ * Options for every function the app calls. Cloud Run must let anyone reach
+ * them ("public"); each function then checks the caller's Firebase sign-in
+ * itself (requireUser). Without this, deploys only set it on first create.
+ */
+export const PUBLIC = { invoker: "public" } as const;
+
 /** The signed-in, email-verified caller's uid, or an error the app can show. */
 export function requireUser(request: CallableRequest<unknown>): string {
   const uid = request.auth?.uid;
