@@ -387,8 +387,12 @@ Rules live in `artifacts/mobile/constants/ads.ts`; the app plays ads through
 - [ ] Have the new logo (the ribbon) redrawn as a clean vector by a
       professional, then replace the logo images with it. Guru, the mascot,
       still needs an illustrator.
-- [ ] Android 12 and newer show only the app icon on the splash screen, not
-      the full navy splash; check it looks right on a real Android phone.
+- [ ] Android 12 and newer show the splash image inside a circle on the
+      navy background; check on a real Android phone that the ribbon and
+      "finiti" aren't cut off, and that the app icon looks right in every
+      icon shape. When the vector redraw is done, regenerate `icon.png`,
+      `adaptive-icon.png` and `splash-icon.png` in
+      `artifacts/mobile/assets/images/` from it.
 - [ ] Have the lawyer also clear the logo, not just the name.
 - [ ] Set the app's slug, bundle ID / package name and URL scheme before the
       first store build (`artifacts/mobile/app.json` still says "mobile");

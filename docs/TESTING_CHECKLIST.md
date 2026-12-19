@@ -36,7 +36,12 @@ private/incognito window to start fresh. To test kilometers, set your phone
 ### finiti look (name, colors, art)
 - [ ] The name is lowercase "finiti" everywhere people read it (Discover
       header, sign-in, Why finiti?, Help, Safety, the app name on a phone).
-- [ ] Opening the app shows the navy splash with the ribbon and "finiti".
+- [ ] Opening the app (phone build) shows the navy splash with the ribbon
+      and "finiti", in light and dark mode. Android 12 and newer show it in
+      a circle; nothing is cut off.
+- [ ] The app icon on the home screen is the ribbon on navy (phone build).
+      On Android it looks right in every icon shape (circle, rounded
+      square). The browser tab shows the same icon.
 - [ ] Light mode: white background, blue buttons with white text, blue logo
       and active tab. Dark mode (phone set to dark): night-blue background,
       light-blue buttons with dark text. All text readable in both.
