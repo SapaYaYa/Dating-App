@@ -51,3 +51,16 @@ export async function saveNotificationSettings(settings: NotificationSettings): 
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(settings)).catch(() => {});
   if (!DEMO_MODE) await setNotificationSettings(settings);
 }
+
+// "Level ups" is kept on the phone for now. The server's notification
+// settings don't have it yet (see docs/GO_LIVE_CHECKLIST.md).
+const LEVEL_UPS_KEY = "spark_notify_level_ups";
+
+export async function loadLevelUpSetting(): Promise<boolean> {
+  const raw = await AsyncStorage.getItem(LEVEL_UPS_KEY).catch(() => null);
+  return raw !== "false";
+}
+
+export async function saveLevelUpSetting(on: boolean): Promise<void> {
+  await AsyncStorage.setItem(LEVEL_UPS_KEY, on ? "true" : "false").catch(() => {});
+}

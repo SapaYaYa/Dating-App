@@ -5,38 +5,32 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
 
-type Action = "report" | "block" | "unmatch";
+type Action = "report" | "unmatch";
 
 interface Props {
   visible: boolean;
   name: string;
   onClose: () => void;
   onReport: () => void;
-  onBlock: () => void;
   onUnmatch: () => void;
 }
 
-const CONFIRM_COPY: Record<"block" | "unmatch", { title: string; body: string; button: string }> = {
-  block: {
-    title: "Block {name}?",
-    body: "You won't see each other anywhere in the app, and this conversation ends.",
-    button: "Block",
-  },
-  unmatch: {
-    title: "Unmatch {name}?",
-    body: "This conversation ends and you'll no longer be matched.",
-    button: "Unmatch",
-  },
+// Unmatching already hides both people from each other for good, so there's
+// no separate Block option.
+const UNMATCH_CONFIRM = {
+  title: "Unmatch {name}?",
+  body: "Your chat ends and you won't see each other on finiti again. {name} won't get a notification.",
+  button: "Unmatch",
 };
 
-/** The chat's "…" menu: Report, Block and Unmatch, with a confirm step. */
-export function ChatOptionsSheet({ visible, name, onClose, onReport, onBlock, onUnmatch }: Props) {
+/** The chat's "…" menu: Unmatch (with a confirm step) and Report. */
+export function ChatOptionsSheet({ visible, name, onClose, onReport, onUnmatch }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const [confirming, setConfirming] = useState<"block" | "unmatch" | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
-    if (visible) setConfirming(null);
+    if (visible) setConfirming(false);
   }, [visible]);
 
   const choose = (action: Action) => {
@@ -45,20 +39,17 @@ export function ChatOptionsSheet({ visible, name, onClose, onReport, onBlock, on
       onReport();
       return;
     }
-    setConfirming(action);
+    setConfirming(true);
   };
 
   const confirm = () => {
-    const action = confirming;
     onClose();
-    if (action === "block") onBlock();
-    if (action === "unmatch") onUnmatch();
+    onUnmatch();
   };
 
-  const options: { action: Action; icon: React.ComponentProps<typeof Feather>["name"]; label: string }[] = [
-    { action: "report", icon: "flag", label: `Report ${name}` },
-    { action: "block", icon: "slash", label: `Block ${name}` },
-    { action: "unmatch", icon: "user-x", label: `Unmatch ${name}` },
+  const options: { action: Action; icon: React.ComponentProps<typeof Feather>["name"]; label: string; sub: string }[] = [
+    { action: "unmatch", icon: "user-x", label: `Unmatch ${name}`, sub: "End the chat. You won't see each other again." },
+    { action: "report", icon: "flag", label: `Report ${name}`, sub: "Tell us about a problem. This also unmatches you." },
   ];
 
   return (
@@ -68,10 +59,10 @@ export function ChatOptionsSheet({ visible, name, onClose, onReport, onBlock, on
         {confirming ? (
           <View style={styles.confirm}>
             <Text style={[styles.confirmTitle, { color: colors.foreground }]}>
-              {CONFIRM_COPY[confirming].title.replace("{name}", name)}
+              {UNMATCH_CONFIRM.title.replace("{name}", name)}
             </Text>
             <Text style={[styles.confirmBody, { color: colors.mutedForeground }]}>
-              {CONFIRM_COPY[confirming].body}
+              {UNMATCH_CONFIRM.body.replace(/\{name\}/g, name)}
             </Text>
             <TouchableOpacity
               onPress={confirm}
@@ -79,10 +70,10 @@ export function ChatOptionsSheet({ visible, name, onClose, onReport, onBlock, on
               activeOpacity={0.85}
             >
               <Text style={[styles.confirmBtnText, { color: colors.destructiveForeground }]}>
-                {CONFIRM_COPY[confirming].button}
+                {UNMATCH_CONFIRM.button}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setConfirming(null)} style={styles.cancelBtn}>
+            <TouchableOpacity onPress={() => setConfirming(false)} style={styles.cancelBtn}>
               <Text style={[styles.cancelText, { color: colors.mutedForeground }]}>Cancel</Text>
             </TouchableOpacity>
           </View>
@@ -96,7 +87,10 @@ export function ChatOptionsSheet({ visible, name, onClose, onReport, onBlock, on
                 activeOpacity={0.7}
               >
                 <Feather name={o.icon} size={18} color={colors.destructive} />
-                <Text style={[styles.optionText, { color: colors.destructive }]}>{o.label}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.optionText, { color: colors.destructive }]}>{o.label}</Text>
+                  <Text style={[styles.optionSub, { color: colors.mutedForeground }]}>{o.sub}</Text>
+                </View>
               </TouchableOpacity>
             ))}
             <TouchableOpacity onPress={onClose} style={styles.cancelBtn}>
@@ -116,11 +110,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    height: 56,
+    height: 68,
     paddingHorizontal: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   optionText: { fontSize: 16, fontWeight: "600" },
+  optionSub: { fontSize: 13, marginTop: 2 },
   confirm: { paddingTop: 12, gap: 10 },
   confirmTitle: { fontSize: 20, fontWeight: "800" },
   confirmBody: { fontSize: 15, lineHeight: 22 },

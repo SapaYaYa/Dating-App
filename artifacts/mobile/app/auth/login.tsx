@@ -19,7 +19,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BrandMark } from "@/components/BrandArt";
+import { BrandMark, BrandWord } from "@/components/BrandArt";
 import { useColors } from "@/hooks/useColors";
 
 function clerkSignInErrorMessage(code: string, rawMsg: string): string {
@@ -299,10 +299,10 @@ export default function LoginScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.logoSection}>
-            <View style={[styles.logoMark, { backgroundColor: colors.brand }]}>
-              <BrandMark size={44} fill={colors.brandForeground} ink={colors.brand} />
+            <View style={[styles.logoMark, { backgroundColor: "#FFFFFF", shadowColor: "#7B2FF2", shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }]}>
+              <BrandMark size={56} />
             </View>
-            <Text style={[styles.appName, { color: colors.brand }]}>finiti</Text>
+            <BrandWord height={44} />
             <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
               Find your person.
             </Text>
@@ -311,11 +311,11 @@ export default function LoginScreen() {
               style={styles.whyLink}
               accessibilityRole="link"
             >
-              <Text style={[styles.whyText, { color: colors.brand }]}>Why Finiti?</Text>
+              <Text style={[styles.whyText, { color: colors.brand }]}>Why finiti?</Text>
             </TouchableOpacity>
           </View>
 
-          <View style={[styles.card, { backgroundColor: isDark ? colors.card : colors.background }]}>
+          <View style={[styles.card, { backgroundColor: isDark ? colors.card : colors.background, borderWidth: isDark ? 0 : 1, borderColor: colors.border }]}>
             <View style={styles.fields}>
               <View style={[styles.inputWrap, { backgroundColor: colors.input, borderColor: colors.border }]}>
                 <Feather name="mail" size={16} color={colors.mutedForeground} />
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   appName: { fontSize: 32, fontWeight: "800", letterSpacing: -0.5 },
-  tagline: { fontSize: 15, marginTop: 4 },
+  tagline: { fontSize: 15, marginTop: 12 },
   whyLink: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12 },
   whyText: { fontSize: 14, fontWeight: "700", textDecorationLine: "underline" },
   card: { borderRadius: 20, padding: 24, gap: 16 },
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  input: { flex: 1, fontSize: 15 },
+  input: { flex: 1, minWidth: 0, fontSize: 15 },
   forgotBtn: { alignSelf: "flex-end" },
   forgotText: { fontSize: 13 },
   errorBox: {

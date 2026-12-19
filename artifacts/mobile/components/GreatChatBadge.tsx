@@ -2,15 +2,16 @@ import { Feather } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import type { ProfileBadge } from "@/constants/replyBadge";
+import { visibleBadges, type ProfileBadge } from "@/constants/replyBadge";
 import { useColors } from "@/hooks/useColors";
 
 // On photos the label keeps one warm color in both themes, so it reads
 // against any picture.
-const ON_PHOTO_COLOR = "#C2410C";
+const ON_PHOTO_COLOR = "#7C3AED";
 
 export function hasGreatChatBadge(badges: ProfileBadge[] | undefined): boolean {
-  return badges?.includes("greatChat") ?? false;
+  // A bad badge hides every good badge.
+  return visibleBadges(badges).includes("greatChat");
 }
 
 /** "Great Chat" label for photos: Discover cards and the full profile. */

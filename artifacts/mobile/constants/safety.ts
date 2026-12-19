@@ -6,7 +6,7 @@
 
 /** We don't screen members; New Jersey and Texas require saying so. */
 export const BACKGROUND_CHECK_STATEMENT =
-  "Finiti does not conduct criminal background screenings of its members.";
+  "finiti does not conduct criminal background screenings of its members.";
 
 /** The first tip is New York's required statement (GBL 394-cc). */
 export const SAFETY_TIPS: { title: string; body: string }[] = [

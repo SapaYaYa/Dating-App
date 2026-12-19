@@ -1,16 +1,22 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React from "react";
+import React, { useEffect } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SafetyTips } from "@/components/SafetyTips";
 import { openLegal } from "@/constants/legal";
+import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
-/** Profile > Privacy & Safety: the safety tips and how to report or block. */
+/** Profile > Privacy & safety: the safety tips and how to report or unmatch. */
 export default function SafetyScreen() {
   const colors = useColors();
+  // Opening the safety tips finishes the Stay Safe milestone.
+  const { markSafetyOpened } = useApp();
+  useEffect(() => {
+    markSafetyOpened();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const insets = useSafeAreaInsets();
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
 
@@ -18,20 +24,20 @@ export default function SafetyScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>Privacy & Safety</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>Privacy & safety</Text>
       </View>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
-        <Text style={[styles.h2, { color: colors.foreground }]}>Dating safely on Finiti</Text>
+        <Text style={[styles.h2, { color: colors.foreground }]}>Dating safely on finiti</Text>
         <SafetyTips />
 
-        <Text style={[styles.h2, { color: colors.foreground }]}>Reporting and blocking</Text>
+        <Text style={[styles.h2, { color: colors.foreground }]}>Reporting and unmatching</Text>
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.body, { color: colors.mutedForeground }]}>
-            In any chat, tap the menu (•••) to report, block or unmatch someone. You can also report a person from
-            their profile, and report a note someone sent with a like. Reporting someone also blocks them, so
-            you won't see each other again.
+            In any chat, tap the menu (•••) to unmatch or report someone. You can also report a person from
+            their profile, and report a comment someone sent with a like. Reporting also unmatches you, so you
+            won't see each other on finiti again. They won't know it was you.
           </Text>
         </View>
 

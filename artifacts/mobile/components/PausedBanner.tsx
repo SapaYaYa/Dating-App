@@ -32,7 +32,7 @@ export function PausedBanner({ style }: { style?: StyleProp<ViewStyle> }) {
       <View style={styles.text}>
         <Text style={[styles.title, { color: colors.foreground }]}>Your account is paused</Text>
         <Text style={[styles.body, { color: colors.foreground }]}>
-          {error ?? "New people can't see you on Discover. Your matches and chats are still here."}
+          {error ?? "New people can't see you, and your reply clock is stopped. Your matches and chats are still here."}
         </Text>
       </View>
       <TouchableOpacity

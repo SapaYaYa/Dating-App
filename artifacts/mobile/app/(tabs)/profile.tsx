@@ -18,10 +18,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GhostIcon } from "@/components/GhostIcon";
-import { GreatChatCard } from "@/components/GreatChatCard";
+import { NegativeBadgeIcon } from "@/components/SlowToReplyNotice";
 import { PausedBanner } from "@/components/PausedBanner";
 import { ReplyStatusCard } from "@/components/ReplyStatusCard";
+import { MyBadgesCard, POSITIVE_ICONS, usePositiveTone } from "@/components/PositiveBadges";
+import { BADGE_LABELS, visibleBadges, type PositiveBadge } from "@/constants/replyBadge";
 import { useAuth } from "@/context/AuthContext";
 import { useApp } from "@/context/AppContext";
 import { useReplyStatus } from "@/context/ReplyStatusContext";
@@ -42,8 +43,9 @@ export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user, logout, updateUser, verificationStatus } = useAuth();
-  const { totalPoints, level, currentStreak } = useApp();
-  const { status: replyStatus, greatChat } = useReplyStatus();
+  const { totalPoints, level } = useApp();
+  const { negatives, positives } = useReplyStatus();
+  const tone = usePositiveTone();
   const { showBoardsOnDiscover, setShowBoardsOnDiscover } = useCommunity();
   const scheme = useColorScheme();
   const [matchNote, setMatchNote] = useState(user?.matchNote ?? "");
@@ -101,9 +103,6 @@ export default function ProfileScreen() {
     >
       <View style={styles.headerRow}>
         <Text style={[styles.title, { color: colors.foreground }]}>Profile</Text>
-        <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.secondary }]}>
-          <Feather name="settings" size={18} color={colors.foreground} />
-        </TouchableOpacity>
       </View>
 
       <View style={styles.profileSection}>
@@ -138,26 +137,22 @@ export default function ProfileScreen() {
           <Text style={[styles.userName, { color: colors.foreground }]}>
             {user?.name || "Alex"}, {user?.age || 26}
           </Text>
-          {replyStatus === "badge" && (
-            <View accessibilityRole="image" accessibilityLabel="Slow to reply badge">
-              <GhostIcon size={18} color={colors.slowReply} />
+          {negatives.map((b) => (
+            <View key={b} accessibilityRole="image" accessibilityLabel={`${BADGE_LABELS[b]} badge`}>
+              <NegativeBadgeIcon badge={b} size={18} color={colors.slowReply} />
             </View>
-          )}
-          {greatChat.earned && (
-            <View accessibilityRole="image" accessibilityLabel="Great Chat badge">
-              <Feather name="message-square" size={17} color={colors.greatChat} />
+          ))}
+          {!negatives.length && visibleBadges(positives).map((b) => (
+            <View key={b} accessibilityRole="image" accessibilityLabel={`${BADGE_LABELS[b]} badge`}>
+              <Feather name={POSITIVE_ICONS[b as PositiveBadge]} size={17} color={tone(b as PositiveBadge).t} />
             </View>
-          )}
+          ))}
         </View>
 
         <View style={styles.badgesRow}>
           <View style={[styles.badge, { backgroundColor: colors.gold + "22" }]}>
             <Feather name="star" size={12} color={colors.gold} />
             <Text style={[styles.badgeText, { color: colors.gold }]}>Lv. {level}</Text>
-          </View>
-          <View style={[styles.badge, { backgroundColor: colors.green + "22" }]}>
-            <Feather name="zap" size={12} color={colors.green} />
-            <Text style={[styles.badgeText, { color: colors.green }]}>{currentStreak} streak</Text>
           </View>
           {PHOTO_VERIFICATION_ENABLED && verificationStatus === "verified" && (
             <View style={[styles.badge, { backgroundColor: colors.superLike + "22" }]}>
@@ -178,11 +173,15 @@ export default function ProfileScreen() {
             </View>
           )}
         </View>
+        <TouchableOpacity onPress={() => router.push("/profile/me")} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, paddingHorizontal: 18, height: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.border }} activeOpacity={0.8}>
+          <Feather name="eye" size={16} color={colors.foreground} />
+          <Text style={{ fontSize: 14, fontWeight: "600", color: colors.foreground }}>Preview my profile</Text>
+        </TouchableOpacity>
       </View>
 
       <PausedBanner />
       <ReplyStatusCard />
-      <GreatChatCard />
+      <MyBadgesCard />
 
       {PHOTO_VERIFICATION_ENABLED && verificationStatus === "none" && (
         <TouchableOpacity
@@ -203,7 +202,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       )}
 
-      <SectionCard colors={colors} title="Match Note">
+      <SectionCard colors={colors} title="Match note">
         <View style={styles.matchNoteWrap}>
           <TextInput
             style={[styles.matchNoteInput, { color: colors.foreground }]}
@@ -228,7 +227,7 @@ export default function ProfileScreen() {
 
       <View style={styles.sectionWrap}>
         <View style={styles.photoGridHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>My Photos</Text>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>My photos</Text>
           <Text style={[styles.photoGridSub, { color: colors.mutedForeground }]}>
             {user?.images.length ?? 0}/{MAX_PHOTOS} · min {MIN_PHOTOS} required
           </Text>
@@ -270,7 +269,7 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <SectionCard colors={colors} title="My Prompts">
+      <SectionCard colors={colors} title="My prompts">
         {(user?.prompts ?? []).filter((p) => p.question).map((p, i, arr) => (
           <View key={p.question} style={[styles.questionItem, { borderBottomColor: colors.border, borderBottomWidth: i < arr.length - 1 ? 1 : 0 }]}>
             <Text style={[styles.questionText, { color: colors.mutedForeground }]}>{p.question}</Text>
@@ -289,7 +288,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       </SectionCard>
 
-      <SectionCard colors={colors} title="My Bio">
+      <SectionCard colors={colors} title="My bio">
         <TouchableOpacity onPress={() => router.push("/edit-profile")} activeOpacity={0.7} style={styles.bioRow}>
           <Text style={[styles.bioText, { color: user?.bio ? colors.foreground : colors.mutedForeground }]}>
             {user?.bio || "Add a short bio"}
@@ -298,7 +297,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       </SectionCard>
 
-      <SectionCard colors={colors} title="My Interests">
+      <SectionCard colors={colors} title="My interests">
         <View style={styles.interestsWrap}>
           {(user?.interests ?? []).map((interest) => (
             <View key={interest} style={[styles.interestChip, { backgroundColor: colors.secondary }]}>
@@ -319,7 +318,7 @@ export default function ProfileScreen() {
 
       <SectionCard colors={colors} title="Account">
         {[
-          { icon: "edit-2", label: "Edit Profile", onPress: () => router.push("/edit-profile") },
+          { icon: "edit-2", label: "Edit profile", onPress: () => router.push("/edit-profile") },
           { icon: "home", label: "Home city", detail: user?.homeCity ?? "Not set", onPress: () => router.push("/home-city") },
           { icon: "bell", label: "Notifications", onPress: () => router.push("/notifications") },
           // Off: your boards aren't shown on Discover cards or used to boost
@@ -327,8 +326,8 @@ export default function ProfileScreen() {
           ...(BOARDS_ENABLED
             ? [{ icon: "users", label: "Show my boards on Discover", toggle: true, value: showBoardsOnDiscover, onToggle: () => setShowBoardsOnDiscover(!showBoardsOnDiscover) }]
             : []),
-          { icon: "shield", label: "Privacy & Safety", onPress: () => router.push("/safety") },
-          { icon: "help-circle", label: "Help & Support", onPress: () => router.push("/help") },
+          { icon: "shield", label: "Privacy & safety", onPress: () => router.push("/safety") },
+          { icon: "help-circle", label: "Help & support", onPress: () => router.push("/help") },
           { icon: "user-x", label: "Pause or delete account", detail: user?.paused ? "Paused" : undefined, onPress: () => router.push("/account") },
         ].map((item, i, arr) => (
           <View key={item.label}>
@@ -367,7 +366,7 @@ export default function ProfileScreen() {
           <Feather name="shield" size={18} color={colors.green} />
         </View>
         <View style={styles.privacyInfoBody}>
-          <Text style={[styles.privacyInfoTitle, { color: colors.foreground }]}>Location Privacy</Text>
+          <Text style={[styles.privacyInfoTitle, { color: colors.foreground }]}>Location privacy</Text>
           <Text style={[styles.privacyInfoSub, { color: colors.mutedForeground }]}>
             Your exact location is never shared. Other users see your city and an approximate distance.
           </Text>
@@ -376,7 +375,7 @@ export default function ProfileScreen() {
 
       <TouchableOpacity onPress={handleLogout} style={[styles.logoutBtn, { backgroundColor: colors.destructive + "15" }]}>
         <Feather name="log-out" size={16} color={colors.destructive} />
-        <Text style={[styles.logoutText, { color: colors.destructive }]}>Sign Out</Text>
+        <Text style={[styles.logoutText, { color: colors.destructive }]}>Sign out</Text>
       </TouchableOpacity>
     </ScrollView>
   );

@@ -5,113 +5,126 @@ import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "reac
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GhostIcon } from "@/components/GhostIcon";
+import { POSITIVE_ICONS, usePositiveTone } from "@/components/PositiveBadges";
+import { NegativeBadgeIcon } from "@/components/SlowToReplyNotice";
+import { BADGE_LABELS, SLOW_REPLY_RULE, type PositiveBadge } from "@/constants/replyBadge";
 import { useReplyStatus } from "@/context/ReplyStatusContext";
 import { useColors } from "@/hooks/useColors";
 
+const POSITIVE_BODY: Record<PositiveBadge, string> = {
+  quickReplier: "You've been replying within a day to almost every match who messages you.",
+  alwaysReplies: "For the last 2 weeks, nobody who messaged you waited more than 3 days.",
+  keepsItGoing: "You've had 3 long chats that went back and forth over several days.",
+  greatChat:
+    "You've kept Quick replier, Always replies and Keeps it going for 4 weeks in a row. Great Chat is now the badge people see on your profile.",
+};
+
 /**
- * One-time messages about the user's own badges: the Slow to reply warning,
- * earning Slow to reply, and earning Great Chat.
+ * One-time messages about the user's own badges: the waiting warning, getting
+ * a bad badge, and earning each good badge for the first time.
  */
 export function ReplyStatusSheet() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { sheetToShow, markSheetSeen, unanswered, messagedMatches, showGreatChatSheet, markGreatChatSeen } =
-    useReplyStatus();
+  const tone = usePositiveTone();
+  const {
+    sheetToShow,
+    markSheetSeen,
+    waitingCount,
+    waitingOverWeek,
+    negatives,
+    quickRepliesToClear,
+    newPositive,
+    markPositiveSeen,
+  } = useReplyStatus();
 
-  if (showGreatChatSheet) {
-    return (
-      <Modal transparent animationType="slide" visible onRequestClose={markGreatChatSeen}>
-        <Pressable style={styles.backdrop} onPress={markGreatChatSeen} accessibilityLabel="Close" />
-        <View style={[styles.sheet, { backgroundColor: colors.background, paddingBottom: insets.bottom + 24 }]}>
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
-          <View style={[styles.iconWrap, { backgroundColor: colors.greatChatBg }]}>
-            <Feather name="message-square" size={26} color={colors.greatChat} />
-          </View>
-          <Text style={[styles.title, { color: colors.foreground }]}>You've earned the Great Chat badge!</Text>
-          <Text style={[styles.body, { color: colors.mutedForeground }]}>
-            Your matches say they enjoy talking with you. Everyone sees this badge on your profile,
-            including people you haven't matched with yet.
-          </Text>
-          <TouchableOpacity
-            onPress={() => {
-              markGreatChatSeen();
-              router.push("/(tabs)/profile");
-            }}
-            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
-            activeOpacity={0.85}
-          >
-            <Text style={[styles.primaryText, { color: colors.primaryForeground }]}>See my badge</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={markGreatChatSeen} style={styles.secondaryBtn}>
-            <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>Nice!</Text>
-          </TouchableOpacity>
-        </View>
-      </Modal>
+  let close: () => void;
+  let icon: React.ReactNode;
+  let iconBg: string;
+  let title: string;
+  let body: React.ReactNode;
+  let primary: { label: string; onPress: () => void };
+  let secondary: { label: string; onPress: () => void };
+
+  if (sheetToShow === "warning") {
+    close = markSheetSeen;
+    icon = <GhostIcon size={28} color={colors.slowReply} />;
+    iconBg = colors.slowReplyBg;
+    title = `${waitingCount} matches are waiting on you`;
+    body = (
+      <Text style={[styles.body, { color: colors.mutedForeground }]}>
+        Reply, or unmatch if you're not interested. If a match waits more than a week, you can get
+        the <Text style={{ fontWeight: "700", color: colors.foreground }}>Often doesn't reply</Text> badge.
+      </Text>
     );
+    primary = { label: "See who's waiting", onPress: () => { markSheetSeen(); router.push("/waiting"); } };
+    secondary = { label: "Not now", onPress: markSheetSeen };
+  } else if (sheetToShow === "badge" && negatives.length) {
+    close = markSheetSeen;
+    const badge = negatives[0];
+    const slow = badge === "slowToReply";
+    icon = <NegativeBadgeIcon badge={badge} size={28} color="#fff" />;
+    iconBg = colors.slowReply;
+    title = `You got the ${BADGE_LABELS[badge]} badge`;
+    const n = quickRepliesToClear;
+    body = (
+      <>
+        <Text style={[styles.body, { color: colors.mutedForeground }]}>
+          {slow
+            ? `Lately you've been taking ${SLOW_REPLY_RULE.LATE_AFTER_DAYS} days or more to reply.`
+            : `${waitingOverWeek} matches have been waiting over a week for a reply.`}{" "}
+          Your matches can see this badge, and your good badges are hidden until it's gone.
+        </Text>
+        <Text style={[styles.body, { color: colors.foreground, fontWeight: "600" }]}>
+          {slow
+            ? `Reply within ${SLOW_REPLY_RULE.LATE_AFTER_DAYS} days to your next ${n === 1 ? "message" : `${n} messages`} to remove it.`
+            : "Reply to them or unmatch to remove it."}
+        </Text>
+        <Text style={[styles.body, { color: colors.mutedForeground, fontSize: 13 }]}>
+          Going away? Pause your account and your replies won't count while you're gone.
+        </Text>
+      </>
+    );
+    primary = slow
+      ? { label: "Go to chats", onPress: () => { markSheetSeen(); router.push("/(tabs)/matches"); } }
+      : { label: "See who's waiting", onPress: () => { markSheetSeen(); router.push("/waiting"); } };
+    secondary = { label: "Not now", onPress: markSheetSeen };
+  } else if (newPositive) {
+    close = markPositiveSeen;
+    icon = <Feather name={POSITIVE_ICONS[newPositive]} size={28} color="#fff" />;
+    iconBg = tone(newPositive).c;
+    title = `You earned ${BADGE_LABELS[newPositive]}!`;
+    body = (
+      <>
+        <Text style={[styles.body, { color: colors.mutedForeground }]}>{POSITIVE_BODY[newPositive]}</Text>
+        <Text style={[styles.body, { color: colors.mutedForeground, fontSize: 13 }]}>
+          Everyone can see it on your profile, including people in Discover.
+        </Text>
+      </>
+    );
+    primary = { label: "Nice!", onPress: markPositiveSeen };
+    secondary = { label: "See my badges", onPress: () => { markPositiveSeen(); router.push("/(tabs)/profile"); } };
+  } else {
+    return null;
   }
 
-  if (!sheetToShow || sheetToShow === "clear") return null;
-
-  const isBadge = sheetToShow === "badge";
-  const seeMatches = () => {
-    markSheetSeen();
-    router.push("/waiting");
-  };
-
   return (
-    <Modal transparent animationType="slide" visible onRequestClose={markSheetSeen}>
-      <Pressable style={styles.backdrop} onPress={markSheetSeen} accessibilityLabel="Close" />
-      <View
-        style={[
-          styles.sheet,
-          { backgroundColor: colors.background, paddingBottom: insets.bottom + 24 },
-        ]}
-      >
+    <Modal transparent animationType="slide" visible onRequestClose={close}>
+      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Close" />
+      <View style={[styles.sheet, { backgroundColor: colors.background, paddingBottom: insets.bottom + 24 }]}>
         <View style={[styles.handle, { backgroundColor: colors.border }]} />
-        <View
-          style={[
-            styles.iconWrap,
-            { backgroundColor: isBadge ? colors.slowReply : colors.slowReplyBg },
-          ]}
-        >
-          <GhostIcon size={28} color={isBadge ? "#fff" : colors.slowReply} />
-        </View>
-
-        {isBadge ? (
-          <>
-            <Text style={[styles.title, { color: colors.foreground }]}>
-              You've earned the Slow to reply badge
-            </Text>
-            <Text style={[styles.body, { color: colors.mutedForeground }]}>
-              {unanswered} of your {messagedMatches} matches from the last 2 weeks are still
-              waiting on a reply. Your matches will see this badge when they match with you.
-            </Text>
-            <Text style={[styles.body, { color: colors.mutedForeground }]}>
-              Reply to your matches, or unmatch, to remove it.
-            </Text>
-          </>
-        ) : (
-          <>
-            <Text style={[styles.title, { color: colors.foreground }]}>
-              {unanswered} matches are waiting on you
-            </Text>
-            <Text style={[styles.body, { color: colors.mutedForeground }]}>
-              Reply, or unmatch if you're not interested. Leaving matches unanswered can earn
-              you the <Text style={{ color: colors.slowReplyTitle, fontWeight: "700" }}>Slow to reply</Text>{" "}
-              badge, which your matches will see.
-            </Text>
-          </>
-        )}
-
+        <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>{icon}</View>
+        <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
+        {body}
         <TouchableOpacity
-          onPress={seeMatches}
+          onPress={primary.onPress}
           style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
           activeOpacity={0.85}
         >
-          <Text style={[styles.primaryText, { color: colors.primaryForeground }]}>See matches</Text>
+          <Text style={[styles.primaryText, { color: colors.primaryForeground }]}>{primary.label}</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={markSheetSeen} style={styles.secondaryBtn}>
-          <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>Not now</Text>
+        <TouchableOpacity onPress={secondary.onPress} style={styles.secondaryBtn}>
+          <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>{secondary.label}</Text>
         </TouchableOpacity>
       </View>
     </Modal>

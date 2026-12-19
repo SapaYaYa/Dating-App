@@ -1,66 +1,73 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { MOCK_MESSAGED_MATCHES, MOCK_WAITING_ON_YOU } from "@/constants/mockData";
-import { qualifiesForGreatChat, type GreatChatStats } from "@/constants/greatChat";
-import { getReplyStatus, repliesToClearBadge, type ReplyStatus } from "@/constants/replyBadge";
+import { getPositiveBadges, type PositiveStats } from "@/constants/greatChat";
+import { useApp } from "@/context/AppContext";
+import { MOCK_POSITIVE_STATS, MOCK_REPLY_HISTORY, MOCK_WAITING_ON_YOU } from "@/constants/mockData";
+import {
+  NO_REPLY_RULE,
+  SLOW_REPLY_RULE,
+  chatsWaitingOverWeek,
+  getNegativeBadges,
+  getReplyStatus,
+  type NegativeBadge,
+  type PositiveBadge,
+  type ReplyStats,
+  type ReplyStatus,
+} from "@/constants/replyBadge";
 
 const CLEARED_KEY = "spark_reply_cleared";
 const SHEET_SEEN_KEY = "spark_reply_sheet_seen";
-const GREAT_CHAT_SEEN_KEY = "spark_great_chat_seen";
-
-// Sample Great Chat numbers for the signed-in user. Their reply rate and
-// Slow to reply status come from the live sample reply status below.
-const MOCK_GREAT_CHAT = {
-  longConversations: 4,
-  typicalShare: 0.52,
-  raters: 5,
-  greatRatings: 4,
-  hasRecentReport: false,
-};
+const POSITIVE_SEEN_KEY = "spark_positive_badges_seen";
 
 const STATUS_LEVEL: Record<ReplyStatus, number> = { clear: 0, warning: 1, badge: 2 };
 
 interface ReplyStatusContextType {
   waiting: typeof MOCK_WAITING_ON_YOU;
-  messagedMatches: number;
-  unanswered: number;
+  /** Matches that have waited long enough to count toward the warning. */
+  waitingCount: number;
+  /** Chats that have waited more than a week (toward Often doesn't reply). */
+  waitingOverWeek: number;
   status: ReplyStatus;
-  repliesToClear: number;
-  /** The warning or badge message to show, once per step up. */
+  /** Replies within 3 days needed to lose Slow to reply (an estimate). */
+  quickRepliesToClear: number;
+  negatives: NegativeBadge[];
+  positives: PositiveBadge[];
+  positiveStats: PositiveStats;
+  /** The warning or bad-badge message to show, once per step up. */
   sheetToShow: ReplyStatus | null;
   markSheetSeen: () => void;
+  /** A good badge earned for the first time, to announce once. */
+  newPositive: PositiveBadge | null;
+  markPositiveSeen: () => void;
   /** Reply to or unmatch a waiting match; either way it stops counting. */
   clearMatch: (profileId: string) => void;
-  greatChat: GreatChatStats & { earned: boolean };
-  /** True once, when the user first earns Great Chat (or earns it again). */
-  showGreatChatSheet: boolean;
-  markGreatChatSeen: () => void;
 }
 
 const ReplyStatusContext = createContext<ReplyStatusContextType | null>(null);
 
 // Runs on sample data until matches and messages live on the server, which
-// will then compute these numbers with the same rule.
+// will then compute these numbers with the same rules.
 export function ReplyStatusProvider({ children }: { children: React.ReactNode }) {
   const [clearedIds, setClearedIds] = useState<string[]>([]);
   const [seenStatus, setSeenStatus] = useState<ReplyStatus>("clear");
-  const [greatChatSeen, setGreatChatSeen] = useState(false);
+  const [positiveSeen, setPositiveSeen] = useState<PositiveBadge[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     Promise.all([
       AsyncStorage.getItem(CLEARED_KEY),
       AsyncStorage.getItem(SHEET_SEEN_KEY),
-      AsyncStorage.getItem(GREAT_CHAT_SEEN_KEY),
+      AsyncStorage.getItem(POSITIVE_SEEN_KEY),
     ])
-      .then(([rawCleared, rawSeen, rawGreatChatSeen]) => {
-        setGreatChatSeen(rawGreatChatSeen === "true");
+      .then(([rawCleared, rawSeen, rawPositive]) => {
         const parsed: unknown = rawCleared ? JSON.parse(rawCleared) : [];
         if (Array.isArray(parsed)) {
           setClearedIds(parsed.filter((id): id is string => typeof id === "string"));
         }
         if (rawSeen === "warning" || rawSeen === "badge") setSeenStatus(rawSeen);
+        const pos: unknown = rawPositive ? JSON.parse(rawPositive) : [];
+        if (Array.isArray(pos)) setPositiveSeen(pos as PositiveBadge[]);
       })
       .catch(() => {})
       .finally(() => setLoaded(true));
@@ -70,8 +77,23 @@ export function ReplyStatusProvider({ children }: { children: React.ReactNode })
     () => MOCK_WAITING_ON_YOU.filter((w) => !clearedIds.includes(w.profile.id)),
     [clearedIds],
   );
-  const stats = { messagedMatches: MOCK_MESSAGED_MATCHES, unanswered: waiting.length };
+  const stats: ReplyStats = { ...MOCK_REPLY_HISTORY, waitingDays: waiting.map((w) => w.waitingDays) };
   const status = getReplyStatus(stats);
+  const negatives = getNegativeBadges(stats);
+
+  const positiveStats: PositiveStats = {
+    ...MOCK_POSITIVE_STATS,
+    longestWaitDays: Math.max(0, ...stats.waitingDays),
+    hasNegativeBadge: negatives.length > 0,
+  };
+  const positives = getPositiveBadges(positiveStats);
+
+  // The Great Chat milestone on the Challenges tab.
+  const { completeChallenge } = useApp();
+  const hasGreatChat = positives.includes("greatChat");
+  useEffect(() => {
+    if (hasGreatChat) completeChallenge("m6");
+  }, [hasGreatChat, completeChallenge]);
 
   // Once the status drops, lower the seen level too, so a later step back up
   // shows its message again.
@@ -98,44 +120,42 @@ export function ReplyStatusProvider({ children }: { children: React.ReactNode })
   const sheetToShow =
     loaded && STATUS_LEVEL[status] > STATUS_LEVEL[seenStatus] ? status : null;
 
-  const greatChatStats: GreatChatStats = {
-    ...MOCK_GREAT_CHAT,
-    // Matches in the waiting list waited 3+ days, so replying to them now is
-    // late: it clears Slow to reply but doesn't count as a timely reply.
-    timelyReplyRate:
-      stats.messagedMatches > 0
-        ? 1 - MOCK_WAITING_ON_YOU.length / stats.messagedMatches
-        : 1,
-    hasSlowToReply: status === "badge",
-  };
-  const greatChatEarned = qualifiesForGreatChat(greatChatStats);
-
-  // Losing the badge is quiet; it just resets so earning it again is announced.
+  // Announce the highest new good badge. Losing a badge is quiet; it just
+  // drops out of the seen list so earning it again is announced.
   useEffect(() => {
-    if (!loaded || greatChatEarned || !greatChatSeen) return;
-    setGreatChatSeen(false);
-    AsyncStorage.setItem(GREAT_CHAT_SEEN_KEY, "false").catch(() => {});
-  }, [loaded, greatChatEarned, greatChatSeen]);
+    if (!loaded) return;
+    const kept = positiveSeen.filter((b) => positives.includes(b));
+    if (kept.length === positiveSeen.length) return;
+    setPositiveSeen(kept);
+    AsyncStorage.setItem(POSITIVE_SEEN_KEY, JSON.stringify(kept)).catch(() => {});
+  }, [loaded, positives, positiveSeen]);
 
-  const markGreatChatSeen = useCallback(() => {
-    setGreatChatSeen(true);
-    AsyncStorage.setItem(GREAT_CHAT_SEEN_KEY, "true").catch(() => {});
-  }, []);
+  const unseen = positives.filter((b) => !positiveSeen.includes(b));
+  const newPositive = loaded && !sheetToShow && unseen.length ? unseen[unseen.length - 1] : null;
+
+  const markPositiveSeen = useCallback(() => {
+    // Seeing the top badge covers the ones it includes.
+    const next = Array.from(new Set([...positiveSeen, ...positives]));
+    setPositiveSeen(next);
+    AsyncStorage.setItem(POSITIVE_SEEN_KEY, JSON.stringify(next)).catch(() => {});
+  }, [positiveSeen, positives]);
 
   return (
     <ReplyStatusContext.Provider
       value={{
         waiting,
-        messagedMatches: stats.messagedMatches,
-        unanswered: stats.unanswered,
+        waitingCount: stats.waitingDays.filter((d) => d >= NO_REPLY_RULE.WARNING_AFTER_DAYS).length,
+        waitingOverWeek: chatsWaitingOverWeek(stats),
         status,
-        repliesToClear: repliesToClearBadge(stats),
+        quickRepliesToClear: Math.max(1, stats.lateReplies - SLOW_REPLY_RULE.BADGE_MIN_LATE + 1),
+        negatives,
+        positives,
+        positiveStats,
         sheetToShow,
         markSheetSeen,
+        newPositive,
+        markPositiveSeen,
         clearMatch,
-        greatChat: { ...greatChatStats, earned: greatChatEarned },
-        showGreatChatSheet: loaded && greatChatEarned && !greatChatSeen && !sheetToShow,
-        markGreatChatSeen,
       }}
     >
       {children}

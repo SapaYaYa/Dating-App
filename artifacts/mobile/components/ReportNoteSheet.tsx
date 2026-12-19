@@ -10,9 +10,10 @@ export const NOTE_REPORT_REASONS = [
   "Sexual or explicit",
   "Harassment or threats",
   "Hate speech",
-  "Spam or scam",
+  "Scam, spam or asking for money",
   "Something else",
 ] as const;
+
 
 export type NoteReportReason = (typeof NOTE_REPORT_REASONS)[number];
 
@@ -23,7 +24,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Reporting a like note: a reason is required, then a confirm tap. */
+/** Reporting a like's note: a reason is required. It also removes the person. */
 export function ReportNoteSheet({ name, onReport, onClose }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -40,7 +41,7 @@ export function ReportNoteSheet({ name, onReport, onClose }: Props) {
         <View style={[styles.handle, { backgroundColor: colors.border }]} />
         <Text style={[styles.title, { color: colors.foreground }]}>Report {name}'s note?</Text>
         <Text style={[styles.body, { color: colors.mutedForeground }]}>
-          Tell us what's wrong. Our team reviews every report, so only report notes that break the rules.
+          What's wrong with it? {name} won't know it was you.
         </Text>
         <View accessibilityRole="radiogroup" style={styles.reasons}>
           {NOTE_REPORT_REASONS.map((r) => {
@@ -66,13 +67,19 @@ export function ReportNoteSheet({ name, onReport, onClose }: Props) {
             );
           })}
         </View>
+        <View style={styles.removeNotice}>
+          <Feather name="eye-off" size={15} color={colors.mutedForeground} style={{ marginTop: 2 }} />
+          <Text style={[styles.removeText, { color: colors.mutedForeground }]}>
+            Reporting also removes {name}. You won't see each other on finiti again.
+          </Text>
+        </View>
         <TouchableOpacity
           onPress={() => reason && onReport(reason)}
           disabled={!reason}
           style={[styles.report, { backgroundColor: colors.destructive, opacity: reason ? 1 : 0.35 }]}
           activeOpacity={0.85}
         >
-          <Text style={[styles.reportText, { color: colors.destructiveForeground }]}>Report note</Text>
+          <Text style={[styles.reportText, { color: colors.destructiveForeground }]}>Send report</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onClose} style={styles.cancel}>
           <Text style={[styles.cancelText, { color: colors.mutedForeground }]}>Cancel</Text>
@@ -86,6 +93,8 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)" },
   sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingTop: 12, gap: 10 },
   handle: { alignSelf: "center", width: 40, height: 5, borderRadius: 3 },
+  removeNotice: { flexDirection: "row", gap: 8, alignItems: "flex-start", marginTop: 2 },
+  removeText: { flex: 1, fontSize: 13, lineHeight: 18 },
   title: { fontSize: 20, fontWeight: "800", marginTop: 6 },
   body: { fontSize: 14, lineHeight: 20 },
   reasons: { gap: 8, marginTop: 4 },

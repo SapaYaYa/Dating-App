@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HELP_SECTIONS, SUPPORT_EMAIL } from "@/constants/help";
 import { useColors } from "@/hooks/useColors";
 
-/** Profile > Help & Support: common questions and a way to email us. */
+/** Profile > Help & support: common questions and a way to email us. */
 export default function HelpScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -19,7 +19,7 @@ export default function HelpScreen() {
   const appVersion = Constants.expoConfig?.version ?? "unknown";
 
   const contact = () => {
-    const subject = "Finiti help";
+    const subject = "finiti help";
     const body = `\n\n---\nApp version ${appVersion} (${Platform.OS})`;
     Linking.openURL(
       `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
@@ -30,9 +30,9 @@ export default function HelpScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>Help & Support</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>Help & support</Text>
       </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
@@ -80,7 +80,7 @@ export default function HelpScreen() {
             <Feather name="mail" size={16} color={colors.brandForeground} />
             <Text style={[styles.btnText, { color: colors.brandForeground }]}>Contact us</Text>
           </TouchableOpacity>
-          <Text style={[styles.version, { color: colors.mutedForeground }]}>Finiti version {appVersion}</Text>
+          <Text style={[styles.version, { color: colors.mutedForeground }]}>finiti version {appVersion}</Text>
         </View>
       </ScrollView>
     </View>

@@ -41,7 +41,7 @@ export default function HomeCityScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.foreground }]}>Home city</Text>
       </View>

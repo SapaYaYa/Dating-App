@@ -1,6 +1,6 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import { Image, StyleSheet, View, useColorScheme } from "react-native";
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
 import { useColors } from "@/hooks/useColors";
 
@@ -46,14 +46,46 @@ export function LikeOutline({ size = 24, color }: { size?: number; color: string
   );
 }
 
-/** The brand mark next to "finiti": an ∞ on a round badge. */
-export function BrandMark({ size = 26, fill, ink }: { size?: number; fill?: string; ink?: string }) {
-  const colors = useColors();
+
+// The logo (the ribbon) and the "finiti" wordmark, in light and dark versions.
+// These are interim images until a professional vector redraw (see
+// docs/GO_LIVE_CHECKLIST.md).
+const LOGO = {
+  light: require("@/assets/images/brand/mark-light.png"),
+  dark: require("@/assets/images/brand/mark-dark.png"),
+};
+const WORDMARK = {
+  light: require("@/assets/images/brand/word-light.png"),
+  dark: require("@/assets/images/brand/word-dark.png"),
+};
+
+function useMode(): "light" | "dark" {
+  return useColorScheme() === "dark" ? "dark" : "light";
+}
+
+/** The brand mark next to "finiti". */
+export function BrandMark({ size = 26 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 200 200">
-      <Circle cx="100" cy="100" r="96" fill={fill ?? colors.brand} />
-      <Path d={INFINITY} fill="none" stroke={ink ?? colors.background} strokeWidth={18} strokeLinejoin="round" />
-    </Svg>
+    <Image
+      source={LOGO[useMode()]}
+      style={{ width: size * 1.15, height: size * 1.15 }}
+      resizeMode="contain"
+      accessibilityIgnoresInvertColors
+    />
+  );
+}
+
+const WORD_ASPECT = 2.515;
+
+/** The "finiti" wordmark. */
+export function BrandWord({ height = 30 }: { height?: number }) {
+  return (
+    <Image
+      source={WORDMARK[useMode()]}
+      style={{ width: height * WORD_ASPECT, height }}
+      resizeMode="contain"
+      accessibilityLabel="finiti"
+    />
   );
 }
 
@@ -67,14 +99,32 @@ function Glow({ size, children }: { size: number; children: React.ReactNode }) {
   );
 }
 
-/** Large art: an ∞ with a heart at its center (welcome, empty states, "Why Finiti?"). */
+/** Large art: an ∞ with a heart at its center (welcome, empty states, "Why finiti?"). */
 export function InfinityHeart({ size = 160 }: { size?: number }) {
+  return (
+    <Glow size={size * 1.15}>
+      <Image source={LOGO[useMode()]} style={{ width: size * 0.8, height: size * 0.8 }} resizeMode="contain" accessibilityLabel="The finiti logo" />
+    </Glow>
+  );
+}
+
+/** Large art: the level-up badge (welcome card 4). */
+export function LevelUpBadge({ size = 160 }: { size?: number }) {
   const colors = useColors();
   return (
     <Glow size={size * 1.15}>
-      <Svg width={size} height={size} viewBox="0 0 200 200" accessibilityLabel="An infinity sign with a heart">
-        <Path d={INFINITY} fill="none" stroke={colors.brand} strokeWidth={14} strokeLinejoin="round" />
-        <Path d={HEART} fill={colors.accent} transform="translate(100 104) scale(0.36) translate(-100 -104)" />
+      <Svg width={size} height={size} viewBox="0 0 200 200" accessibilityLabel="A level-up badge">
+        <Defs>
+          <LinearGradient id="lvl" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={colors.brand} />
+            <Stop offset="1" stopColor={colors.accent} />
+          </LinearGradient>
+        </Defs>
+        <Circle cx="100" cy="100" r="58" fill="url(#lvl)" />
+        <Path d="M74 124 L100 100 L126 124" fill="none" stroke="#FFFFFF" strokeOpacity={0.55} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M74 96 L100 72 L126 96" fill="none" stroke="#FFFFFF" strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M156 52 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#38BDF8" />
+        <Path d="M44 140 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#38BDF8" />
       </Svg>
     </Glow>
   );

@@ -9,11 +9,11 @@ import { type DeleteReason, useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
 
 const REASONS: { value: DeleteReason; label: string }[] = [
-  { value: "met_on_finiti", label: "I met someone on Finiti" },
+  { value: "met_on_finiti", label: "I met someone on finiti" },
   { value: "met_elsewhere", label: "I met someone elsewhere" },
   { value: "taking_break", label: "I'm taking a break" },
   { value: "not_enough_people", label: "Not enough people near me" },
-  { value: "not_for_me", label: "Finiti isn't for me" },
+  { value: "not_for_me", label: "finiti isn't for me" },
   { value: "other", label: "Other" },
 ];
 
@@ -78,7 +78,7 @@ export default function AccountScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <TouchableOpacity onPress={back} style={styles.backBtn} accessibilityLabel="Back" disabled={busy}>
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.foreground }]}>
           {step === "main" ? "Pause or delete account" : "Delete account"}
@@ -100,6 +100,12 @@ export default function AccountScreen() {
                   ? "New people can't see you on Discover. Your matches and chats are still here. Unpause whenever you're ready."
                   : "Take a break without losing anything. While you're paused, new people won't see you on Discover. Your matches and chats stay, and you can unpause anytime."}
               </Text>
+              <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
+                <Feather name="clock" size={15} color={colors.mutedForeground} style={{ marginTop: 2 }} />
+                <Text style={[styles.body, { color: colors.mutedForeground, flex: 1 }]}>
+                  Your reply clock stops too. Chats that wait while you're paused don't count toward a badge. Your matches aren't told you're away.
+                </Text>
+              </View>
               <TouchableOpacity
                 onPress={togglePause}
                 disabled={busy}
@@ -124,7 +130,7 @@ export default function AccountScreen() {
                 <Text style={[styles.h2, { color: colors.foreground }]}>Delete my account</Text>
               </View>
               <Text style={[styles.body, { color: colors.mutedForeground }]}>
-                Permanently delete your profile, photos, matches, chats, likes and points. This can't be undone.
+                {"Permanently delete your profile, photos, matches, chats, likes, XP and levels. This can't be undone."}
               </Text>
               <TouchableOpacity
                 onPress={() => { setError(null); setStep("delete"); }}
@@ -141,7 +147,7 @@ export default function AccountScreen() {
         {step === "delete" && (
           <>
             <Text style={[styles.h2, { color: colors.foreground }]}>Why are you leaving?</Text>
-            <Text style={[styles.body, { color: colors.mutedForeground }]}>Optional. It helps us make Finiti better.</Text>
+            <Text style={[styles.body, { color: colors.mutedForeground }]}>Optional. It helps us make finiti better.</Text>
             <View style={[styles.card, styles.list, { backgroundColor: colors.card, borderColor: colors.border }]}>
               {REASONS.map((r, i) => {
                 const selected = reason === r.value;
@@ -201,8 +207,7 @@ export default function AccountScreen() {
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Text style={[styles.h2, { color: colors.foreground }]}>Delete your account for good?</Text>
               <Text style={[styles.body, { color: colors.mutedForeground }]}>
-                Your profile, photos, matches, chats, likes and points will be deleted, and you'll be signed out.
-                You can't undo this.
+                {"Your profile, photos, matches, chats, likes, XP and levels will be deleted, and you'll be signed out. You can't undo this."}
               </Text>
             </View>
             {errorBox}

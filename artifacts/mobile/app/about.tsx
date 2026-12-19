@@ -8,7 +8,7 @@ import { InfinityHeart } from "@/components/BrandArt";
 import { STORY_PARAGRAPHS, STORY_TITLE } from "@/constants/story";
 import { useColors } from "@/hooks/useColors";
 
-/** "Why Finiti?": the story behind the name. */
+/** "Why finiti?": the story behind the name. */
 export default function AboutScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -18,9 +18,9 @@ export default function AboutScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>Why Finiti?</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>Why finiti?</Text>
       </View>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
         <View style={styles.art}>

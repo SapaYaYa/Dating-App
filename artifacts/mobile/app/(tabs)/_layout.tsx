@@ -8,7 +8,10 @@ import { useColorScheme } from "react-native";
 
 import { LikeOutline } from "@/components/BrandArt";
 import { ReplyStatusSheet } from "@/components/ReplyStatusSheet";
+import { ChallengeBanner, LevelUpSheet } from "@/components/ChallengeNotices";
 import { WelcomeSheet, useWelcomeNeeded } from "@/components/WelcomeSheet";
+import { useApp } from "@/context/AppContext";
+import { useReplyStatus } from "@/context/ReplyStatusContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function TabLayout() {
@@ -18,6 +21,9 @@ export default function TabLayout() {
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
   const [welcomeNeeded, finishWelcome] = useWelcomeNeeded();
+  const { challengesUnseen } = useApp();
+  const { sheetToShow, newPositive } = useReplyStatus();
+  const badgeMessage = !!sheetToShow || !!newPositive;
 
   return (
     <>
@@ -79,7 +85,17 @@ export default function TabLayout() {
       <Tabs.Screen
         name="challenges"
         options={{
-          tabBarIcon: ({ color }) => <Feather name="award" size={24} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <View>
+              <Feather name="award" size={24} color={color} />
+              {challengesUnseen && (
+                <View
+                  accessibilityLabel="New"
+                  style={[styles.dot, { backgroundColor: colors.accent, borderColor: colors.background }]}
+                />
+              )}
+            </View>
+          ),
         }}
       />
       <Tabs.Screen
@@ -89,8 +105,18 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
-    {/* The welcome comes first; badge messages wait until it's done. */}
-    {welcomeNeeded ? <WelcomeSheet onDone={finishWelcome} /> : welcomeNeeded === false ? <ReplyStatusSheet /> : null}
+    {/* The welcome comes first; badge messages wait until it's done, then level-ups. */}
+    {welcomeNeeded ? (
+      <WelcomeSheet onDone={finishWelcome} />
+    ) : welcomeNeeded === false ? (
+      badgeMessage ? <ReplyStatusSheet /> : <LevelUpSheet />
+    ) : null}
+    {welcomeNeeded === false && <ChallengeBanner />}
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  // Shows on the Challenges tab until it's opened after a challenge finishes.
+  dot: { position: "absolute", top: -1, right: -3, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
+});

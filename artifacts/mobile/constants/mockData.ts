@@ -1,4 +1,5 @@
 import type { LikeTarget, PromptAnswer } from "@/constants/prompts";
+import type { ProfileBasics } from "@/constants/profileFields";
 import type { ProfileBadge } from "@/constants/replyBadge";
 
 export interface Profile {
@@ -20,8 +21,10 @@ export interface Profile {
   /** For people who liked you: which of your photos or answers they liked. */
   likedTarget?: LikeTarget;
   matchNote?: string;
-  /** Slow to reply shows after matching only; Great Chat shows everywhere. */
+  /** Bad badges show after matching only; good badges show everywhere. */
   badges?: ProfileBadge[];
+  /** Optional Basics answers (see constants/profileFields). */
+  basics?: ProfileBasics;
   /** False if they turned off "Show my boards on Discover". */
   showsBoardsOnDiscover?: boolean;
 }
@@ -99,8 +102,12 @@ export interface Challenge {
   id: string;
   title: string;
   description: string;
-  type: "daily" | "weekly";
+  /** Daily: reset at midnight. Weekly: reset Monday. Milestone: once. */
+  type: "daily" | "weekly" | "milestone";
+  /** XP earned. */
   points: number;
+  /** Extra likes earned, if any. */
+  likes?: number;
   progress: number;
   total: number;
   completed: boolean;
@@ -111,6 +118,7 @@ export const MOCK_PROFILES: Profile[] = [
   {
     id: "1",
     name: "Emma",
+    basics: { goal: ["Long-term relationship"], education: ["Master's Degree"], height: [`5'5"`], religion: ["Spiritual"], ethnicity: ["Mixed"], family: ["Open to children"], kids: ["No kids"], drinking: ["Socially"], smoking: ["Hookah:Socially"], fitness: ["Weekly"], pets: ["Dog person"], diet: ["Vegetarian"], personality: ["Introvert", "Creative"], comm: ["Phone calls"], conflict: ["Cool down first"] },
     homeCity: "Atlanta, GA",
     age: 24,
     distance: "2 mi away",
@@ -133,6 +141,7 @@ export const MOCK_PROFILES: Profile[] = [
   {
     id: "2",
     name: "Jake",
+    basics: { goal: ["Long-term relationship"], education: ["Bachelor's Degree"], height: [`6'0"`], religion: ["Christian"], ethnicity: ["White / Caucasian"], family: ["Want children"], kids: ["No kids"], drinking: ["Socially"], smoking: ["None"], fitness: ["Several times a week"], pets: ["Dog person"], personality: ["Ambivert", "Adventurer"], comm: ["Heavy texter"], conflict: ["Discuss right away"] },
     homeCity: "Decatur, GA",
     age: 27,
     distance: "5 mi away",
@@ -176,12 +185,13 @@ export const MOCK_PROFILES: Profile[] = [
     ],
     verified: false,
     showsBoardsOnDiscover: false,
-    badges: ["greatChat"],
+    badges: ["quickReplier", "alwaysReplies"],
     matchNote: "I paint feelings — and right now I'm feeling pretty excited about this.",
   },
   {
     id: "4",
     name: "Marcus",
+    basics: { ethnicity: ["Hispanic / Latino"] },
     homeCity: "Atlanta, GA",
     age: 29,
     distance: "3 mi away",
@@ -199,7 +209,7 @@ export const MOCK_PROFILES: Profile[] = [
       { question: "My simple pleasures...", answer: "Clean sheets, a good playlist and the first sip of coffee." },
     ],
     verified: true,
-    badges: ["greatChat"],
+    badges: ["keepsItGoing"],
     likesYou: true,
     likedTarget: { kind: "prompt", index: 0 },
     matchNote: "First date is dinner at my place. I'll cook — that's a promise.",
@@ -249,6 +259,7 @@ export const MOCK_PROFILES: Profile[] = [
   {
     id: "7",
     name: "Zara",
+    basics: { ethnicity: ["Black / African American"] },
     homeCity: "Decatur, GA",
     age: 23,
     distance: "2 mi away",
@@ -355,7 +366,7 @@ export const MOCK_PROFILES: Profile[] = [
       { question: "A typical Friday night...", answer: "Dinner with friends, then pretending I'm not tired by 10." },
     ],
     verified: false,
-    badges: ["slowToReply"],
+    badges: ["oftenNoReply", "slowToReply"],
     likesYou: true,
     likedTarget: { kind: "prompt", index: 2 },
     matchNote: "You matched me! Now I'm somehow more nervous than before an audition.",
@@ -426,6 +437,7 @@ export const MOCK_PROFILES: Profile[] = [
   {
     id: "15",
     name: "Aria",
+    basics: { ethnicity: ["Hispanic / Latino"] },
     homeCity: "Atlanta, GA",
     age: 23,
     distance: "2 mi away",
@@ -671,113 +683,38 @@ export const MOCK_EVENTS: Event[] = [
   },
 ];
 
+// The challenges from docs/CHALLENGES_PLAN.md. They finish on their own;
+// daily and weekly progress here is sample data until the server tracks it.
+// Milestones the phone can check (photos, bio, match note, safety tips,
+// first match, Great Chat) finish from the user's own data.
 export const MOCK_CHALLENGES: Challenge[] = [
-  {
-    id: "c1",
-    title: "Early Bird",
-    description: "Send your first message before noon",
-    type: "daily",
-    points: 15,
-    progress: 1,
-    total: 1,
-    completed: true,
-    icon: "sun",
-  },
-  {
-    id: "c2",
-    title: "Ice Breaker",
-    description: "Use an ice-breaker on a new match",
-    type: "daily",
-    points: 20,
-    progress: 0,
-    total: 1,
-    completed: false,
-    icon: "message-circle",
-  },
-  {
-    id: "c3",
-    title: "Community Voice",
-    description: "Post in a community board",
-    type: "daily",
-    points: 10,
-    progress: 0,
-    total: 1,
-    completed: false,
-    icon: "users",
-  },
-  {
-    id: "c4",
-    title: "Response Streak",
-    description: "Respond to 3 messages within 1 hour",
-    type: "daily",
-    points: 25,
-    progress: 1,
-    total: 3,
-    completed: false,
-    icon: "zap",
-  },
-  {
-    id: "c5",
-    title: "Super Connector",
-    description: "Get 5 new matches this week",
-    type: "weekly",
-    points: 50,
-    progress: 2,
-    total: 5,
-    completed: false,
-    icon: "heart",
-  },
-  {
-    id: "c6",
-    title: "Event Goer",
-    description: "RSVP to 2 community events this week",
-    type: "weekly",
-    points: 250,
-    progress: 1,
-    total: 2,
-    completed: false,
-    icon: "calendar",
-  },
-  {
-    id: "c7",
-    title: "Conversationalist",
-    description: "Have 10 conversation exchanges this week",
-    type: "weekly",
-    points: 50,
-    progress: 7,
-    total: 10,
-    completed: false,
-    icon: "message-square",
-  },
-  {
-    id: "c8",
-    title: "Profile Complete",
-    description: "Complete all profile sections",
-    type: "weekly",
-    points: 30,
-    progress: 4,
-    total: 5,
-    completed: false,
-    icon: "user",
-  },
-  {
-    id: "c9",
-    title: "Perfect Week",
-    description: "Open the app every day for 7 days in a row",
-    type: "weekly",
-    points: 50,
-    progress: 3,
-    total: 7,
-    completed: false,
-    icon: "calendar",
-  },
+  { id: "d1", title: "Thoughtful Like", description: "Send a like with a note (20+ characters)", type: "daily", points: 10, likes: 1, progress: 1, total: 1, completed: true, icon: "edit-3" },
+  { id: "d2", title: "No One Waiting", description: "Reply to every match who's waiting on you", type: "daily", points: 15, likes: 1, progress: 2, total: 6, completed: false, icon: "inbox" },
+  { id: "d3", title: "Say Hello", description: "Send the first message to a new match", type: "daily", points: 10, likes: 1, progress: 0, total: 1, completed: false, icon: "message-circle" },
+  { id: "w1", title: "Real Conversation", description: "Have a chat reach 10 messages, with each of you sending at least 4", type: "weekly", points: 30, likes: 3, progress: 7, total: 10, completed: false, icon: "message-square" },
+  { id: "w2", title: "Quick Replier", description: "Reply within 24 hours to everyone who messages you this week", type: "weekly", points: 25, likes: 2, progress: 3, total: 4, completed: false, icon: "clock" },
+  { id: "w3", title: "Steady Week", description: "Send a like or a message on 5 of the 7 days", type: "weekly", points: 20, likes: 2, progress: 3, total: 5, completed: false, icon: "calendar" },
+  { id: "m1", title: "First Match", description: "Get your first match", type: "milestone", points: 25, progress: 0, total: 1, completed: false, icon: "heart" },
+  { id: "m2", title: "Tell Your Story", description: "Write a bio and add 3 interests", type: "milestone", points: 25, progress: 0, total: 1, completed: false, icon: "book-open" },
+  { id: "m3", title: "Picture Perfect", description: "Have 5 or more photos", type: "milestone", points: 25, progress: 0, total: 5, completed: false, icon: "image" },
+  { id: "m4", title: "Leave a Note", description: "Set your match note", type: "milestone", points: 10, progress: 0, total: 1, completed: false, icon: "bookmark" },
+  { id: "m5", title: "Stay Safe", description: "Open the safety tips", type: "milestone", points: 10, progress: 0, total: 1, completed: false, icon: "shield" },
+  { id: "m6", title: "Great Chat", description: "Earn the Great Chat badge", type: "milestone", points: 75, likes: 3, progress: 0, total: 1, completed: false, icon: "award" },
 ];
 
 
 
-// Sample reply history for the signed-in user over the last 2 weeks:
-// 8 matches messaged them and these 6 are still waiting on a reply.
-export const MOCK_MESSAGED_MATCHES = 8;
+// Sample reply history for the signed-in user. Of their last 10 replies, 2
+// came 3 or more days late. These 6 matches are still waiting on a reply.
+export const MOCK_REPLY_HISTORY = { recentReplies: 10, lateReplies: 2 };
+
+// Sample numbers for the positive badges (see constants/greatChat.ts).
+export const MOCK_POSITIVE_STATS = {
+  chats: 9,
+  quickReplies: 8,
+  longChats: 2,
+  weeksHoldingAllThree: 2,
+};
 
 export const MOCK_WAITING_ON_YOU: { profile: Profile; lastMessage: string; waitingDays: number }[] = [
   { profile: MOCK_PROFILES[7], lastMessage: "So are we still on for that taco place?", waitingDays: 4 },
@@ -843,6 +780,7 @@ export const MOCK_CITY_PROFILES: Profile[] = [
   {
     id: "ny1",
     name: "Maya",
+    basics: { ethnicity: ["White / Caucasian"] },
     homeCity: "Brooklyn, NY",
     age: 27,
     distance: "3 mi away",

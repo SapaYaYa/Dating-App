@@ -1,11 +1,13 @@
 import { Feather } from "@expo/vector-icons";
+import { router } from "expo-router";
 import React from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
-import { GreatChatPill, hasGreatChatBadge } from "@/components/GreatChatBadge";
+import { PositiveChips } from "@/components/PositiveBadges";
 import type { Profile } from "@/constants/mockData";
 import type { LikeTarget } from "@/constants/prompts";
 import { LikeHeart } from "@/components/BrandArt";
+import { basicsDisplay } from "@/constants/profileFields";
 import { PHOTO_VERIFICATION_ENABLED } from "@/constants/verification";
 import { useColors } from "@/hooks/useColors";
 import { formatProfileDistance } from "@/utils/discoverFilters";
@@ -39,12 +41,83 @@ interface Props {
   onLike?: (target: LikeTarget) => void;
   /** Hide the distance row, e.g. for a like from another city. */
   hideDistance?: boolean;
+  /** Liking opens a comment box right under the liked photo or answer. */
+  inline?: {
+    target: LikeTarget | null;
+    likesLeft: number;
+    /** A comment kept while an ad played. */
+    initialNote?: string;
+    onSend: (note: string) => void;
+    onCancel: () => void;
+    adsLeft?: number;
+    onWatchAd?: (note: string) => void;
+  };
+  /** True while paused: hearts are gray and can't send likes. */
+  likesOff?: boolean;
 }
 
+/** The comment box under a liked photo or answer, with the out-of-likes states. */
+function InlineComposer({ name, likesLeft, initialNote = "", onSend, onCancel, adsLeft = 0, onWatchAd }: { name: string; likesLeft: number; initialNote?: string; onSend: (n: string) => void; onCancel: () => void; adsLeft?: number; onWatchAd?: (n: string) => void }) {
+  const colors = useColors();
+  const [note, setNote] = React.useState(initialNote);
+  const out = likesLeft <= 0;
+  return (
+    <View style={[styles.composer, { backgroundColor: colors.card, borderColor: colors.primary }]}>
+      <TextInput
+        value={note}
+        onChangeText={(t) => setNote(t.slice(0, 140))}
+        placeholder={`Add a comment for ${name} (optional)`}
+        placeholderTextColor={colors.mutedForeground}
+        multiline
+        style={[styles.composerInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, ({ outlineStyle: "none" } as any)]}
+        accessibilityLabel="Comment"
+      />
+      <View style={styles.composerRow}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, flex: 1 }}>{note.length}/140</Text>
+        <TouchableOpacity onPress={onCancel} style={{ paddingHorizontal: 12, height: 40, justifyContent: "center" }}>
+          <Text style={{ fontSize: 14, fontWeight: "600", color: colors.mutedForeground }}>Cancel</Text>
+        </TouchableOpacity>
+        {out ? (
+          adsLeft > 0 ? (
+            <TouchableOpacity onPress={() => onWatchAd?.(note)} style={[styles.composerSend, { backgroundColor: colors.brand, flexDirection: "row", gap: 6, alignItems: "center" }]}>
+              <Feather name="play-circle" size={16} color={colors.brandForeground} />
+              <Text style={{ fontSize: 14, fontWeight: "700", color: colors.brandForeground }}>Watch ad for 3 likes</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity onPress={() => router.push("/(tabs)/challenges")} style={[styles.composerSend, { backgroundColor: colors.brand }]}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: colors.brandForeground }}>See challenges</Text>
+            </TouchableOpacity>
+          )
+        ) : (
+        <TouchableOpacity onPress={() => onSend(note)} style={[styles.composerSend, { backgroundColor: colors.primary }]}>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: colors.primaryForeground }}>{note.trim() ? "Send with comment" : "Send like"}</Text>
+        </TouchableOpacity>
+        )}
+      </View>
+      {out && (
+        <Text style={{ fontSize: 13, lineHeight: 18, color: colors.mutedForeground }}>
+          {adsLeft > 0
+            ? "You're out of likes. Watch a short ad for 3 more, or complete a challenge. Your comment stays here."
+            : "You're out of likes for today. They come back at midnight, or complete a challenge for more."}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+
 /** A person's full profile, one block after another, for scrolling. */
-export function ProfileScroll({ profile, sharedBoard, onLike, hideDistance }: Props) {
+export function ProfileScroll({ profile, sharedBoard, onLike, hideDistance, inline, likesOff }: Props) {
   const colors = useColors();
 
+  const isSel = (t: LikeTarget) => !!inline?.target && inline.target.kind === t.kind && inline.target.index === t.index;
+  const after = (t: LikeTarget, el: React.ReactElement) =>
+    isSel(t) ? (
+      <View key={el.key ?? undefined} style={{ gap: 8 }}>
+        {el}
+        <InlineComposer name={profile.name} likesLeft={inline!.likesLeft} initialNote={inline!.initialNote} onSend={inline!.onSend} onCancel={inline!.onCancel} adsLeft={inline!.adsLeft} onWatchAd={inline!.onWatchAd} />
+      </View>
+    ) : el;
   const heart = (target: LikeTarget, label: string, onPhoto: boolean) =>
     onLike ? (
       <TouchableOpacity
@@ -52,49 +125,52 @@ export function ProfileScroll({ profile, sharedBoard, onLike, hideDistance }: Pr
         style={[
           styles.heart,
           onPhoto ? styles.heartOnPhoto : styles.heartOnPrompt,
-          { backgroundColor: colors.background, borderColor: colors.border },
+          { backgroundColor: isSel(target) ? colors.primary : colors.background, borderColor: colors.border },
         ]}
         accessibilityRole="button"
         accessibilityLabel={label}
         activeOpacity={0.8}
       >
-        <LikeHeart size={onPhoto ? 32 : 28} fill={colors.ice} heart={colors.accent} shadow={false} />
+        {likesOff ? <Feather name="heart" size={onPhoto ? 24 : 22} color={colors.mutedForeground} /> : isSel(target) ? <Feather name="heart" size={onPhoto ? 24 : 22} color={colors.primaryForeground} /> : <LikeHeart size={onPhoto ? 32 : 28} fill={colors.ice} heart={colors.accent} shadow={false} />}
       </TouchableOpacity>
     ) : null;
 
   return (
     <View style={styles.list}>
+      <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>
+        {profile.name}
+      </Text>
       {profileBlocks(profile).map((block) => {
         if (block.kind === "photo") {
-          return (
+          return after(block, (
             <View key={`photo-${block.index}`} style={styles.photoWrap}>
               <Image source={{ uri: block.uri }} style={styles.photo} />
-              {block.index === 0 && (
-                <View style={styles.nameOverlay}>
-                  <Text style={styles.name}>
-                    {profile.name}, {profile.age}
-                  </Text>
-                </View>
-              )}
               {heart(block, `Like ${profile.name}'s photo ${block.index + 1}`, true)}
             </View>
-          );
+          ));
         }
         if (block.kind === "prompt") {
-          return (
+          return after(block, (
             <View key={`prompt-${block.index}`} style={[styles.prompt, { backgroundColor: colors.card }]}>
               <Text style={[styles.question, { color: colors.mutedForeground }]}>{block.question}</Text>
               <Text style={[styles.answer, { color: colors.foreground }]}>{block.answer}</Text>
               {heart(block, `Like ${profile.name}'s answer: ${block.question}`, false)}
             </View>
-          );
+          ));
         }
         const showVerified = PHOTO_VERIFICATION_ENABLED && profile.verified;
+        const basics = basicsDisplay(profile.basics);
         return (
-          <View key="basics" style={[styles.basics, { borderColor: colors.border }]}>
-            {(hasGreatChatBadge(profile.badges) || showVerified || sharedBoard) && (
+          <React.Fragment key="basics">
+          {profile.bio ? (
+            <View style={[styles.basics, { borderColor: colors.border }]}>
+              <Text style={[styles.bio, { color: colors.foreground, marginTop: 0 }]}>{profile.bio}</Text>
+            </View>
+          ) : null}
+          <View style={[styles.basics, { borderColor: colors.border }]}>
+            <PositiveChips badges={profile.badges} />
+            {(showVerified || sharedBoard) && (
               <View style={styles.tags}>
-                {hasGreatChatBadge(profile.badges) && <GreatChatPill />}
                 {showVerified && (
                   <View style={[styles.tag, { backgroundColor: colors.superLike }]}>
                     <Feather name="check-circle" size={13} color="#fff" />
@@ -109,12 +185,21 @@ export function ProfileScroll({ profile, sharedBoard, onLike, hideDistance }: Pr
                 )}
               </View>
             )}
+            <Row icon="calendar" text={`${profile.age} years old`} />
             <Row icon="home" text={`Lives in ${profile.homeCity}`} />
             {!hideDistance && <Row icon="map-pin" text={formatProfileDistance(profile)} />}
             <Row icon="briefcase" text={profile.occupation} />
-            {profile.bio ? (
-              <Text style={[styles.bio, { color: colors.foreground }]}>{profile.bio}</Text>
-            ) : null}
+            {basics.rows.map(({ icon, text }) => <Row key={text} icon={icon} text={text} />)}
+            {basics.pills.length > 0 && (
+              <View style={styles.tags}>
+                {basics.pills.map((t) => (
+                  <View key={t} style={[styles.interest, { borderWidth: 1, borderColor: colors.border }]}>
+                    <Text style={[styles.interestText, { color: colors.foreground }]}>{t}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            {profile.interests.length > 0 && <Text style={{ fontSize: 13, fontWeight: "700", color: colors.mutedForeground, marginTop: 4 }}>Interests</Text>}
             {profile.interests.length > 0 && (
               <View style={styles.tags}>
                 {profile.interests.map((interest) => (
@@ -125,6 +210,7 @@ export function ProfileScroll({ profile, sharedBoard, onLike, hideDistance }: Pr
               </View>
             )}
           </View>
+          </React.Fragment>
         );
       })}
     </View>
@@ -156,7 +242,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 18,
     backgroundColor: "rgba(0,0,0,0.35)",
   },
-  name: { color: "#fff", fontSize: 28, fontWeight: "800" },
+  name: { fontSize: 28, fontWeight: "800", paddingHorizontal: 4, marginBottom: -4 },
   heart: {
     position: "absolute",
     right: 14,
@@ -179,6 +265,10 @@ const styles = StyleSheet.create({
   prompt: { borderRadius: 18, paddingHorizontal: 22, paddingTop: 22, paddingBottom: 72, gap: 8 },
   question: { fontSize: 14, fontWeight: "600" },
   answer: { fontSize: 23, lineHeight: 30, fontWeight: "700" },
+  composer: { borderRadius: 18, borderWidth: 1.5, padding: 12, gap: 10 },
+  composerInput: { minHeight: 64, borderRadius: 12, borderWidth: 1, padding: 10, fontSize: 15, textAlignVertical: "top" },
+  composerRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  composerSend: { height: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: "center" },
   basics: { borderRadius: 18, borderWidth: 1, padding: 16, gap: 10 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tag: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },

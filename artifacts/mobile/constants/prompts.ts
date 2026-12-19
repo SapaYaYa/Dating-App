@@ -23,7 +23,6 @@ export const PROMPT_LIST = [
   "Two truths and a lie...",
   "The best trip I've taken...",
   "My simple pleasures...",
-  "I'm looking for...",
   "My unpopular opinion...",
   "Together, we could...",
   "I'll know it's a match if...",

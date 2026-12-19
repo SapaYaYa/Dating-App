@@ -1,9 +1,10 @@
 import React from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { router } from "expo-router";
 
 import { GhostBadgeDot } from "@/components/GhostIcon";
 import { GreatChatDot, hasGreatChatBadge } from "@/components/GreatChatBadge";
-import { hasSlowToReplyBadge } from "@/components/SlowToReplyNotice";
+import { hasNegativeBadge } from "@/components/SlowToReplyNotice";
 import { useColors } from "@/hooks/useColors";
 import type { Match } from "@/constants/mockData";
 
@@ -11,6 +12,7 @@ interface Props {
   match: Match;
   onPress: () => void;
 }
+
 
 export function MessageItem({ match, onPress }: Props) {
   const colors = useColors();
@@ -22,16 +24,14 @@ export function MessageItem({ match, onPress }: Props) {
       style={[styles.container, { borderBottomColor: colors.border }]}
       activeOpacity={0.7}
     >
-      <View style={styles.avatarContainer}>
+      <TouchableOpacity style={styles.avatarContainer} onPress={() => router.push(`/profile/${match.profile.id}?from=chat`)} accessibilityLabel={`View ${match.profile.name}'s profile`} activeOpacity={0.8}>
         <Image source={{ uri: match.profile.images[0] }} style={styles.avatar} />
-        {hasSlowToReplyBadge(match.profile.badges) ? (
+        {hasNegativeBadge(match.profile.badges) ? (
           <GhostBadgeDot />
         ) : hasGreatChatBadge(match.profile.badges) ? (
           <GreatChatDot />
-        ) : (
-          <View style={[styles.onlineDot, { backgroundColor: colors.green }]} />
-        )}
-      </View>
+        ) : null}
+      </TouchableOpacity>
 
       <View style={styles.content}>
         <View style={styles.row}>

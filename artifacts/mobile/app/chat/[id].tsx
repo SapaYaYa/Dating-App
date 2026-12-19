@@ -22,25 +22,30 @@ import {
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MOCK_CHAT_MESSAGES, MOCK_MATCHES, type ChatMessage } from "@/constants/mockData";
+import {
+  MOCK_CHAT_MESSAGES,
+  MOCK_CITY_PROFILES,
+  MOCK_MATCHES,
+  MOCK_PROFILES,
+  type ChatMessage,
+  type Match,
+} from "@/constants/mockData";
+
+// "Say hi" on a match pop-up opens the chat by the person's profile id. Until
+// matches live on the server, a brand-new match starts an empty chat here.
+function newMatchFor(profileId: string | undefined): Match | undefined {
+  const profile = [...MOCK_PROFILES, ...MOCK_CITY_PROFILES].find((p) => p.id === profileId);
+  return profile ? { id: profile.id, profile, matchedAt: "Just now", unreadCount: 0 } : undefined;
+}
 import { useColors } from "@/hooks/useColors";
-import { blockProfile } from "@/utils/blocks";
 import { isProfileHidden } from "@/utils/hiddenProfiles";
 import { unmatchProfile } from "@/utils/unmatches";
 import { dismissSlowReplyNotice, isSlowReplyNoticeDismissed } from "@/utils/slowReplyDismissals";
 import ReportModal, { hasReported } from "@/components/ReportModal";
 import { ChatOptionsSheet } from "@/components/ChatOptionsSheet";
-import { GhostIcon } from "@/components/GhostIcon";
 import { hasGreatChatBadge } from "@/components/GreatChatBadge";
-import { ChatRatingCard } from "@/components/ChatRatingCard";
-import {
-  isConversationRateable,
-  shouldAskForRating,
-  type ChatRating,
-  type ChatRatingRecord,
-} from "@/constants/greatChat";
-import { getChatRatingRecord, saveChatRating, skipChatRating } from "@/utils/chatRatings";
-import { SlowToReplyNotice, hasSlowToReplyBadge } from "@/components/SlowToReplyNotice";
+import { NegativeBadgeIcon, SlowToReplyNotice, hasNegativeBadge } from "@/components/SlowToReplyNotice";
+import { BADGE_LABELS, isNegative, visibleBadges } from "@/constants/replyBadge";
 
 const MESSAGE_MAX = 280;
 const WAVE_COUNT = 22;
@@ -62,12 +67,13 @@ function getWaveformBars(seed: string): number[] {
   });
 }
 
+
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
-  const match = MOCK_MATCHES.find((m) => m.id === id);
+  const match = MOCK_MATCHES.find((m) => m.id === id) ?? newMatchFor(id);
   const initialMessages: ChatMessage[] = MOCK_CHAT_MESSAGES[id ?? ""] ?? [];
 
   // The list is inverted, so it needs newest-first; sample chats are oldest-first.
@@ -103,7 +109,7 @@ export default function ChatScreen() {
     }
   }, [match?.profile.id]);
 
-  const isSlowToReply = hasSlowToReplyBadge(match?.profile.badges);
+  const isSlowToReply = hasNegativeBadge(match?.profile.badges);
   // Start hidden so a dismissed bar doesn't flash before storage answers.
   const [slowReplyNoticeDismissed, setSlowReplyNoticeDismissed] = useState(true);
 
@@ -111,40 +117,6 @@ export default function ChatScreen() {
     if (!match || !isSlowToReply) return;
     isSlowReplyNoticeDismissed(match.profile.id).then(setSlowReplyNoticeDismissed);
   }, [match?.profile.id, isSlowToReply]);
-
-  // "How's your conversation going?" card. undefined = not loaded yet.
-  const [ratingRecord, setRatingRecord] = useState<ChatRatingRecord | null | undefined>(undefined);
-  const [ratingAnswered, setRatingAnswered] = useState(false);
-
-  useEffect(() => {
-    if (!match) return;
-    getChatRatingRecord(match.profile.id).then((record) => setRatingRecord(record ?? null));
-  }, [match?.profile.id]);
-
-  const showRatingCard =
-    ratingAnswered ||
-    (ratingRecord !== undefined &&
-      isConversationRateable(messages) &&
-      shouldAskForRating(ratingRecord ?? undefined, messages.length, Date.now()));
-
-  const handleRate = (rating: ChatRating) => {
-    if (!match) return;
-    Haptics.selectionAsync();
-    setRatingAnswered(true);
-    setRatingRecord((current) => ({ skips: current?.skips ?? 0, ...current, rating }));
-    saveChatRating(match.profile.id, rating).catch(() => {});
-  };
-
-  const handleSkipRating = () => {
-    if (!match) return;
-    setRatingRecord((current) => ({
-      ...current,
-      skips: (current?.skips ?? 0) + 1,
-      lastSkippedAt: Date.now(),
-      messagesAtLastSkip: messages.length,
-    }));
-    skipChatRating(match.profile.id, messages.length).catch(() => {});
-  };
 
   const handleDismissSlowReplyNotice = () => {
     if (!match) return;
@@ -346,14 +318,6 @@ export default function ChatScreen() {
     setOptionsVisible(true);
   };
 
-  const handleBlock = async () => {
-    if (!match) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    await blockProfile(match.profile.id);
-    setIsBlocked(true);
-    router.replace("/(tabs)/matches");
-  };
-
   const handleUnmatch = async () => {
     if (!match) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -374,26 +338,25 @@ export default function ChatScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
         {match && (
-          <TouchableOpacity style={styles.profileInfo} activeOpacity={0.8}>
+          <TouchableOpacity style={styles.profileInfo} activeOpacity={0.8} onPress={() => router.push(`/profile/${match.profile.id}?from=chat`)} accessibilityLabel={`View ${match.profile.name}'s profile`}>
             <Image source={{ uri: match.profile.images[0] }} style={styles.headerAvatar} />
             <View>
               <View style={styles.headerNameRow}>
                 <Text style={[styles.headerName, { color: colors.foreground }]}>{match.profile.name}</Text>
-                {isSlowToReply && (
-                  <View accessibilityRole="image" accessibilityLabel="Slow to reply badge">
-                    <GhostIcon size={16} color={colors.slowReply} />
+                {visibleBadges(match.profile.badges).filter(isNegative).map((b) => (
+                  <View key={b} accessibilityRole="image" accessibilityLabel={`${BADGE_LABELS[b]} badge`}>
+                    <NegativeBadgeIcon badge={b} size={16} color={colors.slowReply} />
                   </View>
-                )}
+                ))}
                 {hasGreatChatBadge(match.profile.badges) && (
                   <View accessibilityRole="image" accessibilityLabel="Great Chat badge">
-                    <Feather name="message-square" size={15} color={colors.greatChat} />
+                    <Feather name="message-square" size={15} color={colors.badgeGreatText} />
                   </View>
                 )}
               </View>
-              <Text style={[styles.headerSub, { color: colors.green }]}>Online</Text>
             </View>
           </TouchableOpacity>
         )}
@@ -415,6 +378,7 @@ export default function ChatScreen() {
         <View style={styles.slowReplyNotice}>
           <SlowToReplyNotice
             name={match.profile.name}
+            badges={match.profile.badges}
             variant="chat"
             onDismiss={handleDismissSlowReplyNotice}
           />
@@ -433,14 +397,7 @@ export default function ChatScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.messageList, { paddingBottom: 16 }]}
           ListHeaderComponent={
-            showRatingCard && match ? (
-              <ChatRatingCard
-                name={match.profile.name}
-                answered={ratingAnswered}
-                onRate={handleRate}
-                onSkip={handleSkipRating}
-              />
-            ) : messages.length === 0 && match ? (
+            messages.length === 0 && match ? (
               // Until the first message: their match note, if they wrote one.
               <View style={styles.chatStart}>
                 {match.profile.matchNote ? (
@@ -597,7 +554,6 @@ export default function ChatScreen() {
           name={match.profile.name}
           onClose={() => setOptionsVisible(false)}
           onReport={() => setReportModalVisible(true)}
-          onBlock={handleBlock}
           onUnmatch={handleUnmatch}
         />
       )}

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BigHeart, InfinityHeart, TwoHearts } from "@/components/BrandArt";
+import { BigHeart, InfinityHeart, LevelUpBadge, TwoHearts } from "@/components/BrandArt";
 import { STORY_TITLE } from "@/constants/story";
 import { useColors } from "@/hooks/useColors";
 
@@ -14,7 +14,7 @@ const CARDS = [
   {
     art: "infinity",
     title: STORY_TITLE,
-    body: "Finiti comes from affinity, the natural pull between two people, and infinity, forever. It's attraction that's meant to last.",
+    body: "finiti comes from affinity, the natural pull between two people, and infinity, forever. It's attraction that's meant to last.",
   },
   {
     art: "heart",
@@ -27,7 +27,7 @@ const CARDS = [
     body: "Then you can chat.",
   },
   {
-    art: "infinity",
+    art: "levelup",
     title: "Reply, and you'll rise",
     body: "Good conversations earn badges, levels and perks.",
   },
@@ -61,7 +61,7 @@ export function WelcomeSheet({ onDone }: { onDone: () => void }) {
       <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24 }]}>
         <View style={styles.topRow}>
           {!last ? (
-            <TouchableOpacity onPress={onDone} style={styles.skip} accessibilityRole="button" accessibilityLabel="Skip welcome">
+            <TouchableOpacity onPress={onDone} style={[styles.skip, { outlineStyle: "none" } as any]} accessibilityRole="button" accessibilityLabel="Skip welcome">
               <Text style={[styles.skipText, { color: colors.mutedForeground }]}>Skip</Text>
             </TouchableOpacity>
           ) : (
@@ -73,6 +73,8 @@ export function WelcomeSheet({ onDone }: { onDone: () => void }) {
           <View style={styles.art}>
             {card.art === "pair" ? (
               <TwoHearts size={170} />
+            ) : card.art === "levelup" ? (
+              <LevelUpBadge size={170} />
             ) : card.art === "heart" ? (
               <BigHeart size={170} />
             ) : (

@@ -33,27 +33,27 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Reset password flow.
 - [ ] Sign out returns to the login screen.
 
-### Finiti look (name, colors, art)
-- [ ] The app is called Finiti everywhere: Discover header ("finiti" with the
-      ∞ badge), sign-in screen ("finiti", "Find your person.", "Why
-      Finiti?"), and the app name on a phone.
-- [ ] Light mode: snow-white background, orange buttons with white text,
-      deep-sea blue logo and active tab.
-- [ ] Dark mode (phone set to dark): night-blue background, bright orange
-      buttons with dark text, ice-blue logo and active tab; all text
-      readable.
-- [ ] Placeholder art until Guru is designed: an ∞ with a heart (welcome,
-      empty Discover, empty Likes tab, "Why Finiti?"), two hearts (match
-      pop-ups), a heart on a round badge (like buttons), a heart outline
-      (Likes tab icon). All readable in light and dark mode.
-- [ ] Nowhere says Gentoo, pebble, Gus or penguin. Likes are "likes", the
-      tab is "Likes", and a match shows "It's a match!".
+### finiti look (name, colors, art)
+- [ ] The name is lowercase "finiti" everywhere people read it (Discover
+      header, sign-in, Why finiti?, Help, Safety, the app name on a phone).
+- [ ] Opening the app shows the navy splash with the ribbon and "finiti".
+- [ ] Light mode: white background, blue buttons with white text, blue logo
+      and active tab. Dark mode (phone set to dark): night-blue background,
+      light-blue buttons with dark text. All text readable in both.
+- [ ] Headings and buttons use sentence case ("Edit profile", not "Edit
+      Profile"); section bands in capitals stay.
+- [ ] Every back button is a left chevron.
+- [ ] Switch knobs are white when on and off.
+- [ ] Typing in any text box (report, like comment, prompts, bio, match
+      note, chat) never shows a black outline pressed against the text.
+- [ ] Nowhere says Gentoo, pebble, Gus or penguin.
 
 ### Dating safety notice
-- [ ] Profile > Privacy & Safety opens "Dating safely on Finiti": the
-      statement "Finiti does not conduct criminal background screenings of
+- [ ] Profile > Privacy & Safety opens "Dating safely on finiti": the
+      statement "finiti does not conduct criminal background screenings of
       its members.", 8 numbered safety tips (the first: "There is no
-      substitute for acting with caution..."), and how to report and block.
+      substitute for acting with caution..."), and "Reporting and unmatching"
+      (unmatch or report from the ••• menu).
       Back returns to Profile. Readable in light and dark mode.
 - [ ] Sign-up (real app only, needs Clerk): step 7 of 7, "Dating safely",
       shows the same statement and tips, then two checkboxes: "I
@@ -72,7 +72,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
       can't do it). On opening, the app asks the store for the person's age
       range; on iPhone (iOS 26+) the system may ask the person to share it.
 - [ ] Store says under 18 (or Android "supervised" child account): the
-      "Finiti is for adults only" screen shows instead of the app, naming
+      "finiti is for adults only" screen shows instead of the app, naming
       Apple or Google Play, and nothing else can be reached.
 - [ ] Store says 18+: the app opens normally.
 - [ ] No answer (person declines to share, region not covered yet, iOS
@@ -88,27 +88,28 @@ private/incognito window to start fresh. To test kilometers, set your phone
       preview opens), the welcome covers the screen: 4 cards with art, dots
       for which card you're on, Next, and Skip (top right; not on the last
       card). Readable in light and dark mode.
-- [ ] Card 1 "Why Finiti?" / "Finiti comes from affinity, the natural pull
+- [ ] Card 1 "Why finiti?" / "finiti comes from affinity, the natural pull
       between two people, and infinity, forever. It's attraction that's
       meant to last." (∞ heart); card 2 "Likes are how you show interest" /
       "You get 5 a day, so make each one count." (a heart); card 3 "Like
       them back and it's a match" / "Then you can chat." (two hearts); card
-      4 "Reply, and you'll rise" with "Start exploring" (∞ heart).
-- [ ] Sign-in screen (real app only): a "Why Finiti?" link under "Find your
-      person." opens the "Why Finiti?" screen (∞ heart and the story); Back
+      4 "Reply, and you'll rise" with "Start exploring" (level-up badge).
+- [ ] Sign-in screen (real app only): a "Why finiti?" link under "Find your
+      person." opens the "Why finiti?" screen (∞ heart and the story); Back
       returns to sign-in.
 - [ ] Start exploring or Skip closes it, and it never shows again on that
       phone, even after reloading.
-- [ ] Badge messages (Slow to reply warning, Great Chat) wait until the
-      welcome is closed, then show as before.
+- [ ] Badge messages (matches waiting, got a reply badge, earned a good
+      badge) wait until the welcome is closed.
 - [ ] Deleting the account clears it, so a new account on the same phone
       sees it again.
 
 ### Notification settings
-- [ ] Profile > Account > Notifications opens a screen (no longer a single
-      switch) with four switches, all on at first: New matches, Messages,
-      Likes (at most once a day), Slow to reply reminders (at most once a
-      day). Readable in light and dark mode.
+- [ ] Profile > Account > Notifications has five switches, all on at
+      first: New matches (person-plus icon), Messages, Likes (heart icon,
+      at most once a day), Reply reminders ("When matches are waiting on
+      you or a badge is close, at most once a day") and Level ups. Chevron
+      back. Readable in light and dark mode.
 - [ ] Turning switches off sticks after leaving and coming back, and after
       reloading.
 - [ ] The quiet hours note (10pm to 8am) and the "use your phone's
@@ -116,18 +117,19 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] No notifications are sent yet; sending comes with the server's
       matches and chat.
 
-### Help & Support
-- [ ] Profile > Account > Help & Support opens the help screen with 6
-      sections (About Finiti, Likes and matches, Your profile, Levels,
-      points and challenges, Safety, Your account). "Why is it called
-      Finiti?" shows the Finiti story (affinity + infinity). Back returns to Profile. Readable
-      in light and dark mode.
+### Help & support
+- [ ] Profile > Account > Help & support opens the help screen with 6
+      sections (About finiti, Likes and matches, Your profile, Levels, XP
+      and challenges, Safety, Your account). Chevron back. The answers match
+      the public help page word for word, including the three badge
+      questions, "How do challenges work?" and "How do I report or unmatch
+      someone?".
 - [ ] Tapping a question shows its answer; tapping another closes the first.
 - [ ] Answers match the app's real numbers (5 likes a day, 6 at level 5;
       3 per ad, up to 3 ads a day; free undo from level 4; home city every
       30 days).
 - [ ] Contact us opens the phone's mail app to help@[domain] with
-      the subject "Finiti help" and the app version at the bottom (phones
+      the subject "finiti help" and the app version at the bottom (phones
       only; the browser preview may not open mail).
 - [ ] The app version shows under Contact us.
 
@@ -138,7 +140,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Pause my account: the card changes to "Your account is paused" with
       an Unpause button; the Profile row shows "Paused"; a "Your account is
       paused" banner shows on Profile and Discover. You can still browse
-      Discover while paused.
+      Discover while paused, but not like anyone.
 - [ ] The banner's Unpause button (or the one on the screen) unpauses and
       the banner disappears. Paused stays paused after reloading.
 - [ ] Delete my account opens "Why are you leaving?" with 6 optional
@@ -149,36 +151,50 @@ private/incognito window to start fresh. To test kilometers, set your phone
       App Store (iPhone) or Google Play (Android) subscriptions page.
 - [ ] Continue asks "Delete your account for good?" with Delete my account
       and Keep my account. Keep my account returns to Profile.
+- [ ] The pause card says your reply clock stops and matches aren't told
+      you're away. The delete text says "likes, XP and levels".
+- [ ] While paused: the banner says "New people can't see you, and your
+      reply clock is stopped. Your matches and chats are still here." The
+      hearts in Discover are gray; tapping one opens "You're paused" with
+      Unpause and Cancel. "Like back" on the Likes tab does the same. You
+      can still scroll and pass.
 - [ ] Demo: Delete my account wipes everything saved on the device and
       starts over with the demo profile.
 
 ### Discover (scroll)
-- [ ] One person at a time as a scrolling profile: first photo with name and
-      age, then the basics card, then answers and photos alternating.
-- [ ] Basics card: Great Chat and "Both in ..." tags (no Verified tag while
-      photo verification is off); Lives in,
-      distance, job, bio and interests. No song, Spotify or Instagram
-      anywhere (music is on hold).
+- [ ] One person at a time: their name (no age) above the first photo, the
+      bio in its own box right under it, then the Basics card, then answers
+      and photos alternating.
+- [ ] Basics card: good badges at the top (green Quick replier, Always
+      replies, Keeps it going; violet Great Chat, shown alone when they have
+      it), then age, Lives in, distance, job, ethnicity, Looking for,
+      education, height, religion, then pills (drinking, smoking, pets and
+      the rest) and Interests. Anything they left blank isn't shown. No
+      reply badges (ghost or hourglass) anywhere in Discover.
 - [ ] Every photo and every answer has a heart (like) button; there's no
       swiping.
-- [ ] A like button opens the like panel showing that photo or answer,
-      with an optional note (140 characters, counter), "Send [name] a like"
-      and "N likes left today". With a note it says "Send like with note".
-      Cancel sends nothing.
-- [ ] Sending a like moves to the next person, starting at the top, with a
-      "Like sent to ..." message; the likes counter in the header goes
-      down.
-- [ ] At 0 likes: the blue "Out of likes" bar shows with a "+3 likes"
-      button, and the panel shows "Watch an ad for 3 more likes" instead of
-      Send. After 3 ads in a day, both say to complete a challenge instead.
+- [ ] Tapping a heart turns it solid and opens a comment box right under
+      that photo or answer: "Add a comment for [name] (optional)", a
+      140-character counter, Cancel, and "Send like" (or "Send with comment"
+      once you type). The ✕ hides while the box is open. Cancel sends
+      nothing.
+- [ ] Sending moves to the next person with "Like sent to ...", and the
+      header's like count goes down.
+- [ ] At 0 likes, the comment box button becomes "Watch ad for 3 likes"
+      with "Your comment stays here"; after the ad the comment is still
+      there to send. After 3 ads that day it becomes "See challenges" with
+      "They come back at midnight". The blue bar at the top uses the same
+      wording.
 - [ ] X passes to the next person; nothing in the profile is hidden behind
       it for long (you can scroll past it).
-- [ ] On a match, the pop-up shows two hearts, "It's a match!" and "You and
-      [name] liked each other."; "Say hi to [name]" and "Keep looking" both
-      work.
+- [ ] On a match: two hearts, "It's a match!", the person's badges as big
+      icons with names only (good ones green or violet, reply badges gray),
+      "Say hi to [name]" opens your chat with them, "Keep looking" closes.
 - [ ] Undo (the arrow next to X) brings back the last passed person: free at
       level 4+, and below level 4 it's marked "AD" and plays an ad first
       (5 a day, then it disappears).
+- [ ] The sponsored card (every 15 profiles) shows a full sample ad with
+      "Sponsored" and a "Next profile" button.
 - [ ] Blocked and unmatched people never appear.
 
 ### Discover filters and distance
@@ -205,11 +221,13 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] "Use My Location" with location denied or unavailable (always the case
       in the preview) turns on anyway with "Couldn't get your location, so
       using your home city (...)" and returns to your local deck.
-- [ ] Picking a different city within a week shows the "browse a new city
-      again on ..." message; the same city or your location is still allowed.
-- [ ] That message has "Watch 2 short ads to browse ... now". After both ads
-      the city changes and a new week starts. Only once a week: next time the
-      message says this week's ad was already used, with no button.
+- [ ] Picking a different city within a week shows a box "One new city a
+      week": "You can pick a new city on [date]. Until then, browse [city]
+      or your own area." with a blue "Watch 2 ads to browse [city] now".
+      After both ads the city changes and a new week starts.
+- [ ] A second time that week, the box adds "You've already skipped the
+      wait this week." and has no button.
+- [ ] The same city or your location is always allowed.
 - [ ] Profile → Home city: change it, then reopening says it's locked for a
       month with the next date.
 - [ ] "Lives in City, ST" appears on cards, full profiles and in Likes.
@@ -226,16 +244,20 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Tapping one opens their full profile with what they gave the like to
       at the top; X and "Give a like back" are fully visible (no tab bar
       over them).
-- [ ] "Give a like back" shows the "It's a match!" pop-up; X removes them.
-- [ ] Report note: a reason is required before Report note works; Cancel
-      reports nothing; after reporting, the like disappears with a thank-you
-      message and stays gone after leaving and coming back.
+- [ ] "Give a like back" shows the match pop-up with the person's badges (icons
+      and names only); "Say hi to [name]" opens your chat with them; "Back
+      to Likes" closes.
+- [ ] Report this note: "What's wrong with it? [name] won't know it was
+      you.", 6 reasons (one required), "Reporting also removes [name]...",
+      and "Send report". Afterwards "Report sent. We'll review [name]'s
+      note. You won't see each other on finiti again." The person is gone
+      from Likes and never shows in Discover.
 - [ ] Notes from someone you block afterwards disappear with their like.
 
 ### Matches and chat
 - [ ] New Matches row and Conversations list show the right people.
-- [ ] Ghost badge on Slow to reply matches; Great Chat badge on Great Chat
-      matches; neither on others.
+- [ ] Reply badges (gray ghost, gray hourglass) and good badges show on
+      matches; none on people without them.
 - [ ] Messages read oldest at the top, newest at the bottom; a sent message
       appears at the bottom.
 - [ ] No ice-breakers anywhere (chat, profiles, Matches).
@@ -247,47 +269,43 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Message length limit is enforced.
 - [ ] Sending a text or voice message doesn't change your points (XP).
 
-### Report, block and unmatch
-- [ ] Chat "..." menu shows Report, Block and Unmatch on iOS, Android and web.
-- [ ] Block and Unmatch ask to confirm; Cancel does nothing.
-- [ ] Block: back to Matches, the person is gone everywhere (Discover, Likes,
-      Matches, boards).
-- [ ] Unmatch: same, the person is gone everywhere.
+### Report and unmatch
+- [ ] Chat "..." menu has two choices: Unmatch [name] ("End the chat. You
+      won't see each other again.") and Report [name] ("Tell us about a
+      problem. This also unmatches you."). No Block. Same on a match's full
+      profile.
+- [ ] Unmatch asks "Unmatch [name]? Your chat ends and you won't see each
+      other on finiti again. [name] won't get a notification."; Cancel does
+      nothing; Unmatch removes them everywhere.
 - [ ] The "..." button reads "More options" to screen readers.
-- [ ] Report reasons: Fake Profile, Harassment, Spam, Inappropriate
-      Photos, Violence, Catfishing, Impersonation, Underage, and Scam or
-      asking for money. All 9 fit on a normal phone; on a small phone the
-      list scrolls and shows a scroll bar.
-- [ ] Report: pick a category, add a note, submit (needs the server; fails
-      in the preview). The confirmation says they've been blocked; Done
+- [ ] Report: "What's going on? [name] won't know it was you.", 8 reasons
+      (Fake profile or catfish; Harassment or threats; Sexual photos or
+      messages; Hate speech; Scam, spam or asking for money; Under 18;
+      Something that happened in person; Something else) and "In danger
+      right now? Call 911". The list fits or scrolls on a small phone.
+- [ ] Details step: "Tell us what happened (optional)", 500-character
+      counter, "Reporting also unmatches [name]..." above "Send report".
+      Needs the server; fails in the preview. Then "Report sent" and Done
       leaves the chat.
 
-### Slow to reply badge
-- [ ] Others see it only after matching: match pop-up notice, chat warning
-      bar, ghost by the name, ghost on the photo in Matches. Never on Discover.
+### Badges
+- [ ] Reply badges are gray: ghost "Often doesn't reply" and hourglass
+      "Slow to reply". Others see them only after matching (match pop-up,
+      chat, Matches), never in Discover. Good badges show everywhere,
+      including Discover.
 - [ ] Wording uses the person's name, never "he/she/her".
-- [ ] Closing the chat warning bar keeps it closed for that person; the ghost
-      by the name stays.
-- [ ] Your own: the one-time "You've earned the badge" message, the profile
-      card with "6 of 8 unanswered", and "See matches".
-- [ ] Waiting on you: Reply and Unmatch clear matches; after 2, the badge goes
-      away and the wording switches to the warning.
-- [ ] The advance warning appears once when reaching 3 unanswered without the
-      badge (needs a fresh start or the server to see in full).
-
-### Great Chat badge
-- [ ] Shown before and after matching: "Great Chat" on
-      Discover cards, on the full profile, by the name in chat, on the photo
-      in Matches.
-- [ ] Your own card shows no numbers, only the badge and a short explanation.
-- [ ] Late replies to waiting matches never earn Great Chat.
-- [ ] Rating card ("How's your conversation with Jake going?") appears inside
-      a chat with 10+ messages and 4+ from each person, and nowhere else.
-- [ ] Great / Okay / Not great each save and show "Thanks! Jake won't see your
-      answer." Reopening the chat never asks again.
-- [ ] Not now hides it; it comes back once, 3+ days later, only if there are
-      new messages; a second Not now hides it for good.
-- [ ] Never asked after a block, report or unmatch.
+- [ ] Your Profile shows your badge icons by your name and a "Your badges"
+      card: earned ones in color with a check, the rest gray with a hint
+      and progress ("Long chats: 2 of 3", "2 of 4 weeks"). No percentages.
+      With a reply badge, it shows that badge, how to clear it, and that
+      your good badges are hidden.
+- [ ] One-time messages: "3 matches are waiting on you" (warns about Often
+      doesn't reply); "You got the ... badge" (gray, says good badges are
+      hidden); "You earned [badge]!" for each good badge (main button
+      "Nice!", link "See my badges"); Great Chat explains the 4-week rule.
+- [ ] Waiting on you: Reply and Unmatch clear matches; clearing them all
+      removes Often doesn't reply.
+- [ ] No "rate this chat" card anywhere.
 
 ### Boards switched off (launch setting)
 - [ ] With `BOARDS_ENABLED` false (`constants/features.ts`): 5 tabs
@@ -337,10 +355,19 @@ private/incognito window to start fresh. To test kilometers, set your phone
       there after leaving and coming back.
 - [ ] Sample match notes show in the "It's a match!" pop-up (Discover and
       Likes) and under New Matches.
-- [ ] My Prompts shows your 3 answers; Edit prompts opens the editor; Save
+- [ ] My prompts shows your 3 answers; Edit prompts opens the editor; Save
       stays disabled until all 3 have answers; saved answers show on Profile.
-- [ ] Edit Profile (Account section, the My Bio card, or Add/Edit under My
-      Interests) opens the editor with your current bio and interests.
+- [ ] Edit profile (Account section, the My bio card, or Add/Edit under My
+      interests) opens the editor with your current bio and interests.
+- [ ] My prompts: Change opens "Choose a prompt" with a "Replacing [prompt].
+      Your answer to it will be cleared." box and a Cancel button. "I'm
+      looking for..." isn't in the list.
+- [ ] Edit profile has a Basics section on top, in 5 groups. Each row opens
+      a picker with Clear and Done; some allow several answers. Smoking asks
+      which kinds, then how often for each (Rarely, Socially, Regularly,
+      Daily). Drinking: Never, Rarely, Socially, Regularly, Daily, Sober.
+      Religion has Other and Prefer not to say, no Centrist. Saved answers
+      show on your profile's Basics card; blank ones don't.
 - [ ] Bio stops at 150 characters and the counter matches; saved bio shows
       in My Bio and is still there after reloading.
 - [ ] Interests: pick up to 5 from the list; tapping a 6th shows the limit
@@ -352,13 +379,16 @@ private/incognito window to start fresh. To test kilometers, set your phone
       Verified tag on Discover cards, and no "Verified profiles only" filter
       (an old saved filter is ignored and not counted).
 - [ ] There's no Profile Strength score on Profile.
-- [ ] Level, streak and Priority (level 5+) badges show correctly.
+- [ ] Profile has no streak pill and no gear button, and has a "Preview my
+      profile" button. Level and Priority (level 5+) show correctly.
 
 ### Challenges
-- [ ] Completing a challenge marks it done and adds the right number of
-      likes and points.
-- [ ] Level goes up with points. Level names: Listener, Confidant,
-      Companion, Partner, Soulmate.
+- [ ] No "Mark complete" buttons: challenges complete on their own.
+- [ ] Finishing one shows a top banner "Challenge complete: [name]" with
+      the XP and likes earned; tapping it opens Challenges. A dot shows on
+      the Challenges tab until you open it.
+- [ ] Leveling up shows "You're now a [Level]!" with what it unlocks. Level
+      names: Listener, Confidant, Companion, Partner, Soulmate.
 
 ### Ads (fake ads in the preview)
 - [ ] Rewarded ads show "Ad" (or "Ad 1 of 2"), count down 5 seconds each,
@@ -366,12 +396,17 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Closing an ad early asks to confirm; Leave gives no reward and doesn't
       use up a daily ad.
 - [ ] Extra likes: +3 likes per ad, 3 ads a day. Watching from the
-      like panel reopens it with your note still there.
+      comment box keeps your comment there to send.
 - [ ] Completing a challenge gives its likes with no offer to double them.
 - [ ] Discover shows a "Sponsored" card after every 15 profiles (given a
-      like or passed), even when out of likes; Continue moves on.
+      like or passed), even when out of likes; "Next profile" moves on.
 - [ ] Boards show a "Sponsored" post after every 15 posts.
 - [ ] Daily ad limits reset at midnight; the city skip resets after 7 days.
+
+### Crash screen
+- [ ] If the app hits an error, it shows the ∞ heart, "Something went
+      wrong", "Sorry about that. Reload finiti to keep going. Your matches
+      and chats are safe." and a "Reload finiti" button that reloads.
 
 ### Demo mode (preview only)
 - [ ] Opens signed in as the sample user, Alex.
@@ -414,6 +449,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
       and signs the person out. Signing in with the same email afterwards
       starts a brand-new account.
 - [ ] Reports made by or about the person are kept.
+- [ ] The server refuses likes and likes back from a paused person.
 - [ ] The reason, if chosen, is saved once in `account_deletions` with no
       link to the person.
 - [ ] If removing the sign-in account fails, the app shows "Your data was
@@ -461,9 +497,11 @@ private/incognito window to start fresh. To test kilometers, set your phone
       with local likes, showing which photo or answer was liked and the note.
 - [ ] Prompts save on the server and show to others; a profile can't be
       created without 3 answered prompts.
-- [ ] Note reports (with their reason) reach your team; the reported like
-      stays hidden on every device.
+- [ ] Note reports (with their reason) reach your team, and the person is
+      removed for the reporter on every device.
 - [ ] Liking back creates a match for both people.
+- [ ] Liking someone in Discover who already liked you makes a match right
+      away and removes them from your Likes.
 - [ ] Your match note reaches the person you matched with: it shows in
       their match pop-up and under New Matches.
 - [ ] Your match note never shows to someone you haven't matched with
@@ -471,11 +509,12 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Messages send and arrive in real time on both phones.
 
 ### Safety
-- [ ] Report saves on the server and blocks the person, in one step.
-- [ ] Block and unmatch save on the server; the person disappears for both
-      people, on every device.
-- [ ] Blocking or unmatching twice doesn't error.
-- [ ] You can't report, block or unmatch yourself.
+- [ ] Report saves on the server with one of the 8 new reasons, and
+      unmatches the person in the same step.
+- [ ] Unmatch saves on the server; the person disappears for both people,
+      on every device.
+- [ ] Unmatching twice doesn't error.
+- [ ] You can't report or unmatch yourself.
 - [ ] Board and post reports reach your team.
 
 ### Report review
@@ -503,14 +542,13 @@ private/incognito window to start fresh. To test kilometers, set your phone
       sending fails, it tries again within the hour.
 
 ### Badges
-- [ ] Slow to reply is calculated on the server from real messages: 3+ days
-      unanswered, last 2 weeks, 5+ and over 60%, warning at 3.
-- [ ] A late reply, unmatch, block or report clears an unanswered match.
-- [ ] Great Chat is calculated on the server: timely replies (within 24
-      hours), long balanced conversations, and ratings over 30 days.
-- [ ] Ratings are saved on the server and never shown to the person rated.
-- [ ] Badges show for other people based on the server, not sample data.
-- [ ] The warning and "earned" messages are based on real numbers.
+- [ ] All six badges are calculated on the server from real messages, with
+      the rules in the go-live checklist.
+- [ ] A reply badge hides every good badge until it clears; each good badge
+      needs 5+ chats.
+- [ ] Time while paused doesn't count toward a reply badge.
+- [ ] Discover never receives anyone's reply badges.
+- [ ] The one-time badge messages are based on real numbers.
 
 ### Community
 *Only when `BOARDS_ENABLED` is true (not at launch).*

@@ -51,6 +51,21 @@ Check items off as they're done.
 - [ ] Set `ADMIN_TOKEN` to a long random secret (24+ characters) to turn on
       the admin addresses; keep it private.
 - [ ] Send yourself a test digest and a test serious report before launch.
+- [ ] Change the server's report reasons (`lib/api-spec/openapi.yaml`, then
+      regenerate the API code) to the app's 8: Fake profile or catfish;
+      Harassment or threats; Sexual photos or messages; Hate speech; Scam,
+      spam or asking for money; Under 18; Something that happened in
+      person; Something else. No reports exist yet, so nothing to convert.
+      Decide which ones count as SERIOUS in the digest (today: Harassment,
+      Violence, Inappropriate Photos, Underage, Scam).
+- [ ] Note reports use their own 6 reasons: Rude or insulting; Sexual or
+      explicit; Harassment or threats; Hate speech; Scam, spam or asking for
+      money; Something else.
+- [ ] Until the server has the new reasons, the app sends each report with
+      the nearest old reason and starts the note with "Reason: <new
+      reason>" (`SERVER_CATEGORY` in
+      `artifacts/mobile/components/ReportModal.tsx`). Remove that mapping
+      once the server takes the 8 reasons.
 - [ ] Discover must also hide auto-hidden people once Discover comes from
       the server's real profiles (`GET /profiles` already does).
 - [ ] Later: a simple review page instead of the admin addresses, and
@@ -74,8 +89,14 @@ Check items off as they're done.
       notifications in a phone build, ask permission at a sensible moment
       (e.g. after the first match), save each phone's push token on the
       server, and send: new match and new message right away; likes
-      bundled at most once a day; Slow to reply reminder at most once a day
-      before the badge would appear.
+      bundled at most once a day; a reply reminder at most once a day when
+      matches are waiting on you or a reply badge is close; and a level-up
+      message ("You're now a <Level>!") each time someone levels up.
+- [ ] Add the two new switches to `notification_settings`: "Reply
+      reminders" (replaces "Slow to reply reminders") and "Level ups".
+- [ ] The "Level ups" switch is saved only on the phone today
+      (`artifacts/mobile/utils/notificationSettings.ts`); move it to the
+      server with the other switches.
 - [ ] Respect each person's switches (`notification_settings`; no row means
       all on) and quiet hours, 10pm to 8am in their time zone (hold until
       8am).
@@ -103,6 +124,10 @@ Check items off as they're done.
       to `DELETE /profiles/me` in `artifacts/api-server/src/routes/account.ts`.
 - [ ] Discover must also hide paused people once Discover comes from the
       server's real profiles (`GET /profiles` already does).
+- [ ] While someone is paused, the server refuses their new likes and likes
+      back (the app already turns the hearts off), and their reply clock
+      stops: chats that wait while they're paused don't count toward a
+      reply badge. Matches aren't told they're away.
 - [ ] Bans: when banning exists, keep a minimal ban record (not the profile)
       after the banned person deletes their account, so they can't rejoin.
 - [ ] Publish the web deletion page (`docs/legal/DELETE_ACCOUNT_PAGE.md`) at
@@ -119,13 +144,13 @@ These screens still run on sample data (`MOCK_*` in
 - [ ] **Discover:** load real profiles from `GET /profiles` instead of
       sample profiles.
 - [ ] **Matches and chat:** store matches and messages on the server, and
-      load them in the app. Both badges depend on this.
+      load them in the app. All badges depend on this.
 - [ ] **Likes:** load real likes.
 - [ ] **Community:** not launching (boards are switched off); wire them to
       real data when they're turned on.
 - [ ] **Challenges (launching, real):** build the challenges in
-      `CHALLENGES_PLAN.md` on the server and remove the "Mark Complete"
-      button (see "Challenges and levels" below). The server already stores
+      `CHALLENGES_PLAN.md` on the server (see "Challenges and levels"
+      below). The server already stores
       points in `user_progress`; until challenges are real, everyone on the
       server is level 1. Needs likes and messages on the server first.
 - [x] **Photo minimum:** the server accepts 3-8 photos, matching sign-up and
@@ -140,6 +165,23 @@ These screens still run on sample data (`MOCK_*` in
       to 5 interests from the list in `artifacts/mobile/constants/profileFields.ts`
       (the server currently allows longer bios and 20 free-text interests).
 
+## Basics (profile details)
+
+- [ ] Add the Basics fields to profiles on the server, all optional (blank
+      means hidden): job, education, height, ethnicity, sexual orientation,
+      body type, tattoos, piercings, looking for, intimacy, family plans,
+      has kids, drinking, smoking (type and how often), working out, eating
+      habits, pets, religion, political views, zodiac, personality,
+      communication style, conflict style, household chores. Several allow
+      more than one answer; the answer lists are `OPTS` in
+      `artifacts/mobile/components/FilterModal.tsx`, shared by Filters and
+      Basics.
+- [ ] Make Discover filters use these fields on the server (today filters
+      ask about things profiles don't have).
+- [ ] Ethnicity, religion, sexual orientation and political views are
+      sensitive personal data: have a lawyer review how they're asked,
+      stored and shown, and add them to the Privacy Policy before launch.
+
 ## Scroll Discover, likes and prompts
 
 - [ ] Store prompts on the server (3 per profile, question from the list,
@@ -150,8 +192,15 @@ These screens still run on sample data (`MOCK_*` in
       notes aren't sent anywhere.
 - [ ] Load real likes into the Likes tab, including what was liked and the
       note.
-- [ ] Send note reports, with their reason, to your team for review; keep
-      the reported like hidden for the reporter on every device.
+- [ ] Mutual likes: liking someone in Discover who already liked you makes a
+      match right away and removes them from your Likes tab. Confirm that
+      someone who already liked you can still appear in your Discover stack,
+      and that liking them there makes the match instead of sending a second
+      like. Liking back from the Likes tab also makes a match and, as in the
+      app today, doesn't use a daily like.
+- [ ] Send note reports, with their reason, to your team for review.
+      Reporting a note also removes the person for the reporter, the same
+      as any report (both directions, every device).
 - [ ] Hide likes and notes from people the user has blocked or unmatched,
       including ones sent before the block.
 
@@ -202,38 +251,43 @@ These screens still run on sample data (`MOCK_*` in
 - [ ] Replace the fixed US city and ZIP lists with a real city search that
       covers cities worldwide and returns coordinates.
 
-## Slow to reply badge
+## Badges
 
-- [ ] Track unanswered matches on the server: the other person's last
-      message is 3+ days old with no reply, and no unmatch, block or report.
-- [ ] Calculate the badge on the server using the rule in
-      `artifacts/mobile/constants/replyBadge.ts` (last 2 weeks, 5+ unanswered
-      and over 60%, warning at 3).
-- [ ] Return each profile's badges from the API, and show those in the app
-      instead of the sample badges.
-- [ ] Send the warning and "you've earned the badge" messages based on the
-      server's numbers (and decide whether they should also be push
-      notifications).
+Two reply badges (only matches see them, never anyone in Discover) and four
+good badges (everyone sees them, including in Discover). Update the rules in
+`artifacts/mobile/constants/replyBadge.ts` and
+`artifacts/mobile/constants/greatChat.ts` to match, and calculate them on
+the server.
+
+- [ ] Record when each message is sent and by whom. Only chats where the
+      other person sent the last message count toward reply badges; new
+      matches with no messages don't count.
+- [ ] Slow to reply (hourglass): of someone's last 10 replies (within about
+      2 months, at least 5 replies to judge), 5 or more came 3+ days late.
+      It clears once they reply within 3 days enough times.
+- [ ] Often doesn't reply (ghost): 3 or more chats left 7+ days without a
+      reply. It clears when they reply to or unmatch all of them.
+- [ ] Quick replier: replied within 24 hours to at least 8 of every 10
+      matches who messaged, over the last 2 weeks.
+- [ ] Always replies: no match who messaged waited more than 3 days, over
+      the last 2 weeks.
+- [ ] Keeps it going: 3 or more chats with 30+ messages, 12+ from each
+      person, each going on for 3+ different days.
+- [ ] Great Chat: held Quick replier, Always replies and Keeps it going at
+      the same time for 4 weeks in a row. Others then see only Great Chat.
+      No ratings (the chat rating card is already gone from the app).
+- [ ] Each good badge needs at least 5 chats to judge. Any reply badge hides
+      all good badges until it clears.
+- [ ] Pausing stops the clock: chats that wait while someone is paused
+      don't count.
+- [ ] Return each profile's badges from the API and show those instead of
+      the sample badges. Never send reply badges with Discover profiles;
+      confirm no reply badge appears anywhere in Discover.
+- [ ] Send the one-time badge messages (matches waiting, got a reply badge,
+      earned each good badge) from the server's numbers.
 - [ ] "Waiting on you" list: **Reply** should open the chat, and the match
       should clear once a reply is actually sent. In the sample version it
       clears instantly.
-
-## Great Chat badge
-
-- [ ] Store chat ratings (Great / Okay / Not great) on the server. They're
-      currently saved only on the phone. Individual ratings must never be
-      shown to the person who was rated.
-- [ ] Track what the rule needs on the server: timely reply rate, conversations
-      with 10+ messages and 4+ from each side, and each person's share of
-      messages.
-- [ ] Calculate the badge on the server using the rule in
-      `artifacts/mobile/constants/greatChat.ts` (activity over 2 weeks,
-      ratings over 30 days).
-- [ ] Record when each reply is sent, so the server can tell timely replies
-      (within 24 hours) from late ones. Only timely replies count toward
-      Great Chat's reply rate; late replies still clear Slow to reply.
-- [ ] Send the "you've earned Great Chat" message based on the server's
-      numbers.
 
 ## Community boards
 
@@ -302,11 +356,16 @@ Rules live in `artifacts/mobile/constants/ads.ts`; the app plays ads through
 ## Challenges and levels
 
 - [ ] Build the challenges in `CHALLENGES_PLAN.md` on the server, checked
-      automatically from real likes, messages and profile data; remove
-      the "Mark Complete" button and the placeholder challenges.
+      automatically from real likes, messages and profile data. The app no
+      longer has a "Mark complete" button and already lists the planned
+      challenges, but their progress is sample data except the milestones
+      the phone can check itself (profile, prompts, photos, Safety opened).
 - [ ] Change levels from 500 points each to 250 / 750 / 1,300 / 2,000
-      (level 5 is the top) in both the server (`lib/rewards.ts`) and the
-      app; free undo stays at level 4 and the 6th like and Priority at 5.
+      (level 5 is the top) on the server (`lib/rewards.ts`). The app already
+      uses these steps (`artifacts/mobile/constants/challenges.ts`); free
+      undo stays at level 4 and the 6th like and Priority at 5.
+- [ ] Save completed challenges and XP on the server; today they're saved
+      only on the phone.
 - [ ] Weekly challenges reset Monday at local midnight (the screen says
       Wednesday today).
 - [ ] Priority boost in Discover (server): among profiles that fit the
@@ -325,9 +384,12 @@ Rules live in `artifacts/mobile/constants/ads.ts`; the app plays ads through
 - [ ] Choose the domain and set `SITE_DOMAIN` in
       `artifacts/mobile/constants/legal.ts` (it's the placeholder "[domain]"
       today, which the Help screen shows and the legal links use).
-- [ ] Replace the placeholder art (∞ heart, hearts, heart badge) with the
-      final logo, app icon and Guru, the mascot, from an illustrator. Today's
-      art is drawn in code in `artifacts/mobile/components/BrandArt.tsx`.
+- [ ] Have the new logo (the ribbon) redrawn as a clean vector by a
+      professional, then replace the logo images with it. Guru, the mascot,
+      still needs an illustrator.
+- [ ] Android 12 and newer show only the app icon on the splash screen, not
+      the full navy splash; check it looks right on a real Android phone.
+- [ ] Have the lawyer also clear the logo, not just the name.
 - [ ] Set the app's slug, bundle ID / package name and URL scheme before the
       first store build (`artifacts/mobile/app.json` still says "mobile");
       the permanent ID is pinned in `OPEN_ITEMS.md`.

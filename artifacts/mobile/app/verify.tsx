@@ -90,7 +90,7 @@ export default function VerifyScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Photo Verification</Text>
+        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Photo verification</Text>
         <View style={{ width: 30 }} />
       </View>
 
@@ -148,7 +148,7 @@ export default function VerifyScreen() {
             activeOpacity={0.85}
           >
             <Feather name="camera" size={18} color={colors.primaryForeground} />
-            <Text style={[styles.primaryBtnText, { color: colors.primaryForeground }]}>Take Selfie</Text>
+            <Text style={[styles.primaryBtnText, { color: colors.primaryForeground }]}>Take selfie</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -234,10 +234,10 @@ export default function VerifyScreen() {
           </Text>
           <TouchableOpacity
             onPress={() => router.back()}
-            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+            style={[styles.primaryBtn, { backgroundColor: colors.primary, alignSelf: "stretch" }]}
             activeOpacity={0.85}
           >
-            <Text style={[styles.primaryBtnText, { color: colors.primaryForeground }]}>Back to Profile</Text>
+            <Text style={[styles.primaryBtnText, { color: colors.primaryForeground }]}>Back to profile</Text>
           </TouchableOpacity>
         </View>
       )}

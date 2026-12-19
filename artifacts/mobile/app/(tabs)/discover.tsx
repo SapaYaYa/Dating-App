@@ -14,11 +14,12 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FilterModal, DEFAULT_FILTERS, DiscoverFilters, getActiveFilterCount } from "@/components/FilterModal";
-import { SlowToReplyNotice, hasSlowToReplyBadge } from "@/components/SlowToReplyNotice";
-import { LikePanel } from "@/components/LikePanel";
+import ReportModal from "@/components/ReportModal";
+import { SlowToReplyNotice } from "@/components/SlowToReplyNotice";
+import type { ProfileBadge } from "@/constants/replyBadge";
 import { ProfileScroll } from "@/components/ProfileScroll";
 import { SponsoredCard } from "@/components/SponsoredCard";
-import { BrandMark, InfinityHeart, LikeHeart, TwoHearts } from "@/components/BrandArt";
+import { BrandMark, BrandWord, InfinityHeart, LikeHeart, TwoHearts } from "@/components/BrandArt";
 import { AD_RULES, type RewardPlacement } from "@/constants/ads";
 import { normalizeLookingFor } from "@/constants/lookingFor";
 import type { LikeTarget } from "@/constants/prompts";
@@ -37,6 +38,7 @@ import {
 } from "@/utils/browseCity";
 import { matchesDiscoverFilters } from "@/utils/discoverFilters";
 import { getHiddenProfileIds } from "@/utils/hiddenProfiles";
+import { OptionsSheet } from "@/components/OptionsSheet";
 import { formatDistanceLimit, getDistanceUnit, isAtMaxDistance } from "@/utils/units";
 
 
@@ -45,7 +47,7 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const { dailyLikes, useLike, level, earnLikes, allowance } = useApp();
   const { left: adsLeft, watchRewardedAd } = useAds();
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, setPaused } = useAuth();
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [blocksLoaded, setBlocksLoaded] = useState(false);
@@ -55,8 +57,9 @@ export default function DiscoverScreen() {
   const [lastPassedProfile, setLastPassedProfile] = useState<Profile | null>(null);
   const [showMatch, setShowMatch] = useState(false);
   const [matchedName, setMatchedName] = useState("");
+  const [matchedId, setMatchedId] = useState("");
   const [matchedNote, setMatchedNote] = useState("");
-  const [matchedSlowToReply, setMatchedSlowToReply] = useState(false);
+  const [matchedBadges, setMatchedBadges] = useState<ProfileBadge[] | undefined>(undefined);
   const matchAnim = useRef(new Animated.Value(0)).current;
   const [showFilter, setShowFilter] = useState(false);
   const [activeFilters, setActiveFilters] = useState<DiscoverFilters>(DEFAULT_FILTERS);
@@ -189,6 +192,21 @@ export default function DiscoverScreen() {
   const profilesSeen = useRef(0);
   const [showSponsored, setShowSponsored] = useState(false);
 
+  // While paused, the hearts are gray and tapping one offers to unpause.
+  const paused = !!user?.paused;
+  const [pausedAsk, setPausedAsk] = useState(false);
+  const unpause = async () => {
+    setPausedAsk(false);
+    try {
+      await setPaused(false);
+    } catch {
+      showToast("Couldn't unpause. Try again.");
+    }
+  };
+
+  // "..." beside the name: report this person.
+  const [reportVisible, setReportVisible] = useState(false);
+
   const moveOn = (profile: Profile) => {
     setProfiles((prev) => prev.filter((p) => p.id !== profile.id));
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -227,8 +245,9 @@ export default function DiscoverScreen() {
     moveOn(liked);
     if (Math.random() > 0.6) {
       setMatchedName(liked.name);
+      setMatchedId(liked.id);
       setMatchedNote(liked.matchNote ?? "");
-      setMatchedSlowToReply(hasSlowToReplyBadge(liked.badges));
+      setMatchedBadges(liked.badges);
       setShowMatch(true);
       Animated.spring(matchAnim, { toValue: 1, useNativeDriver: true, friction: 5 }).start();
     } else {
@@ -298,8 +317,8 @@ export default function DiscoverScreen() {
         </TouchableOpacity>
 
         <View style={styles.centerHeader}>
-          <BrandMark size={26} />
-          <Text style={[styles.appTitle, { color: colors.brand }]}>finiti</Text>
+          <BrandMark size={28} />
+          <BrandWord height={26} />
           {isLegend && (
             <View style={[styles.priorityBadge, { backgroundColor: colors.gold + "22" }]}>
               <Feather name="zap" size={10} color={colors.gold} />
@@ -336,7 +355,7 @@ export default function DiscoverScreen() {
           <Text style={[styles.lowLikesText, { color: colors.brandForeground }]}>
             {likesAdsLeft > 0
               ? "Out of likes. Watch a short ad or complete a challenge to get more."
-              : "Out of likes for today. Complete a challenge to earn more."}
+              : "Out of likes for today. They come back at midnight, or complete a challenge for more."}
           </Text>
           {likesAdsLeft > 0 && (
             <TouchableOpacity
@@ -395,11 +414,37 @@ export default function DiscoverScreen() {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[styles.scroll, { paddingBottom: bottomPad + 96 }]}
           >
-            <ProfileScroll
-              profile={topProfile}
-              sharedBoard={sharedBoardsWith(topProfile)[0]}
-              onLike={setLikeTarget}
-            />
+            <View style={{ position: "relative" }}>
+              <ProfileScroll
+                profile={topProfile}
+                sharedBoard={sharedBoardsWith(topProfile)[0]}
+                onLike={paused ? () => setPausedAsk(true) : setLikeTarget}
+                likesOff={paused}
+                inline={{
+                  target: likeTarget,
+                  likesLeft: dailyLikes,
+                  initialNote: pendingNote,
+                  adsLeft: likesAdsLeft,
+                  onSend: (note: string) => {
+                    setPendingNote("");
+                    handleSendLike(note);
+                  },
+                  onCancel: () => {
+                    setPendingNote("");
+                    setLikeTarget(null);
+                  },
+                  onWatchAd: (note: string) => watchLikesAd(likeTarget, note),
+                }}
+              />
+              <TouchableOpacity
+                onPress={() => setReportVisible(true)}
+                style={{ position: "absolute", top: 0, right: 4, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.secondary, alignItems: "center", justifyContent: "center" }}
+                accessibilityRole="button"
+                accessibilityLabel={`More options for ${topProfile.name}`}
+              >
+                <Feather name="more-horizontal" size={20} color={colors.foreground} />
+              </TouchableOpacity>
+            </View>
           </ScrollView>
         )}
       </View>
@@ -413,13 +458,14 @@ export default function DiscoverScreen() {
             accessibilityRole="button"
             accessibilityLabel="Continue"
           >
-            <Text style={[styles.nextBtnText, { color: colors.primaryForeground }]}>Continue</Text>
+            <Text style={[styles.nextBtnText, { color: colors.primaryForeground }]}>Next profile</Text>
             <Feather name="arrow-right" size={18} color={colors.primaryForeground} />
           </TouchableOpacity>
         </View>
       )}
 
-      {blocksLoaded && topProfile && !showSponsored && (
+      {/* The ✕ hides while the comment box is open. */}
+      {blocksLoaded && topProfile && !showSponsored && !likeTarget && (
         <View style={[styles.floatingActions, { bottom: bottomPad + 16 }]}>
           <TouchableOpacity
             onPress={handlePass}
@@ -459,22 +505,6 @@ export default function DiscoverScreen() {
         </View>
       ) : null}
 
-      <LikePanel
-        profile={likeTarget ? topProfile ?? null : null}
-        target={likeTarget}
-        likesLeft={dailyLikes}
-        adsLeft={likesAdsLeft}
-        initialNote={pendingNote}
-        onSend={(note) => {
-          setPendingNote("");
-          handleSendLike(note);
-        }}
-        onWatchAd={(note) => watchLikesAd(likeTarget, note)}
-        onClose={() => {
-          setPendingNote("");
-          setLikeTarget(null);
-        }}
-      />
 
       {showMatch && (
         <Animated.View
@@ -497,10 +527,10 @@ export default function DiscoverScreen() {
                 <Text style={[styles.matchNoteText, { color: colors.foreground }]}>"{matchedNote}"</Text>
               </View>
             ) : null}
-            {matchedSlowToReply && <SlowToReplyNotice name={matchedName} variant="match" />}
+            <SlowToReplyNotice name={matchedName} badges={matchedBadges} variant="match" />
             <View style={styles.matchButtons}>
               <TouchableOpacity
-                onPress={() => { dismissMatch(); router.push("/(tabs)/matches"); }}
+                onPress={() => { dismissMatch(); router.push(`/chat/${matchedId}`); }}
                 style={[styles.matchBtn, { backgroundColor: colors.primary }]}
                 activeOpacity={0.85}
               >
@@ -525,6 +555,26 @@ export default function DiscoverScreen() {
         onClose={() => setShowFilter(false)}
         colors={colors}
       />
+      <OptionsSheet
+        visible={pausedAsk}
+        title="You're paused"
+        message="Unpause your account to send likes. You can still look around while you're paused."
+        options={[{ label: "Unpause", icon: "play-circle", onPress: unpause }]}
+        onClose={() => setPausedAsk(false)}
+      />
+      {topProfile && (
+        <ReportModal
+          visible={reportVisible}
+          profileId={topProfile.id}
+          profileName={topProfile.name}
+          onClose={() => setReportVisible(false)}
+          onBlocked={() => {
+            setReportVisible(false);
+            setLastPassedProfile(null);
+            moveOn(topProfile);
+          }}
+        />
+      )}
     </View>
   );
 }

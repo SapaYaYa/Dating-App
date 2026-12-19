@@ -77,6 +77,13 @@ export function PromptsEditor({ value, onChange }: Props) {
         <View style={[styles.sheet, { backgroundColor: colors.background, paddingBottom: insets.bottom + 16 }]}>
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
           <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Choose a prompt</Text>
+          {picking !== null && slots[picking].question ? (
+            <View style={{ marginHorizontal: 20, marginBottom: 8, padding: 12, borderRadius: 12, backgroundColor: colors.secondary, gap: 2 }}>
+              <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Replacing</Text>
+              <Text style={{ fontSize: 15, fontWeight: "700", color: colors.foreground }}>{slots[picking].question}</Text>
+              {slots[picking].answer ? <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Your answer to it will be cleared.</Text> : null}
+            </View>
+          ) : null}
           <ScrollView>
             {PROMPT_LIST.filter((q) => !used.includes(q)).map((q) => (
               <TouchableOpacity
@@ -91,6 +98,9 @@ export function PromptsEditor({ value, onChange }: Props) {
               </TouchableOpacity>
             ))}
           </ScrollView>
+          <TouchableOpacity onPress={() => setPicking(null)} style={{ marginHorizontal: 20, marginTop: 10, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.secondary }}>
+            <Text style={{ fontSize: 15, fontWeight: "600", color: colors.mutedForeground }}>Cancel</Text>
+          </TouchableOpacity>
         </View>
       </Modal>
     </View>

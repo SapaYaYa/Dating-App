@@ -1,4 +1,3 @@
-import { Feather } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
@@ -15,7 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GhostBadgeDot } from "@/components/GhostIcon";
 import { GreatChatDot, hasGreatChatBadge } from "@/components/GreatChatBadge";
 import { MessageItem } from "@/components/MessageItem";
-import { hasSlowToReplyBadge } from "@/components/SlowToReplyNotice";
+import { hasNegativeBadge } from "@/components/SlowToReplyNotice";
 import { MOCK_MATCHES } from "@/constants/mockData";
 import { useColors } from "@/hooks/useColors";
 import { getHiddenProfileIds } from "@/utils/hiddenProfiles";
@@ -56,15 +55,12 @@ export default function MatchesScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 12 }]}>
         <Text style={[styles.title, { color: colors.foreground }]}>Matches</Text>
-        <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.secondary }]}>
-          <Feather name="search" size={18} color={colors.foreground} />
-        </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad }}>
         {blocksLoaded && newMatches.length > 0 && (
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>New Matches</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>New matches</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.newMatchesScroll}>
               {newMatches.map((match) => (
                 <TouchableOpacity
@@ -75,7 +71,7 @@ export default function MatchesScreen() {
                 >
                   <View style={styles.avatarWrap}>
                     <Image source={{ uri: match.profile.images[0] }} style={styles.newMatchAvatar} />
-                    {hasSlowToReplyBadge(match.profile.badges) ? (
+                    {hasNegativeBadge(match.profile.badges) ? (
                       <GhostBadgeDot size={24} />
                     ) : hasGreatChatBadge(match.profile.badges) ? (
                       <GreatChatDot size={24} />

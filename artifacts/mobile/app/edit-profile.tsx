@@ -5,11 +5,12 @@ import React, { useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BIO_MAX, INTERESTS_MAX, INTEREST_OPTIONS } from "@/constants/profileFields";
+import { BIO_MAX, INTERESTS_MAX, INTEREST_OPTIONS, type ProfileBasics } from "@/constants/profileFields";
 import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
+import { BasicsEditor } from "@/components/BasicsEditor";
 
-/** Edit your bio and interests. */
+/** Edit your Basics, bio and interests. */
 export default function EditProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -19,6 +20,11 @@ export default function EditProfileScreen() {
   const [interests, setInterests] = useState<string[]>(
     (user?.interests ?? []).filter((i) => INTEREST_OPTIONS.includes(i)).slice(0, INTERESTS_MAX),
   );
+  // The Job question edits the profile's occupation.
+  const [basics, setBasics] = useState<ProfileBasics>({
+    ...user?.basics,
+    job: user?.occupation ? [user.occupation] : [],
+  });
   const [limitNotice, setLimitNotice] = useState(false);
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
 
@@ -38,7 +44,8 @@ export default function EditProfileScreen() {
   };
 
   const save = () => {
-    updateUser({ bio: bio.trim(), interests });
+    const { job, ...rest } = basics;
+    updateUser({ bio: bio.trim(), interests, basics: rest, occupation: job?.[0] ?? "" });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();
   };
@@ -47,12 +54,13 @@ export default function EditProfileScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.foreground }]}>Edit profile</Text>
       </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 120 }]}>
+        <BasicsEditor value={basics} onChange={setBasics} />
         <View style={styles.field}>
           <View style={styles.labelRow}>
             <Text style={[styles.label, { color: colors.foreground }]}>Bio</Text>

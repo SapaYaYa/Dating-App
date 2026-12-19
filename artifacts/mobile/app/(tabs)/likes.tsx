@@ -17,12 +17,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { InfinityHeart, LikeHeart, TwoHearts } from "@/components/BrandArt";
 import { ProfileScroll } from "@/components/ProfileScroll";
+import { OptionsSheet } from "@/components/OptionsSheet";
 import { ReportNoteSheet } from "@/components/ReportNoteSheet";
+import { SlowToReplyNotice } from "@/components/SlowToReplyNotice";
 import { MOCK_CITY_PROFILES, MOCK_PROFILES, type Profile } from "@/constants/mockData";
 import type { LikeTarget } from "@/constants/prompts";
 import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
 import { formatProfileDistance } from "@/utils/discoverFilters";
+import { blockProfile } from "@/utils/blocks";
 import { getHiddenProfileIds } from "@/utils/hiddenProfiles";
 
 // Likes come from any distance, including people in other cities.
@@ -33,10 +36,11 @@ const LOCAL_IDS = new Set(MOCK_PROFILES.map((p) => p.id));
 // the server for review.
 const REPORTED_NOTES_KEY = "spark_reported_like_notes";
 
+
 export default function LikesScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
+  const { user, setPaused } = useAuth();
   const [pendingLikes, setPendingLikes] = useState(INITIAL_LIKES);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState<Profile | null>(null);
@@ -77,7 +81,22 @@ export default function LikesScreen() {
 
   const remove = (id: string) => setPendingLikes((prev) => prev.filter((p) => p.id !== id));
 
+  // While paused you can look, but not like back.
+  const [pausedAsk, setPausedAsk] = useState(false);
+  const unpause = async () => {
+    setPausedAsk(false);
+    try {
+      await setPaused(false);
+    } catch {
+      setNotice("Couldn't unpause. Try again.");
+    }
+  };
+
   const likeBack = (profile: Profile) => {
+    if (user?.paused) {
+      setPausedAsk(true);
+      return;
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     remove(profile.id);
     setOpen(null);
@@ -93,7 +112,9 @@ export default function LikesScreen() {
   const reportNote = async (profile: Profile) => {
     setReporting(null);
     remove(profile.id);
-    setNotice(`Thanks. We'll review ${profile.name}'s note, and it's hidden for you.`);
+    setNotice(`Report sent. We'll review ${profile.name}'s note. You won't see each other on finiti again.`);
+    // Reporting a note also removes the person, like any report.
+    blockProfile(profile.id).catch(() => {});
     try {
       const raw = await AsyncStorage.getItem(REPORTED_NOTES_KEY);
       const list: string[] = raw ? JSON.parse(raw) : [];
@@ -159,7 +180,7 @@ export default function LikesScreen() {
                 <View style={[styles.note, { backgroundColor: colors.card }]}>
                   <Text style={[styles.noteText, { color: colors.foreground }]}>{profile.likeNote}</Text>
                   <TouchableOpacity onPress={() => setReporting(profile)} style={styles.reportLink}>
-                    <Text style={[styles.reportText, { color: colors.mutedForeground }]}>Report note</Text>
+                    <Text style={[styles.reportText, { color: colors.mutedForeground }]}>Report this note</Text>
                   </TouchableOpacity>
                 </View>
               ) : null}
@@ -174,7 +195,7 @@ export default function LikesScreen() {
           <View style={[styles.root, { backgroundColor: colors.background }]}>
             <View style={[styles.detailHeader, { paddingTop: topPad + 8 }]}>
               <TouchableOpacity onPress={() => setOpen(null)} style={styles.backBtn} accessibilityLabel="Back to Likes">
-                <Feather name="arrow-left" size={22} color={colors.foreground} />
+                <Feather name="chevron-left" size={26} color={colors.foreground} />
               </TouchableOpacity>
               <Text style={[styles.detailTitle, { color: colors.foreground }]}>{open.name}</Text>
             </View>
@@ -228,11 +249,13 @@ export default function LikesScreen() {
                 <Text style={[styles.matchNoteText, { color: colors.foreground }]}>"{matched.matchNote}"</Text>
               </View>
             ) : null}
+            {matched && <SlowToReplyNotice name={matched.name} badges={matched.badges} variant="match" />}
             <TouchableOpacity
               style={[styles.matchBtn, { backgroundColor: colors.primary }]}
               onPress={() => {
+                const id = matched?.id;
                 setMatched(null);
-                router.push("/(tabs)/matches");
+                router.push(id ? `/chat/${id}` : "/(tabs)/matches");
               }}
             >
               <Text style={[styles.matchBtnText, { color: colors.primaryForeground }]}>Say hi to {matched?.name}</Text>
@@ -248,6 +271,13 @@ export default function LikesScreen() {
         name={reporting?.name ?? null}
         onReport={() => reporting && reportNote(reporting)}
         onClose={() => setReporting(null)}
+      />
+      <OptionsSheet
+        visible={pausedAsk}
+        title="You're paused"
+        message="Unpause your account to send likes. You can still look around while you're paused."
+        options={[{ label: "Unpause", icon: "play-circle", onPress: unpause }]}
+        onClose={() => setPausedAsk(false)}
       />
     </View>
   );
@@ -295,7 +325,7 @@ const styles = StyleSheet.create({
   countText: { color: "#fff", fontSize: 13, fontWeight: "700" },
   notice: { marginHorizontal: 16, marginBottom: 8, borderRadius: 12, padding: 12 },
   noticeText: { fontSize: 14, lineHeight: 20 },
-  subtitle: { fontSize: 14, marginBottom: 4 },
+  subtitle: { fontSize: 14, marginBottom: 4, paddingHorizontal: 4 },
   list: { paddingHorizontal: 16, gap: 12 },
   card: { borderWidth: 1, borderRadius: 18, padding: 14, gap: 12 },
   cardTap: { gap: 12 },

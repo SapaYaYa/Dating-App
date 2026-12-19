@@ -375,7 +375,7 @@ export default function RegisterScreen() {
     "Write a short bio (optional)",
     "Pick 3 prompts and answer them. They're what people like and start conversations with.",
     `Add ${PHOTO_RULES.MIN_PHOTOS} photos to show who you are. You can add up to ${PHOTO_RULES.MAX_PHOTOS} later on your profile.`,
-    "A few things to know before you meet people on Finiti. You can find these anytime in Profile > Privacy & Safety.",
+    "A few things to know before you meet people on finiti. You can find these anytime in Profile > Privacy & Safety.",
   ];
 
   const filledPhotos = photos.filter(Boolean).length;
@@ -428,7 +428,7 @@ export default function RegisterScreen() {
               <View style={[styles.inputWrap, { backgroundColor: colors.input, borderColor: colors.border }]}>
                 <Feather name="key" size={16} color={colors.mutedForeground} />
                 <TextInput
-                  style={[styles.input, { color: colors.foreground, letterSpacing: 6, textAlign: "center", fontSize: 22, fontWeight: "700" }]}
+                  style={[styles.input, { color: colors.foreground, letterSpacing: 6, textAlign: "center", fontSize: 22, fontWeight: "700" }, { outlineStyle: "none" } as object]}
                   placeholder="000000"
                   placeholderTextColor={colors.mutedForeground}
                   value={verifyCode}
@@ -807,7 +807,7 @@ export default function RegisterScreen() {
                   {safetyAcknowledged && <Feather name="check" size={14} color={colors.primaryForeground} />}
                 </View>
                 <Text style={[styles.ackText, { color: colors.foreground }]}>
-                  I understand. I've read these safety tips and that Finiti does not run criminal background checks.
+                  I understand. I've read these safety tips and that finiti does not run criminal background checks.
                 </Text>
               </TouchableOpacity>
               <View style={[styles.ackRow, { borderColor: colors.border, backgroundColor: colors.card }]}>
@@ -941,7 +941,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  input: { flex: 1, fontSize: 15 },
+  input: { flex: 1, minWidth: 0, fontSize: 15 },
   bioHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   charCount: { fontSize: 12 },
   bioWrap: { borderRadius: 12, borderWidth: 1, padding: 14, minHeight: 120 },

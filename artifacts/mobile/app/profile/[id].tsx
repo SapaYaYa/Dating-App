@@ -16,19 +16,76 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LikeHeart } from "@/components/BrandArt";
 import { ProfileScroll } from "@/components/ProfileScroll";
-import { MOCK_CITY_PROFILES, MOCK_PROFILES } from "@/constants/mockData";
+import { MOCK_CITY_PROFILES, MOCK_PROFILES, type Profile } from "@/constants/mockData";
+import { useAuth } from "@/context/AuthContext";
+import { useReplyStatus } from "@/context/ReplyStatusContext";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import { isProfileHidden } from "@/utils/hiddenProfiles";
 import ReportModal, { hasReported } from "@/components/ReportModal";
+import { ChatOptionsSheet } from "@/components/ChatOptionsSheet";
+import { unmatchProfile } from "@/utils/unmatches";
+
+
+/** "Preview my profile": your own profile as people see it in Discover. */
+function MyProfilePreview() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const { positives } = useReplyStatus();
+  if (!user) return <View style={[styles.root, { backgroundColor: colors.background }]} />;
+  const me: Profile = {
+    id: user.id,
+    name: user.name,
+    homeCity: user.homeCity ?? "",
+    age: user.age,
+    distance: "",
+    occupation: user.occupation,
+    bio: user.bio,
+    images: user.images,
+    interests: user.interests,
+    prompts: user.prompts ?? [],
+    verified: user.verificationStatus === "verified",
+    badges: positives,
+    basics: user.basics,
+  };
+  const top = insets.top + (Platform.OS === "web" ? 67 : 16);
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <TouchableOpacity
+        style={[styles.backBtn, { top, backgroundColor: colors.secondary }]}
+        onPress={() => router.back()}
+        accessibilityLabel="Back"
+      >
+        <Feather name="chevron-left" size={24} color={colors.foreground} />
+      </TouchableOpacity>
+      <ScrollView
+        contentContainerStyle={{ paddingTop: top + 52, paddingHorizontal: 16, paddingBottom: insets.bottom + 40 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={{ fontSize: 13, color: colors.mutedForeground, marginBottom: 12 }}>
+          This is how people see you in Discover.
+        </Text>
+        <ProfileScroll profile={me} hideDistance />
+      </ScrollView>
+    </View>
+  );
+}
 
 export default function ProfileDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return id === "me" ? <MyProfilePreview /> : <OtherProfile />;
+}
+
+function OtherProfile() {
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  const FROM_CHAT = from === "chat";
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { useLike } = useApp();
   const [liked, setLiked] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
+  const [optionsVisible, setOptionsVisible] = useState(false);
   const [alreadyReported, setAlreadyReported] = useState(false);
   const [blockStatusLoaded, setBlockStatusLoaded] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
@@ -68,6 +125,10 @@ export default function ProfileDetailScreen() {
   const handleMoreOptions = () => {
     if (alreadyReported) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (FROM_CHAT) {
+      setOptionsVisible(true);
+      return;
+    }
 
     if (Platform.OS === "ios") {
       ActionSheetIOS.showActionSheetWithOptions(
@@ -104,21 +165,21 @@ export default function ProfileDetailScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <TouchableOpacity
-        style={[styles.backBtn, { top: insets.top + (Platform.OS === "web" ? 67 : 16) }]}
+        style={[styles.backBtn, { top: insets.top + (Platform.OS === "web" ? 67 : 16), backgroundColor: colors.secondary }]}
         onPress={() => router.back()}
       >
-        <Feather name="x" size={20} color="#fff" />
+        <Feather name={FROM_CHAT ? "chevron-left" : "x"} size={FROM_CHAT ? 24 : 20} color={colors.foreground} />
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[styles.moreBtn, { top: insets.top + (Platform.OS === "web" ? 67 : 16) }]}
+        style={[styles.moreBtn, { top: insets.top + (Platform.OS === "web" ? 67 : 16), backgroundColor: colors.secondary }]}
         onPress={handleMoreOptions}
         disabled={alreadyReported}
       >
         {alreadyReported ? (
           <Feather name="flag" size={16} color="rgba(255,255,255,0.5)" />
         ) : (
-          <Feather name="more-horizontal" size={20} color="#fff" />
+          <Feather name="more-horizontal" size={20} color={colors.foreground} />
         )}
       </TouchableOpacity>
 
@@ -140,6 +201,7 @@ export default function ProfileDetailScreen() {
         <ProfileScroll profile={profile} />
       </ScrollView>
 
+      {!FROM_CHAT && (
       <View style={[styles.actionBar, { backgroundColor: colors.background, borderTopColor: colors.border, paddingBottom: bottomPad + 12 }]}>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -157,7 +219,17 @@ export default function ProfileDetailScreen() {
           <LikeHeart size={34} fill={colors.primaryForeground} heart={liked ? colors.green : colors.primary} shadow={false} />
         </TouchableOpacity>
       </View>
+      )}
 
+      {FROM_CHAT && (
+        <ChatOptionsSheet
+          visible={optionsVisible}
+          name={profile.name}
+          onClose={() => setOptionsVisible(false)}
+          onReport={() => setReportModalVisible(true)}
+          onUnmatch={async () => { await unmatchProfile(profile.id); router.replace("/(tabs)/matches"); }}
+        />
+      )}
       <ReportModal
         visible={reportModalVisible}
         profileId={profile.id}

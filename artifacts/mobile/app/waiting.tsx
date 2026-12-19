@@ -14,18 +14,16 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useReplyStatus } from "@/context/ReplyStatusContext";
+import { GhostIcon } from "@/components/GhostIcon";
 import { useColors } from "@/hooks/useColors";
 import { unmatchProfile } from "@/utils/unmatches";
 
 export default function WaitingScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { waiting, unanswered, messagedMatches, status, repliesToClear, clearMatch } =
-    useReplyStatus();
+  const { waiting, waitingOverWeek, negatives, status, clearMatch } = useReplyStatus();
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
-  const pct = messagedMatches > 0 ? Math.round((unanswered / messagedMatches) * 100) : 0;
-  const statLine = `${unanswered} of ${messagedMatches} matches unanswered (${pct}%)`;
 
   const clear = (profileId: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -37,12 +35,13 @@ export default function WaitingScreen() {
     unmatchProfile(profileId).catch(() => {});
   };
 
-  const statusText =
-    status === "badge"
-      ? `${statLine}. Reply or unmatch ${repliesToClear} more to remove your badge.`
-      : status === "warning"
-        ? `${statLine}. Reply or unmatch to avoid the Slow to reply badge.`
-        : `You're clear of the Slow to reply badge. ${statLine}.`;
+  const matches = (n: number) => (n === 1 ? "1 match has" : `${n} matches have`);
+  // Counts only, no percentages.
+  const statusText = negatives.includes("oftenNoReply")
+    ? `${matches(waitingOverWeek)} been waiting over a week. Reply to them or unmatch to remove your Often doesn't reply badge.`
+    : waiting.length > 0
+      ? `${waiting.length === 1 ? "1 match is" : `${waiting.length} matches are`} waiting on you. Reply, or unmatch if you're not interested.`
+      : "You're all caught up. Nobody is waiting on a reply.";
   const isClear = status === "clear";
 
   return (
@@ -54,7 +53,7 @@ export default function WaitingScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.foreground }]}>Waiting on you</Text>
       </View>
@@ -85,16 +84,19 @@ export default function WaitingScreen() {
             </Text>
           </View>
         ) : (
-          waiting.map((w) => (
+          [...waiting].sort((a, b) => b.waitingDays - a.waitingDays).map((w) => (
             <View key={w.profile.id} style={[styles.row, { borderBottomColor: colors.border }]}>
               <View style={styles.rowTop}>
                 <Image source={{ uri: w.profile.images[0] }} style={styles.avatar} />
                 <View style={styles.rowText}>
                   <View style={styles.rowNameLine}>
                     <Text style={[styles.name, { color: colors.foreground }]}>{w.profile.name}</Text>
-                    <Text style={[styles.ago, { color: colors.mutedForeground }]}>
-                      Waiting {w.waitingDays} days
-                    </Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                      {w.waitingDays >= 7 && <GhostIcon size={13} color={colors.slowReply} />}
+                      <Text style={[styles.ago, { color: w.waitingDays >= 7 ? colors.slowReply : colors.mutedForeground, fontWeight: w.waitingDays >= 7 ? "700" : "400" }]}>
+                        Waiting {w.waitingDays} days
+                      </Text>
+                    </View>
                   </View>
                   <Text numberOfLines={1} style={[styles.last, { color: colors.mutedForeground }]}>
                     {w.lastMessage}

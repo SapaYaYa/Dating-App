@@ -7,16 +7,21 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import {
   DEFAULT_NOTIFICATION_SETTINGS,
+  loadLevelUpSetting,
   loadNotificationSettings,
+  saveLevelUpSetting,
   saveNotificationSettings,
   type NotificationSettings,
 } from "@/utils/notificationSettings";
 
-const TYPES: { key: keyof NotificationSettings; icon: string; label: string; sub: string }[] = [
-  { key: "matches", icon: "heart", label: "New matches", sub: "When you match with someone" },
+type RowKey = keyof NotificationSettings | "levels";
+
+const TYPES: { key: RowKey; icon: string; label: string; sub: string }[] = [
+  { key: "matches", icon: "user-plus", label: "New matches", sub: "When you match with someone" },
   { key: "messages", icon: "message-circle", label: "Messages", sub: "When a match sends you a message" },
-  { key: "pebbles", icon: "gift", label: "Likes", sub: "Who liked you, at most once a day" },
-  { key: "slowReply", icon: "clock", label: "Slow to reply reminders", sub: "When matches are waiting on you, at most once a day" },
+  { key: "pebbles", icon: "heart", label: "Likes", sub: "Who liked you, at most once a day" },
+  { key: "slowReply", icon: "clock", label: "Reply reminders", sub: "When matches are waiting on you or a badge is close, at most once a day" },
+  { key: "levels", icon: "award", label: "Level ups", sub: "When you reach a new level" },
 ];
 
 /** Profile > Notifications: one switch per notification type. */
@@ -29,13 +34,20 @@ export default function NotificationsScreen() {
   const [error, setError] = useState<string | null>(null);
   const saveCount = useRef(0);
 
+  const [levelUps, setLevelUps] = useState(true);
+
   useEffect(() => {
-    loadNotificationSettings()
-      .then(setSettings)
-      .finally(() => setLoaded(true));
+    Promise.all([loadNotificationSettings().then(setSettings), loadLevelUpSetting().then(setLevelUps)]).finally(() =>
+      setLoaded(true),
+    );
   }, []);
 
-  const toggle = (key: keyof NotificationSettings) => {
+  const toggle = (key: RowKey) => {
+    if (key === "levels") {
+      setLevelUps(!levelUps);
+      saveLevelUpSetting(!levelUps);
+      return;
+    }
     const previous = settings;
     const next = { ...settings, [key]: !settings[key] };
     setSettings(next);
@@ -54,7 +66,7 @@ export default function NotificationsScreen() {
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="chevron-left" size={26} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.foreground }]}>Notifications</Text>
       </View>
@@ -74,11 +86,13 @@ export default function NotificationsScreen() {
                 <Text style={[styles.sub, { color: colors.mutedForeground }]}>{t.sub}</Text>
               </View>
               <Switch
-                value={settings[t.key]}
+                value={t.key === "levels" ? levelUps : settings[t.key]}
                 onValueChange={() => toggle(t.key)}
                 disabled={!loaded}
                 accessibilityLabel={t.label}
                 trackColor={{ true: colors.brand, false: colors.border }}
+                thumbColor="#FFFFFF"
+                {...({ activeThumbColor: "#FFFFFF" } as object)}
               />
             </View>
           ))}
@@ -99,7 +113,7 @@ export default function NotificationsScreen() {
         </View>
 
         <Text style={[styles.footnote, { color: colors.mutedForeground }]}>
-          To turn off all Finiti notifications, use your phone's settings.
+          To turn off all finiti notifications, use your phone's settings.
         </Text>
       </ScrollView>
     </View>

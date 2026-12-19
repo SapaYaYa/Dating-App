@@ -5,6 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { Platform } from "react-native";
 
 import { MOCK_HOME_CITY } from "@/constants/mockData";
+import type { ProfileBasics } from "@/constants/profileFields";
 import type { PromptAnswer } from "@/constants/prompts";
 
 export type VerificationStatus = "none" | "pending" | "verified";
@@ -33,6 +34,8 @@ export interface AuthUser {
   homeCityChangedAt?: number;
   /** Paused: hidden from Discover; matches and chats are kept. */
   paused?: boolean;
+  /** Optional Basics answers shown on the profile's Basics card. */
+  basics?: ProfileBasics;
 }
 
 /** Optional answer to "Why are you leaving?" (matches the API's enum). */
@@ -100,6 +103,7 @@ function toApiPayload(data: Partial<AuthUser>) {
     photos: data.images,
     interests: data.interests,
     occupation: data.occupation,
+    basics: data.basics,
     ...(data.latitude !== undefined ? { latitude: data.latitude } : {}),
     ...(data.longitude !== undefined ? { longitude: data.longitude } : {}),
   };
@@ -228,6 +232,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         prompts: profile?.prompts,
         homeCityChangedAt: profile?.homeCityChangedAt,
         paused: profile?.paused ?? false,
+        basics: profile?.basics,
         verificationStatus,
       }
     : null;

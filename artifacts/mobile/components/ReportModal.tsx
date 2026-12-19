@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useCreateReport } from "@workspace/api-client-react";
+import { useCreateReport, type ReportCategory as ServerReportCategory } from "@workspace/api-client-react";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -24,24 +24,43 @@ import { useColors } from "@/hooks/useColors";
 import { blockProfile } from "@/utils/blocks";
 
 const STORAGE_KEY = "spark_reports";
-
-const REPORT_CATEGORIES = [
-  "Fake Profile",
-  "Harassment",
-  "Spam",
-  "Inappropriate Photos",
-  "Violence",
-  "Catfishing",
-  "Impersonation",
-  "Underage",
-  "Scam or asking for money",
+// The reasons people pick from.
+const REPORT_REASONS = [
+  "Fake profile or catfish",
+  "Harassment or threats",
+  "Sexual photos or messages",
+  "Hate speech",
+  "Scam, spam or asking for money",
+  "Under 18",
+  "Something that happened in person",
+  "Something else",
 ] as const;
 
-export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+// Until the server's report reasons are changed to the ones above (see
+// docs/GO_LIVE_CHECKLIST.md), each is sent as the closest old category, and
+// the reason itself goes at the start of the note so the team sees it.
+const SERVER_CATEGORY: Record<ReportReason, ServerReportCategory> = {
+  "Fake profile or catfish": "Catfishing",
+  "Harassment or threats": "Harassment",
+  "Sexual photos or messages": "Inappropriate Photos",
+  "Hate speech": "Harassment",
+  "Scam, spam or asking for money": "Scam or asking for money",
+  "Under 18": "Underage",
+  "Something that happened in person": "Violence",
+  "Something else": "Spam",
+};
+
+const NOTE_MAX = 500;
+
+// Web draws a dark focus outline right against the text; the box has its own border.
+const NO_OUTLINE = Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null;
+
 
 export interface ReportRecord {
   profileId: string;
-  category: ReportCategory;
+  category: ReportReason;
   note: string;
   timestamp: string;
 }
@@ -90,7 +109,7 @@ export default function ReportModal({
 
   const [stage, setStage] = useState<Stage>("categories");
   const [selectedCategory, setSelectedCategory] =
-    useState<ReportCategory | null>(null);
+    useState<ReportReason | null>(null);
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const createReport = useCreateReport();
@@ -130,7 +149,7 @@ export default function ReportModal({
     });
   };
 
-  const handleSelectCategory = (cat: ReportCategory) => {
+  const handleSelectCategory = (cat: ReportReason) => {
     Haptics.selectionAsync();
     setSelectedCategory(cat);
     setStage("note");
@@ -145,8 +164,8 @@ export default function ReportModal({
       const savedReport = await createReport.mutateAsync({
         data: {
           reportedProfileId: profileId,
-          category: selectedCategory,
-          note: note.trim(),
+          category: SERVER_CATEGORY[selectedCategory],
+          note: `Reason: ${selectedCategory}\n${note.trim()}`.trim().slice(0, NOTE_MAX),
         },
       });
 
@@ -224,7 +243,7 @@ export default function ReportModal({
                     { color: colors.mutedForeground },
                   ]}
                 >
-                  Select the reason for your report
+                  What's going on? {profileName} won't know it was you.
                 </Text>
               </View>
 
@@ -233,7 +252,7 @@ export default function ReportModal({
                 showsVerticalScrollIndicator
                 style={styles.categoryList}
               >
-                {REPORT_CATEGORIES.map((cat, i) => (
+                {REPORT_REASONS.map((cat, i, arr) => (
                   <TouchableOpacity
                     key={cat}
                     onPress={() => handleSelectCategory(cat)}
@@ -243,7 +262,7 @@ export default function ReportModal({
                       {
                         borderBottomColor: colors.border,
                         borderBottomWidth:
-                          i < REPORT_CATEGORIES.length - 1
+                          i < arr.length - 1
                             ? StyleSheet.hairlineWidth
                             : 0,
                       },
@@ -266,6 +285,12 @@ export default function ReportModal({
                 ))}
               </ScrollView>
 
+              <View style={styles.dangerRow}>
+                <Feather name="phone" size={15} color={colors.destructive} />
+                <Text style={{ fontSize: 14, color: colors.foreground }}>
+                  In danger right now? <Text style={{ fontWeight: "700", color: colors.destructive }}>Call 911</Text>
+                </Text>
+              </View>
               <TouchableOpacity
                 onPress={handleClose}
                 style={[
@@ -293,7 +318,7 @@ export default function ReportModal({
                   style={styles.backRow}
                 >
                   <Feather
-                    name="arrow-left"
+                    name="chevron-left"
                     size={18}
                     color={colors.mutedForeground}
                   />
@@ -306,7 +331,7 @@ export default function ReportModal({
                 <Text
                   style={[styles.sheetTitle, { color: colors.foreground }]}
                 >
-                  Add details (optional)
+                  Tell us what happened (optional)
                 </Text>
                 <Text
                   style={[
@@ -314,7 +339,7 @@ export default function ReportModal({
                     { color: colors.mutedForeground },
                   ]}
                 >
-                  Help us understand what happened
+                  Dates, places or what was said all help our team.
                 </Text>
               </View>
 
@@ -328,15 +353,23 @@ export default function ReportModal({
                 ]}
               >
                 <TextInput
-                  style={[styles.noteInput, { color: colors.foreground }]}
                   placeholder="Describe the issue..."
                   placeholderTextColor={colors.mutedForeground}
                   value={note}
                   onChangeText={setNote}
                   multiline
-                  maxLength={500}
+                  maxLength={NOTE_MAX}
                   autoFocus
+                  style={[styles.noteInput, { color: colors.foreground }, NO_OUTLINE]}
+                  accessibilityLabel="What happened"
                 />
+                <Text style={[styles.counter, { color: colors.mutedForeground }]}>{note.length}/{NOTE_MAX}</Text>
+              </View>
+              <View style={styles.unmatchNotice}>
+                <Feather name="user-x" size={15} color={colors.mutedForeground} style={{ marginTop: 2 }} />
+                <Text style={{ flex: 1, fontSize: 13, lineHeight: 18, color: colors.mutedForeground }}>
+                  Reporting also unmatches {profileName}. You won't see each other on finiti again.
+                </Text>
               </View>
 
               <TouchableOpacity
@@ -348,7 +381,7 @@ export default function ReportModal({
                 ]}
               >
                 <Text style={styles.submitText}>
-                  {submitting ? "Submitting…" : "Submit Report"}
+                  {submitting ? "Sending…" : "Send report"}
                 </Text>
               </TouchableOpacity>
 
@@ -384,7 +417,7 @@ export default function ReportModal({
               <Text
                 style={[styles.successTitle, { color: colors.foreground }]}
               >
-                Report submitted
+                Report sent
               </Text>
               <Text
                 style={[
@@ -392,7 +425,8 @@ export default function ReportModal({
                   { color: colors.mutedForeground },
                 ]}
               >
-                {profileName} has been blocked. Thanks for your report. We'll review it shortly.
+                Thanks for telling us. You and {profileName} are unmatched, and {profileName} won't know it was
+                you. Our team will review your report.
               </Text>
               <TouchableOpacity
                 onPress={handleClose}
@@ -411,6 +445,9 @@ export default function ReportModal({
 }
 
 const styles = StyleSheet.create({
+  dangerRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 12 },
+  unmatchNotice: { flexDirection: "row", gap: 8, alignItems: "flex-start", marginBottom: 14 },
+  counter: { alignSelf: "flex-end", fontSize: 12 },
   overlay: {
     flex: 1,
     justifyContent: "flex-end",
