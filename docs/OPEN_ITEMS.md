@@ -175,6 +175,38 @@ agreed.
       who don't match never appear. Smoking keeps a separate dealbreaker
       for each type (Marijuana, Cigarettes, Hookah, Vaping). Build work is
       in `GO_LIVE_CHECKLIST.md` (Basics section).
+- [ ] Discover order (proposal, December 2026; to approve): **a daily deck
+      that deals everyone a fair turn.** Today the server sorts nearby
+      people closest first and sends the 100 nearest
+      (`functions/src/nearby.ts`), so everyone in an area sees the same
+      few people first; nothing is random. Proposed instead:
+  1. Dealbreakers remove people first (decided above).
+  2. One shuffle a day, fixed within the day: reopening the app doesn't
+     reshuffle, so nobody can re-roll for new people; tomorrow is a fresh
+     order.
+  3. Fair turns: people shown the least this week are dealt earlier, so
+     attention spreads beyond the most popular or closest profiles.
+  4. A pattern in every 5 cards: 2 who match the most of your regular
+     filters, 1 active at the same times of day as you, 1 newer member,
+     1 wildcard (anyone who passes your dealbreakers). Priority (level 5,
+     at most 1 in 4 cards) and finiti Plus "your likes go first" still
+     apply as decided.
+  5. **Today's pick:** one card at the top, refreshed every 24 hours
+     (like Hinge's "Most Compatible"). Proposed rules until Guru exists,
+     among people who pass your dealbreakers and haven't been shown to
+     you yet:
+     - Two-way fit: they fit your filters and you fit theirs.
+     - Most of your regular filters matched, then most of theirs.
+     - Both active recently, at similar times of day.
+     - A good reply record (good badges, no slow-reply badges).
+     - Fairness: each person is someone's pick at most once a day, and
+       nobody is your pick twice.
+     **Later, Today's pick becomes Guru's job** ("Guru's pick"): Guru,
+     the AI matchmaker, learns from who you like and pass, profile
+     answers and how your chats go, and picks from there. Building the
+     simple rules first gives Guru a place in the app to take over.
+     Needs a mock-up (now vs suggested) if the pick card looks different
+     from a normal card.
 - [ ] Later (idea, December 2026; not for now): **a short note on profile
       answers.** People read answers differently ("Christian", "Drinks
       socially", "Open to children"), so let people add a few words of
