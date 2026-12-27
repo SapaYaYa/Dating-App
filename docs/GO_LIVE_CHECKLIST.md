@@ -216,6 +216,18 @@ These screens still run on sample data (`MOCK_*` in
 - [ ] Load Discover from `GET /profiles` and apply every filter on the server
       (distance, age, Show Me and the rest). Today filters are saved but
       never change who appears.
+- [ ] Discover order (decided, see "Discover order" in `OPEN_ITEMS.md`).
+      Replace closest-first (`functions/src/nearby.ts`) with a daily deck:
+      dealbreakers remove people first; one shuffle a day, fixed within
+      the day; people shown least this week are dealt earlier; every 5
+      cards = 2 best filter fit, 1 active at the same times, 1 newer
+      member, 1 wildcard; Priority and Plus "likes go first" as decided.
+- [ ] Today's pick (decided, same entry): the 5th card each day, chosen by
+      the pick rules (two-way fit, most filters matched, same active
+      times, good reply record, each person someone's pick at most once
+      a day, nobody your pick twice). Look: constellation reveal ("Tap to
+      reveal") flipping into the night sky card; mock-up in
+      `docs/mockups/todays-pick-reveal.png`. Later becomes "Guru's pick".
 - [ ] Save each user's location and maximum distance on the server: GPS
       ("Use My Location") or a searched city/ZIP.
 - [ ] Only show two people to each other when both distance limits are met:

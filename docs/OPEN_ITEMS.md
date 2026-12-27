@@ -175,11 +175,12 @@ agreed.
       who don't match never appear. Smoking keeps a separate dealbreaker
       for each type (Marijuana, Cigarettes, Hookah, Vaping). Build work is
       in `GO_LIVE_CHECKLIST.md` (Basics section).
-- [ ] Discover order (proposal, December 2026; to approve): **a daily deck
+- [x] Discover order (decided, December 2026): **a daily deck
       that deals everyone a fair turn.** Today the server sorts nearby
       people closest first and sends the 100 nearest
       (`functions/src/nearby.ts`), so everyone in an area sees the same
-      few people first; nothing is random. Proposed instead:
+      few people first; nothing is random. Decided instead (build work
+      in `GO_LIVE_CHECKLIST.md`, Discover distance section):
   1. Dealbreakers remove people first (decided above).
   2. One shuffle a day, fixed within the day: reopening the app doesn't
      reshuffle, so nobody can re-roll for new people; tomorrow is a fresh
@@ -204,7 +205,7 @@ agreed.
        "✦ Today's pick" sits above the name. Like, pass and the profile
        work as on any card.
      - No reasons and no countdown on the card.
-     Proposed rules until Guru exists,
+     Rules until Guru exists,
      among people who pass your dealbreakers and haven't been shown to
      you yet:
      - Two-way fit: they fit your filters and you fit theirs.
