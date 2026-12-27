@@ -169,6 +169,21 @@ agreed.
       2. "Give a pebble back and it's a pair. Then you can chat."
       3. "Reply, and you'll rise. Good conversations earn badges, levels and
          perks."
+- [ ] Later (idea, December 2026; not for now): **a short note on profile
+      answers.** People read answers differently ("Christian", "Drinks
+      socially", "Open to children"), so let people add a few words of
+      their own under an answer in their profile's Basics, e.g.
+      "Christian, but not strict" or "Socially means a glass of wine at
+      dinner." Shown on the profile under that answer. Filters keep using
+      the chosen option only; the note never changes who matches.
+      To decide before building:
+  - Which answers get a note: all of them, or the ones most often read
+    differently (religion, politics, drinking, smoking, intimacy, family
+    plans, looking for).
+  - Length limit (e.g. 80 characters) and how many notes a profile can
+    show.
+  - Checking notes for contact details and abuse, like prompts and bios.
+  - Mock-up (now vs suggested) to approve first.
 
 ## 3. Server work (in this order)
 
