@@ -191,8 +191,20 @@ agreed.
      1 wildcard (anyone who passes your dealbreakers). Priority (level 5,
      at most 1 in 4 cards) and finiti Plus "your likes go first" still
      apply as decided.
-  5. **Today's pick:** one card at the top, refreshed every 24 hours
-     (like Hinge's "Most Compatible"). Proposed rules until Guru exists,
+  5. **Today's pick:** one special card a day, refreshed every 24 hours
+     (like Hinge's "Most Compatible").
+     **Look (approved, December 2026; mock-up in
+     `docs/mockups/todays-pick-reveal.png`):**
+     - It's the **5th card** in Discover, not the first.
+     - **Constellation reveal:** it arrives face down as a Night Navy card
+       with stars forming the infinity sign, "✦ once a day ✦",
+       "Today's pick" and a **Tap to reveal** button.
+     - Tapping flips it into the **night sky card**: the whole card turns
+       Night Navy with stars, the photo gets a periwinkle glow, and
+       "✦ Today's pick" sits above the name. Like, pass and the profile
+       work as on any card.
+     - No reasons and no countdown on the card.
+     Proposed rules until Guru exists,
      among people who pass your dealbreakers and haven't been shown to
      you yet:
      - Two-way fit: they fit your filters and you fit theirs.
@@ -204,9 +216,9 @@ agreed.
      **Later, Today's pick becomes Guru's job** ("Guru's pick"): Guru,
      the AI matchmaker, learns from who you like and pass, profile
      answers and how your chats go, and picks from there. Building the
-     simple rules first gives Guru a place in the app to take over.
-     Needs a mock-up (now vs suggested) if the pick card looks different
-     from a normal card.
+     simple rules first gives Guru a place in the app to take over; the
+     card keeps the same look, with "Guru's pick" in place of
+     "Today's pick".
 - [ ] Later (idea, December 2026; not for now): **a short note on profile
       answers.** People read answers differently ("Christian", "Drinks
       socially", "Open to children"), so let people add a few words of
