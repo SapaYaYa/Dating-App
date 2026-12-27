@@ -198,7 +198,8 @@ agreed.
      `docs/mockups/todays-pick-reveal.png`):**
      - It's the **5th card** in Discover, not the first.
      - **Constellation reveal:** it arrives face down as a Night Navy card
-       with stars forming the infinity sign, "✦ once a day ✦",
+       with stars forming the finiti infinity (traced from the logo, so
+       it is lopsided like the logo: smaller left loop, bigger right loop), "✦ once a day ✦",
        "Today's pick" and a **Tap to reveal** button.
      - Tapping flips it into the **night sky card**: the whole card turns
        Night Navy with stars, the photo gets a periwinkle glow, and
