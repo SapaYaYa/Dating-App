@@ -293,6 +293,10 @@ hosting and the rest) are left for the technical person who builds it.
 - [ ] Test on a real iPhone and Android phone (only the browser preview so
       far).
 - [ ] Review and merge PR #1 into main.
+- [ ] **On hold (December 2026): merging `claude/new-session-mezrc8` into
+      main.** Waiting on the CTO's go-ahead. The branch has doc-only
+      changes so far: the profile-answer note idea, filters vs
+      dealbreakers, the Discover order plan and Today's pick.
 - [ ] Add automated tests (server tests so far were one-off scripts).
 - [ ] Production setup: Firebase project (Blaze plan), deploy rules, indexes and functions.
 - [ ] Small leftovers: the preview's daily likes never reset; music is on
