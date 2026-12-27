@@ -169,6 +169,13 @@ These screens still run on sample data (`MOCK_*` in
       Basics.
 - [ ] Make Discover filters use these fields on the server (today filters
       ask about things profiles don't have).
+- [ ] Make dealbreakers work in Discover (decided, see `OPEN_ITEMS.md`).
+      A regular filter is a preference: people who match it come first,
+      but others can still appear lower down. A filter marked as a
+      dealbreaker is a hard rule: people who don't match never appear.
+      Smoking has a separate dealbreaker for each type (Marijuana,
+      Cigarettes, Hookah, Vaping). Today the app saves dealbreakers in
+      the filters but nothing reads them.
 - [ ] Ethnicity, religion, sexual orientation and political views are
       sensitive personal data: have a lawyer review how they're asked,
       stored and shown, and add them to the Privacy Policy before launch.

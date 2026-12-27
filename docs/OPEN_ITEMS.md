@@ -169,6 +169,12 @@ agreed.
       2. "Give a pebble back and it's a pair. Then you can chat."
       3. "Reply, and you'll rise. Good conversations earn badges, levels and
          perks."
+- [x] Filters vs dealbreakers (decided, December 2026): a **regular
+      filter is a preference**: people who match it come first, but others
+      can still appear lower down. A **dealbreaker is a hard rule**: people
+      who don't match never appear. Smoking keeps a separate dealbreaker
+      for each type (Marijuana, Cigarettes, Hookah, Vaping). Build work is
+      in `GO_LIVE_CHECKLIST.md` (Basics section).
 - [ ] Later (idea, December 2026; not for now): **a short note on profile
       answers.** People read answers differently ("Christian", "Drinks
       socially", "Open to children"), so let people add a few words of
