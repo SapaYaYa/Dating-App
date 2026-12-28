@@ -1,8 +1,9 @@
 # Filter facts: statistics to show in Filters
 
-Checked December 2026. **Rules decided; the look is still to approve and
-nothing is built.** National US figures: they describe the country, not who
-is on Finiti or in Atlanta.
+Checked December 2026. Built in the app (`constants/filterFacts.ts`); change
+the numbers in both places. **United States only** (not Canada or Mexico):
+they describe the country, not who is on Finiti or in Atlanta. Opening in
+another country needs its own numbers.
 
 ## Rules (decided)
 
@@ -12,7 +13,8 @@ is on Finiti or in Atlanta.
 - Never talk anyone out of wanting commitment: no fact on relationship goal.
 - Never on ethnicity, religion, orientation, kids or family plans.
 - One fact at a time, with a "loosen" button and a "keep" button. After
-  "keep" it stays away unless they narrow that filter further.
+  "keep" it stays away unless they narrow that filter further. After
+  "loosen" it doesn't follow up with another fact.
 
 ## Height: share of people at every inch
 

@@ -176,9 +176,10 @@ These screens still run on sample data (`MOCK_*` in
       Smoking has a separate dealbreaker for each type (Marijuana,
       Cigarettes, Hookah, Vaping). Today the app saves dealbreakers in
       the filters but nothing reads them.
-- [ ] Dealbreaker limit (decided, see `OPEN_ITEMS.md`): at most 4 counted
-      dealbreakers, smoking counting as one; enforce it on the server too,
-      not only in the app.
+- [ ] Dealbreaker limit (built in the app, see `OPEN_ITEMS.md`): enforce it
+      on the server too: at most 4 counted dealbreakers, smoking counting
+      as one.
+- [ ] Filter facts: once a year, check for newer numbers (`FILTER_FACTS.md`).
 - [ ] Search meter (decided, same place): Wide open / Focused / Very
       narrow. The server works out the share of people left; the app never
       shows a count.

@@ -215,6 +215,28 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] At the maximum distance, it says "Check back soon" with no button.
 - [ ] Filter count badge shows on the filter button when filters are active.
 - [ ] Reset all restores the defaults.
+- [ ] Dealbreaker limit: "Dealbreakers 0 of 4" with four dots shows under
+      the Filters title and counts up as you check boxes.
+- [ ] Show me, orientation, age, distance, ethnicity, religion, has kids and
+      family plans never count. All four smoking boxes together count as 1.
+- [ ] Checking a 5th opens "Pick your top 4". Swap out replaces that one
+      (Smoking clears every smoking box); "Keep as a preference" or tapping
+      outside changes nothing.
+- [ ] Filter facts: with Show me on Men only, a 6'0" minimum shows "About 1 in
+      6 US men are 6'0" or taller. The average is 5'9"." It changes as you
+      drag and disappears when more than about 1 in 5 people fit.
+- [ ] Women only, up to 5'0": "About 1 in 7". Everyone, or men and women
+      together: no height fact.
+- [ ] "Try 5'10" and up" moves the slider and the fact goes away. "Keep mine"
+      hides it unless you narrow the height further.
+- [ ] Vegan alone: "You're in the right place 🌱", with "Include vegetarians
+      too" and "Just vegan".
+- [ ] Facts also show for: master's or PhD, never or daily drinking, daily
+      cigarettes, daily marijuana, vegetarian, exactly one tattoo, and one or
+      two zodiac signs. Only one shows at a time.
+- [ ] No facts on relationship goal, body type, religion, ethnicity,
+      orientation, kids or family plans.
+- [ ] In a desktop browser, each slider can be dragged several times in a row.
 - [ ] "Use My Location" asks for permission and shows your city (phone only).
 
 ### Browsing another city and home city
@@ -467,6 +489,7 @@ private/incognito window to start fresh. To test kilometers, set your phone
 - [ ] Discover loads real profiles from the server.
 - [ ] Every filter is applied on the server (distance, age, Show Me and the
       rest).
+- [ ] The server refuses more than 4 counted dealbreakers.
 - [ ] Both distance limits must be met in Discover: you're within their limit
       and they're within yours.
 - [ ] Real distances on cards, rounded, in the right unit.

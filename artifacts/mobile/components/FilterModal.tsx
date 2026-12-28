@@ -34,6 +34,15 @@ import {
 } from "@/utils/units";
 import { LOCATION_RULE, formatChangeDate, nextChangeAllowedAt } from "@/constants/location";
 import { INTEREST_OPTIONS } from "@/constants/profileFields";
+import {
+  DEALBREAKER_LIMIT,
+  canAddDealbreaker,
+  countedDealbreakers,
+  dealbreakerLabel,
+  limitDealbreakers,
+  swapDealbreaker,
+} from "@/constants/dealbreakers";
+import { type FactKey, type FilterFact, getFilterFact } from "@/constants/filterFacts";
 import { useAuth } from "@/context/AuthContext";
 import type { BrowseCityChange } from "@/utils/browseCity";
 
@@ -380,7 +389,7 @@ function RangeSlider({ minValue, maxValue, min, max, step = 1, onChangeMin, onCh
         </View>
       </View>
       <View
-        style={{ height: SLIDER_H, position: "relative" }}
+        style={styles.sliderArea}
         onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
       >
         <View style={[styles.sliderTrack, { backgroundColor: colors.secondary }]} />
@@ -433,7 +442,7 @@ function SliderControl({ value, min, max, step = 1, onChange, colors }: SliderPr
 
   return (
     <View
-      style={{ height: SLIDER_H, position: "relative" }}
+      style={styles.sliderArea}
       onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
     >
       <View style={[styles.sliderTrack, { backgroundColor: colors.secondary }]} />
@@ -506,6 +515,68 @@ function DealBreakerToggle({ filterKey, dealbreakers, onToggle, colors }: {
   );
 }
 
+// ─── Filter Fact ──────────────────────────────────────────────────────────────
+
+function FactNote({ fact, onLoosen, onKeep, colors }: {
+  fact: FilterFact;
+  onLoosen: () => void;
+  onKeep: () => void;
+  colors: any;
+}) {
+  return (
+    <View style={[styles.fact, { backgroundColor: colors.card, borderColor: colors.border }]} accessibilityLiveRegion="polite">
+      <Text style={[styles.factTitle, { color: colors.foreground }]}>{fact.title}</Text>
+      <Text style={[styles.factText, { color: colors.foreground }]}>{fact.text}</Text>
+      <View style={styles.factButtons}>
+        <TouchableOpacity accessibilityRole="button" onPress={onLoosen} activeOpacity={0.85} style={[styles.factLoosen, { backgroundColor: colors.primary }]}>
+          <Text style={[styles.factButtonText, { color: colors.primaryForeground }]}>{fact.loosenLabel}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={onKeep} activeOpacity={0.7} style={styles.factKeep}>
+          <Text style={[styles.factButtonText, { color: colors.mutedForeground }]}>{fact.keepLabel}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+// ─── Dealbreaker Limit ────────────────────────────────────────────────────────
+
+function DealbreakerLimitSheet({ adding, current, onSwap, onKeepPreference, bottomPad, colors }: {
+  adding: string;
+  current: string[];
+  onSwap: (out: string) => void;
+  onKeepPreference: () => void;
+  bottomPad: number;
+  colors: any;
+}) {
+  const label = dealbreakerLabel(adding);
+  return (
+    <View style={styles.limitBackdrop} accessibilityViewIsModal>
+      <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onKeepPreference} accessibilityLabel="Close" />
+      <View style={[styles.limitSheet, { backgroundColor: colors.background, paddingBottom: bottomPad + 20 }]}>
+        <Text style={[styles.limitTitle, { color: colors.foreground }]}>Pick your top {DEALBREAKER_LIMIT}</Text>
+        <Text style={[styles.limitText, { color: colors.mutedForeground }]}>
+          You've used all {DEALBREAKER_LIMIT} dealbreakers. Swap one out to add “{label}”, or keep it as a preference: people who match still come first.
+        </Text>
+        {current.map((key) => (
+          <View key={key} style={[styles.limitRow, { borderTopColor: colors.border }]}>
+            <Text style={[styles.limitRowText, { color: colors.foreground }]}>{dealbreakerLabel(key)}</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Swap out ${dealbreakerLabel(key)}`} onPress={() => onSwap(key)} hitSlop={10}>
+              <Text style={[styles.factButtonText, { color: colors.primary }]}>Swap out</Text>
+            </TouchableOpacity>
+          </View>
+        ))}
+        <TouchableOpacity accessibilityRole="button" onPress={onKeepPreference} style={[styles.applyBtn, { backgroundColor: colors.primary, marginTop: 6 }]} activeOpacity={0.85}>
+          <Text style={[styles.applyText, { color: colors.primaryForeground }]}>Keep as a preference</Text>
+        </TouchableOpacity>
+        <Text style={[styles.limitHint, { color: colors.mutedForeground }]}>
+          Faith, kids and family plans never count toward your {DEALBREAKER_LIMIT}.
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 // ─── Filter Section ───────────────────────────────────────────────────────────
 
 interface SectionProps {
@@ -515,11 +586,13 @@ interface SectionProps {
   filterKey?: string;
   dealbreakers?: string[];
   onToggleDB?: (key: string) => void;
+  /** A statistic about the current choice, shown above the dealbreaker box. */
+  fact?: React.ReactNode;
   colors: any;
   children: React.ReactNode;
 }
 
-function FilterSection({ title, subtitle, badge, filterKey, dealbreakers, onToggleDB, colors, children }: SectionProps) {
+function FilterSection({ title, subtitle, badge, filterKey, dealbreakers, onToggleDB, fact, colors, children }: SectionProps) {
   return (
     <View style={styles.section}>
       <View style={styles.sectionRow}>
@@ -534,6 +607,7 @@ function FilterSection({ title, subtitle, badge, filterKey, dealbreakers, onTogg
         )}
       </View>
       {children}
+      {fact}
       {filterKey && dealbreakers && onToggleDB && (
         <DealBreakerToggle filterKey={filterKey} dealbreakers={dealbreakers} onToggle={onToggleDB} colors={colors} />
       )}
@@ -607,10 +681,18 @@ export function FilterModal({
     }
   };
   const [gpsCity, setGpsCity] = useState("");
+  // The filter changed last: only that one can show a fact.
+  const [factKey, setFactKey] = useState<FactKey | null>(null);
+  // Facts answered with "keep", by how rare the choice was.
+  const [keptFacts, setKeptFacts] = useState<Partial<Record<FactKey, number>>>({});
+  // The dealbreaker someone tried to add over the limit.
+  const [overLimitKey, setOverLimitKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (visible) {
-      setLocal(filters);
+      setLocal({ ...filters, dealbreakers: limitDealbreakers(filters.dealbreakers) });
+      setFactKey(null);
+      setOverLimitKey(null);
       setLocationSearch("");
       setGpsStatus(filters.useCurrentLocation ? "found" : "idle");
       setGpsCity(filters.useCurrentLocation ? filters.locationCity : "");
@@ -657,9 +739,14 @@ export function FilterModal({
   const toggle = (key: keyof DiscoverFilters, value: string) => {
     const arr = local[key] as string[];
     setLocal((p) => ({ ...p, [key]: arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value] }));
+    setFactKey(key as FactKey);
   };
 
   const toggleDB = (key: string) => {
+    if (!local.dealbreakers.includes(key) && !canAddDealbreaker(local.dealbreakers, key)) {
+      setOverLimitKey(key);
+      return;
+    }
     setLocal((p) => ({
       ...p,
       dealbreakers: p.dealbreakers.includes(key)
@@ -674,8 +761,30 @@ export function FilterModal({
       ...p,
       lookingFor: toggleLookingForSelection(p.lookingFor, opt),
     }));
+    setFactKey(null);
+    setKeptFacts({});
   };
 
+  const factFor = (key: FactKey) => {
+    const fact = factKey === key ? getFilterFact(key, local) : null;
+    const kept = keptFacts[key];
+    // After "keep", stay quiet unless the choice was narrowed further.
+    if (!fact || (kept !== undefined && fact.percent >= kept - 0.01)) return null;
+    return (
+      <FactNote
+        fact={fact}
+        onLoosen={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          setLocal((p) => ({ ...p, ...fact.loosen }));
+          setFactKey(null); // they loosened it, so don't follow up with another fact
+        }}
+        onKeep={() => setKeptFacts((p) => ({ ...p, [key]: fact.percent }))}
+        colors={colors}
+      />
+    );
+  };
+
+  const usedDealbreakers = countedDealbreakers(local.dealbreakers);
   const activeCount = getActiveFilterCount(local);
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 0);
 
@@ -687,7 +796,7 @@ export function FilterModal({
       : US_CITIES.filter((c) => c.toLowerCase().includes(locationSearch.toLowerCase()))
     : [];
 
-  const handleReset = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setLocal(DEFAULT_FILTERS); };
+  const handleReset = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setLocal(DEFAULT_FILTERS); setFactKey(null); setKeptFacts({}); };
   const handleApply = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); onApply(local); onClose(); };
 
   return (
@@ -707,6 +816,20 @@ export function FilterModal({
           <TouchableOpacity onPress={onClose}>
             <Feather name="x" size={20} color={colors.foreground} />
           </TouchableOpacity>
+        </View>
+
+        <View
+          style={[styles.limitBar, { borderBottomColor: colors.border }]}
+          accessible
+          accessibilityLabel={`${usedDealbreakers.length} of ${DEALBREAKER_LIMIT} dealbreakers used`}
+        >
+          <Text style={[styles.limitBarText, { color: colors.foreground }]}>Dealbreakers</Text>
+          <View style={styles.limitDots}>
+            {Array.from({ length: DEALBREAKER_LIMIT }, (_, i) => (
+              <View key={i} style={[styles.limitDot, { borderColor: colors.accent, backgroundColor: i < usedDealbreakers.length ? colors.accent : "transparent" }]} />
+            ))}
+            <Text style={[styles.limitBarText, { color: colors.foreground, marginLeft: 4 }]}>{usedDealbreakers.length} of {DEALBREAKER_LIMIT}</Text>
+          </View>
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: bottomPad + 110 }]}>
@@ -952,6 +1075,7 @@ export function FilterModal({
             filterKey="heightRange"
             dealbreakers={local.dealbreakers}
             onToggleDB={toggleDB}
+            fact={factFor("heightRange")}
             colors={colors}
           >
             <RangeSlider
@@ -959,8 +1083,8 @@ export function FilterModal({
               maxValue={local.heightMax}
               min={48}
               max={84}
-              onChangeMin={(v) => setLocal((p) => ({ ...p, heightMin: v }))}
-              onChangeMax={(v) => setLocal((p) => ({ ...p, heightMax: v }))}
+              onChangeMin={(v) => { setLocal((p) => ({ ...p, heightMin: v })); setFactKey("heightRange"); }}
+              onChangeMax={(v) => { setLocal((p) => ({ ...p, heightMax: v })); setFactKey("heightRange"); }}
               colors={colors}
               formatValue={toFeetIn}
             />
@@ -972,7 +1096,7 @@ export function FilterModal({
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Tattoos" filterKey="tattoos" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Tattoos" filterKey="tattoos" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} fact={factFor("tattoos")} colors={colors}>
             <ChipSelect options={OPTS.tattoos} selected={local.tattoos} onToggle={(v) => toggle("tattoos", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
@@ -1007,6 +1131,7 @@ export function FilterModal({
                 <View key={item.key}>
                   <Text style={[styles.smokingSubLabel, { color: colors.mutedForeground }]}>{item.label}</Text>
                   <ChipSelect options={OPTS.smokingFreq} selected={local[item.key]} onToggle={(v) => toggle(item.key, v)} colors={colors} />
+                  {(item.key === "smokingMarijuana" || item.key === "smokingCigarettes") && factFor(item.key)}
                   <DealBreakerToggle filterKey={item.key} dealbreakers={local.dealbreakers} onToggle={toggleDB} colors={colors} />
                   {idx < arr.length - 1 && <View style={[styles.smokingDivider, { backgroundColor: colors.border }]} />}
                 </View>
@@ -1015,7 +1140,7 @@ export function FilterModal({
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Drinking" filterKey="drinking" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Drinking" filterKey="drinking" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} fact={factFor("drinking")} colors={colors}>
             <ChipSelect options={OPTS.drinking} selected={local.drinking} onToggle={(v) => toggle("drinking", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
@@ -1027,7 +1152,7 @@ export function FilterModal({
           {/* ── Diet ── */}
           <GroupHeader icon="list" label="DIET" colors={colors} />
 
-          <FilterSection title="Eating habits" filterKey="diet" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Eating habits" filterKey="diet" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} fact={factFor("diet")} colors={colors}>
             <ChipSelect options={OPTS.diet} selected={local.diet} onToggle={(v) => toggle("diet", v)} colors={colors} />
           </FilterSection>
 
@@ -1039,7 +1164,7 @@ export function FilterModal({
           </FilterSection>
           <Divider colors={colors} />
 
-          <FilterSection title="Zodiac sign" filterKey="zodiac" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Zodiac sign" filterKey="zodiac" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} fact={factFor("zodiac")} colors={colors}>
             <ChipSelect options={OPTS.zodiac} selected={local.zodiac} onToggle={(v) => toggle("zodiac", v)} colors={colors} />
           </FilterSection>
           <Divider colors={colors} />
@@ -1090,7 +1215,7 @@ export function FilterModal({
           {/* ── Education ── */}
           <GroupHeader icon="book" label="EDUCATION" colors={colors} />
 
-          <FilterSection title="Education level" filterKey="educationLevel" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} colors={colors}>
+          <FilterSection title="Education level" filterKey="educationLevel" dealbreakers={local.dealbreakers} onToggleDB={toggleDB} fact={factFor("educationLevel")} colors={colors}>
             <ChipSelect options={OPTS.educationLevel} selected={local.educationLevel} onToggle={(v) => toggle("educationLevel", v)} colors={colors} />
           </FilterSection>
 
@@ -1141,6 +1266,21 @@ export function FilterModal({
             </Text>
           </TouchableOpacity>
         </View>
+
+        {overLimitKey && (
+          <DealbreakerLimitSheet
+            adding={overLimitKey}
+            current={usedDealbreakers}
+            onSwap={(out) => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setLocal((p) => ({ ...p, dealbreakers: swapDealbreaker(p.dealbreakers, out, overLimitKey) }));
+              setOverLimitKey(null);
+            }}
+            onKeepPreference={() => setOverLimitKey(null)}
+            bottomPad={bottomPad}
+            colors={colors}
+          />
+        )}
       </Animated.View>
     </Modal>
   );
@@ -1181,6 +1321,8 @@ const styles = StyleSheet.create({
   rangeTag: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
   rangeTagText: { fontSize: 13, fontWeight: "700" },
   rangeDash: { flex: 1, height: 1 },
+  // userSelect: in a browser, a mouse drag would select text and block the next drag.
+  sliderArea: { height: SLIDER_H, position: "relative", userSelect: "none" },
   sliderTrack: { position: "absolute", top: TRACK_TOP, left: 0, right: 0, height: 4, borderRadius: 2 },
   sliderFill: { position: "absolute", top: TRACK_TOP, height: 4, borderRadius: 2 },
   sliderThumb: { position: "absolute", top: THUMB_TOP, width: THUMB, height: THUMB, borderRadius: THUMB / 2, borderWidth: 3, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 4, elevation: 4 },
@@ -1193,6 +1335,25 @@ const styles = StyleSheet.create({
   dbLabel: { fontSize: 13, fontWeight: "500" },
   dbBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
   dbBadgeText: { fontSize: 11, fontWeight: "700" },
+  limitBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 10, borderBottomWidth: 1 },
+  limitBarText: { fontSize: 13, fontWeight: "700" },
+  limitDots: { flexDirection: "row", alignItems: "center", gap: 5 },
+  limitDot: { width: 9, height: 9, borderRadius: 5, borderWidth: 1.5 },
+  limitBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(10,13,36,0.55)", justifyContent: "flex-end" },
+  limitSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 22, paddingTop: 24 },
+  limitTitle: { fontSize: 19, fontWeight: "700", marginBottom: 6 },
+  limitText: { fontSize: 14, lineHeight: 20, marginBottom: 12 },
+  limitRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 13, borderTopWidth: 1 },
+  limitRowText: { fontSize: 14, fontWeight: "700" },
+  limitHint: { fontSize: 12.5, lineHeight: 18, textAlign: "center", marginTop: 12 },
+  // Facts
+  fact: { borderWidth: 1, borderRadius: 14, padding: 14 },
+  factTitle: { fontSize: 14, fontWeight: "700", marginBottom: 2 },
+  factText: { fontSize: 14, lineHeight: 20 },
+  factButtons: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 10 },
+  factLoosen: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9 },
+  factKeep: { paddingHorizontal: 10, paddingVertical: 9 },
+  factButtonText: { fontSize: 13, fontWeight: "700" },
   // Smoking
   smokingGrid: { gap: 14 },
   smokingSubLabel: { fontSize: 12, fontWeight: "600", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 },

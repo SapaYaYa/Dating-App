@@ -185,14 +185,14 @@ agreed.
     types (marijuana, cigarettes, hookah, vaping) are marked.
   - At the limit, a "Pick your top 4" pop-up offers to swap one out or
     keep the new one as a preference.
+  - Built in the app, December 2026; the server still has to enforce it.
 - [x] Search meter (decided, December 2026): instead of a live count, the
       filter screen shows **Wide open → Focused → Very narrow**, based on
       the share of people the filters leave, not a number of people.
-- [ ] Filter facts (rules decided; look to approve): a short, friendly
-      statistic (numbers in `FILTER_FACTS.md`) when someone picks something rare, for men and women
-      (height first, then others with reliable data), with one tap to
-      loosen and one to keep. No facts on ethnicity, religion,
-      orientation, kids or family plans.
+- [x] Filter facts (decided and built in the app, December 2026): a short,
+      friendly US statistic when someone picks something rare, for men and
+      women, with one tap to loosen and one to keep. Rules, numbers and
+      sources are in `FILTER_FACTS.md`.
 - [x] Discover order (decided, December 2026): **a daily deck
       that deals everyone a fair turn.** Today the server sorts nearby
       people closest first and sends the 100 nearest
