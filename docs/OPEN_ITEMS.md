@@ -237,6 +237,10 @@ agreed.
   - Checking notes for contact details and abuse, like prompts and bios.
   - Mock-up (now vs suggested) to approve first.
 
+- [ ] Later: **interview 10 to 15 single Atlanta men** about why they skip
+      dating apps and singles events. Questions are ready in
+      `docs/MEN_INTERVIEW_QUESTIONS.md`.
+
 ## 3. Server work (in this order)
 
 The full plan, with what each step includes and when it's done, is in
