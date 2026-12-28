@@ -175,6 +175,26 @@ agreed.
       who don't match never appear. Smoking keeps a separate dealbreaker
       for each type (Marijuana, Cigarettes, Hookah, Vaping). Build work is
       in `GO_LIVE_CHECKLIST.md` (Basics section).
+- [x] Dealbreaker limit (decided, December 2026): filters stay unlimited,
+      but each person can mark **at most 4 dealbreakers** from the counted
+      list, so nobody filters everyone away.
+  - Never count: Show me, sexual orientation, age, distance, ethnicity,
+    religion, has kids, family plans.
+  - Count: everything else, including politics, relationship goal,
+    smoking and diet. Smoking counts as **one**, however many of its four
+    types (marijuana, cigarettes, hookah, vaping) are marked.
+  - At the limit, a "Pick your top 4" pop-up offers to swap one out or
+    keep the new one as a preference.
+- [x] Search meter (decided, December 2026): instead of a live count, the
+      filter screen shows **Wide open → Focused → Very narrow**, based on
+      the share of people the filters leave, not a number of people.
+- [ ] Filter facts (wanted; wording to approve): a short, friendly
+      statistic (numbers in `FILTER_FACTS.md`) when someone picks something rare, for men and women
+      (height first, then others with reliable data), with one tap to
+      loosen and one to keep. No facts on ethnicity, religion,
+      orientation, kids or family plans.
+- [ ] "Almost your type" (being discussed): in the wildcard slot, someone
+      who passes every dealbreaker and misses one regular filter.
 - [x] Discover order (decided, December 2026): **a daily deck
       that deals everyone a fair turn.** Today the server sorts nearby
       people closest first and sends the 100 nearest

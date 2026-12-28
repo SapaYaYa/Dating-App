@@ -176,6 +176,12 @@ These screens still run on sample data (`MOCK_*` in
       Smoking has a separate dealbreaker for each type (Marijuana,
       Cigarettes, Hookah, Vaping). Today the app saves dealbreakers in
       the filters but nothing reads them.
+- [ ] Dealbreaker limit (decided, see `OPEN_ITEMS.md`): at most 4 counted
+      dealbreakers, smoking counting as one; enforce it on the server too,
+      not only in the app.
+- [ ] Search meter (decided, same place): Wide open / Focused / Very
+      narrow. The server works out the share of people left; the app never
+      shows a count.
 - [ ] Ethnicity, religion, sexual orientation and political views are
       sensitive personal data: have a lawyer review how they're asked,
       stored and shown, and add them to the Privacy Policy before launch.
