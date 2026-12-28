@@ -29,7 +29,7 @@ matches.
 | Women 5'7" or taller | 13% | about 1 in 8 |
 | Women 5'8" or taller | 6% | about 1 in 16 |
 | Women 5'9" or taller | 2% | about 1 in 40 |
-| Women 5'0" or shorter | 8% | about 1 in 12 |
+| Women 5'0" or shorter | 9% | about 1 in 12 |
 | Women 4'11" to 5'2" | 28% (nearest inch) | not rare, no fact |
 
 Worked out from the CDC's raw survey files with its survey weights. Check:
