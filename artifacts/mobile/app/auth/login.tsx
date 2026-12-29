@@ -121,7 +121,7 @@ export default function LoginScreen() {
             </View>
             <BrandWord height={44} />
             <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
-              Find your person.
+              Love, on your terms.
             </Text>
             <TouchableOpacity
               onPress={() => router.push("/about")}

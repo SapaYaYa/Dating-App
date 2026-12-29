@@ -99,8 +99,8 @@ private/incognito window to start fresh. To test kilometers, set your phone
       "You get 5 a day, so make each one count." (a heart); card 3 "Like
       them back and it's a match" / "Then you can chat." (two hearts); card
       4 "Reply, and you'll rise" with "Start exploring" (level-up badge).
-- [ ] Sign-in screen (real app only): a "Why finiti?" link under "Find your
-      person." opens the "Why finiti?" screen (∞ heart and the story); Back
+- [ ] Sign-in screen (real app only): a "Why finiti?" link under "Love, on
+      your terms." opens the "Why finiti?" screen (∞ heart and the story); Back
       returns to sign-in.
 - [ ] Start exploring or Skip closes it, and it never shows again on that
       phone, even after reloading.

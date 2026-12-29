@@ -22,8 +22,10 @@ agreed.
         Confidant → Companion → Partner → Soulmate** (levels 1–5, same
         points and perks as `CHALLENGES_PLAN.md`). Ranks describe what kind
         of partner you are, never how many people want you.
-  - [x] Tagline (decided): keep **"Find your person."** ("Finite likes.
-        Infinite possibilities." was considered and passed on.)
+  - [x] Tagline (decided December 28, 2026): **"Love, on your terms."**,
+        replacing "Find your person.", which can still be used as a
+        supporting line in posts and captions. ("Finite likes. Infinite
+        possibilities." was considered and passed on.)
 - [ ] **REBRAND (December 2026): "Gentoo" is out** (the
       trademark search ruled it out) and **the penguin theme is dropped**.
       The app, legal drafts, help page and store text now say Finiti and
@@ -308,7 +310,8 @@ hosting and the rest) are left for the technical person who builds it.
       listings and website. Text in `constants/story.ts`.
 - [ ] App Store and Google Play listings: descriptions drafted in
       `STORE_LISTING.md`; screenshots still to make from a phone build.
-- [x] Tagline (decided): **"Find your person."** ("Find your pebble."
+- [x] *(Replaced by "Love, on your terms.", December 2026.)* Tagline
+      (decided): **"Find your person."** ("Find your pebble."
       was dropped: in the app a pebble is a like you give, not a person.)
 
 ## 6. Housekeeping
