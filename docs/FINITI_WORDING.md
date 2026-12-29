@@ -5,8 +5,8 @@ store text. The match pop-up is "It's a match!".*
 
 **Decided so far:** name **Finiti** (from *affinity* + *infinity*:
 attraction that lasts; said "fin-EE-tee"); a plain **like**; levels
-**Listener → Confidant → Companion → Partner → Soulmate**; tagline **"Find
-your person."**; mascot **Guru** (the AI matchmaker; look not designed
+**Listener → Confidant → Companion → Partner → Soulmate**; tagline **"Love,
+on your terms."**; mascot **Guru** (the AI matchmaker; look not designed
 yet).
 
 **Placeholders:** `[domain]` until the domain is chosen (e.g.
@@ -204,7 +204,7 @@ Only names and wording that mention pebbles change:
 
 ## 9. Website
 
-- **Home page:** **Find your person.** Finiti blends affinity and infinity:
+- **Home page:** **Love, on your terms.** Finiti blends affinity and infinity:
   attraction that's meant to last.
 - **About page:** the full "Why Finiti?" story (section 1), then "Finiti is
   run by For Happiness LLC, doing business as Finiti."

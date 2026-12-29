@@ -59,7 +59,7 @@ matches `artifacts/mobile/constants/story.ts`; change them together.
 ## Website
 
 **Home page, under the logo:**
-> **Find your person.**
+> **Love, on your terms.**
 > Finiti blends affinity and infinity: attraction that's meant to last.
 
 **About page:**
